@@ -5,12 +5,12 @@ import chat.center.modules.center.rpc.CenterRpcServiceImpl
 import chat.common.CommonStart
 import chat.common.actor.ActorManagerService
 import chat.common.config.NodeKind
-import chat.common.config.NodeLaunchArgs
 import chat.common.constant.ChatConstants
 import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
 import chat.common.nacos.NacosClient
 import chat.common.nacos.NacosServiceDiscovery
+import chat.common.nacos.NodeId
 import chat.common.service.SingletonFactory
 import chat.rpc.proto.CenterChatNodeOfflineAsk
 import chat.rpc.proto.CenterGameOfflineAsk
@@ -33,9 +33,9 @@ object CenterStart : IServerStart {
     // 已感知在线的 Chat 房间服节点 ID 集合
     private val knownChatNodeIdSet: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
-    override suspend fun start(launchArgs: NodeLaunchArgs) {
+    override suspend fun start(nodeId: NodeId) {
         // 1. 启动公共基础设施并获取 Actor 与 gRPC 核心服务实例
-        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.CENTER_SERVICES)
+        val nodeInfo = CommonStart.start(NodeKind.center, nodeId, PackageConstant.CENTER_SERVICES)
         val runtimeNodeConfig = CommonStart.runtimeNodeConfig
         val actorManagerService = SingletonFactory.getInst(ActorManagerService::class.java)
         val centerRpcServiceImpl = SingletonFactory.getInst(CenterRpcServiceImpl::class.java)

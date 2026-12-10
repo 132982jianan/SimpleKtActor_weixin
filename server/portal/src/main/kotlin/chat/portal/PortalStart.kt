@@ -1,11 +1,12 @@
 package chat.portal
 
 import chat.common.CommonStart
-import chat.common.config.NodeLaunchArgs
+import chat.common.config.NodeKind
 import chat.common.constant.PackageConstant
 import chat.common.http.KtorHttpServer
 import chat.common.lifecycle.IServerStart
 import chat.common.nacos.NacosClient
+import chat.common.nacos.NodeId
 import io.github.oshai.kotlinlogging.KotlinLogging
 
 private val logger = KotlinLogging.logger {}
@@ -16,9 +17,9 @@ private val logger = KotlinLogging.logger {}
 object PortalStart : IServerStart {
     private var ktorHttpServer: KtorHttpServer? = null
 
-    override suspend fun start(launchArgs: NodeLaunchArgs) {
+    override suspend fun start(nodeId: NodeId) {
         // 1. 初始化公共基础设施并扫描注册 Portal 路由与控制器
-        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.PORTAL_SERVICES)
+        val nodeInfo = CommonStart.start(NodeKind.portal, nodeId, PackageConstant.PORTAL_SERVICES)
         val runtimeNodeConfig = CommonStart.runtimeNodeConfig
 
         // 2. 启动 Ktor HTTP 服务暴露 /game、/games、/health 接口

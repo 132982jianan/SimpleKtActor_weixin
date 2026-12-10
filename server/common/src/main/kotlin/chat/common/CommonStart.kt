@@ -5,13 +5,13 @@ import chat.common.config.MongoConfig
 import chat.common.config.NacosConfig
 import chat.common.config.NetConfig
 import chat.common.config.NodeKind
-import chat.common.config.NodeLaunchArgs
 import chat.common.config.RuntimeNodeConfig
 import chat.common.constant.PackageConstant
 import chat.common.mongo.Db
 import chat.common.mongo.Mongo
 import chat.common.nacos.NacosClient
 import chat.common.nacos.NacosServiceDiscovery
+import chat.common.nacos.NodeId
 import chat.common.nacos.NodeInfo
 import chat.common.rpc.RpcClient
 import chat.common.service.ServiceLifecycle
@@ -48,23 +48,23 @@ object CommonStart {
      功能：初始化 SingletonFactory、Nacos 注册/配置中心、远程 YAML 配置加载与热监听、MongoDB、服务发现与业务生命周期。
      */
     suspend fun start(
-        launchArgs: NodeLaunchArgs,
+        kind: NodeKind,
+        nodeId: NodeId,
         vararg servicePackages: String,
     ): NodeInfo {
-        logger.info { "开始启动公共基础设施: process=${launchArgs.nodeName}" }
+        val processName = "${kind.name}${nodeId.id}"
+        logger.info { "开始启动公共基础设施: process=$processName" }
 
         // 1. 扫描并初始化公共与本节点业务单例服务（SingletonFactory）
         ServiceLifecycle.init(PackageConstant.COMMON_SERVICES, *servicePackages)
 
         // 2. 先从本地 conf/nacos.yml 加载 Nacos 配置并初始化 Nacos 注册中心 + 配置中心
-        nacosConfig = ConfigLoader.loadLocal<NacosConfig>("nacos", launchArgs.confDir)
-            .withEnvOverrides(cliNacosAddr = launchArgs.cliNacosAddr)
+        nacosConfig = ConfigLoader.loadLocal<NacosConfig>("nacos").withEnvOverrides()
         NacosClient.init(nacosConfig)
 
         // 3. 从 Nacos 配置中心加载 net.yml 与 mongo.yml（自动推送 *_default.yml 模板并注册热更新监听）
         netConfig = ConfigLoader.load<NetConfig>(
             name = "net",
-            explicitConfDir = launchArgs.confDir,
             onReload = { updatedNetConfig ->
                 netConfig = updatedNetConfig
                 logger.info { "Nacos 配置热更新 net.yml 已应用: $updatedNetConfig" }
@@ -72,7 +72,6 @@ object CommonStart {
         )
         mongoConfig = ConfigLoader.load<MongoConfig>(
             name = "mongo",
-            explicitConfDir = launchArgs.confDir,
             onReload = { updatedMongoConfig ->
                 mongoConfig = updatedMongoConfig.withEnvOverrides()
                 logger.info { "Nacos 配置热更新 mongo.yml 已应用: database=${mongoConfig.database}, uri=${mongoConfig.uri}" }
@@ -81,7 +80,8 @@ object CommonStart {
 
         // 4. 合并构建当前节点运行时配置与节点元信息
         runtimeNodeConfig = ConfigLoader.buildRuntimeNodeConfig(
-            launchArgs = launchArgs,
+            kind = kind,
+            nodeId = nodeId,
             nacosConfig = nacosConfig,
             netConfig = netConfig,
             mongoConfig = mongoConfig,

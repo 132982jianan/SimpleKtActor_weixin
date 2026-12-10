@@ -1,6 +1,7 @@
 package chat.common.config
 
 import chat.common.nacos.NacosClient
+import chat.common.nacos.NodeId
 import com.charleskorn.kaml.Yaml
 import com.charleskorn.kaml.YamlConfiguration
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -15,7 +16,7 @@ private val logger = KotlinLogging.logger {}
  * 分层配置加载器（对齐 SimpleKtActor ConfigLoader，并支持 Nacos 配置热更新监听）：
  * 1. Nacos 远程配置优先（dataId = <name>.yml）
  * 2. 启动时自动将本地 conf/<name>.yml 推送为 Nacos 默认模板（dataId = <name>_default.yml）
- * 3. 本地兜底顺序：显式 --conf-dir -> ../conf/<name>.yml -> conf/<name>.yml -> classpath conf/<name>.yml
+ * 3. 本地兜底顺序：../conf/<name>.yml -> conf/<name>.yml -> classpath conf/<name>.yml
  * 4. 自动向 Nacos 注册 <name>.yml 监听器，支持控制台修改配置后热更新缓存并回调业务
  */
 object ConfigLoader {
@@ -39,19 +40,15 @@ object ConfigLoader {
     /*
      功能：仅从本地文件或 classpath conf/<name>.yml 加载配置（用于尚未连接 Nacos 前加载 nacos.yml）。
      */
-    inline fun <reified T : Any> loadLocal(name: String, explicitConfDir: String? = null): T {
-        return loadLocal(name, serializer(), explicitConfDir)
+    inline fun <reified T : Any> loadLocal(name: String): T {
+        return loadLocal(name, serializer())
     }
 
     /*
      功能：仅从本地文件或 classpath conf/<name>.yml 反序列化配置对象。
      */
-    fun <T : Any> loadLocal(
-        name: String,
-        serializer: KSerializer<T>,
-        explicitConfDir: String? = null,
-    ): T {
-        val localRawText = readLocalText(name, explicitConfDir)
+    fun <T : Any> loadLocal(name: String, serializer: KSerializer<T>): T {
+        val localRawText = readLocalText(name)
         val parsedConfig = yaml.decodeFromString(serializer, localRawText)
         configName2LatestConfigMap[name] = parsedConfig
         return parsedConfig
@@ -62,10 +59,9 @@ object ConfigLoader {
      */
     inline fun <reified T : Any> load(
         name: String,
-        explicitConfDir: String? = null,
         noinline onReload: ((T) -> Unit)? = null,
     ): T {
-        return load(name, serializer(), explicitConfDir, onReload)
+        return load(name, serializer(), onReload)
     }
 
     /*
@@ -74,14 +70,13 @@ object ConfigLoader {
     fun <T : Any> load(
         name: String,
         serializer: KSerializer<T>,
-        explicitConfDir: String? = null,
         onReload: ((T) -> Unit)? = null,
     ): T {
         val dataId = "$name$YAML_SUFFIX"
         val defaultDataId = "$name$DEFAULT_YAML_SUFFIX"
 
         // 1. 读取本地默认配置文本并推送 <name>_default.yml 模板到 Nacos（若远端尚不存在）
-        val localRawText = readLocalText(name, explicitConfDir)
+        val localRawText = readLocalText(name)
         NacosClient.tryPublishDefaultConfig(defaultDataId, localRawText)
 
         // 2. 优先拉取并解析 Nacos 远程 <name>.yml 配置；缺失或解析失败时回退本地默认配置
@@ -125,33 +120,30 @@ object ConfigLoader {
     }
 
     /*
-     功能：根据启动参数、Nacos/Net/Mongo 配置与环境变量组装最终的节点运行时配置。
+     功能：根据节点类型/编号、Nacos/Net/Mongo 配置与环境变量组装最终的节点运行时配置。
      */
     fun buildRuntimeNodeConfig(
-        launchArgs: NodeLaunchArgs,
+        kind: NodeKind,
+        nodeId: NodeId,
         nacosConfig: NacosConfig,
         netConfig: NetConfig,
         mongoConfig: MongoConfig,
         envMap: Map<String, String> = System.getenv(),
     ): RuntimeNodeConfig {
         // 1. 校验节点编号合法性并解析节点内外网 IP 地址
-        require(launchArgs.id >= 1) { "节点 id 必须 >= 1，当前值: ${launchArgs.id}" }
+        require(nodeId.id >= 1) { "节点 id 必须 >= 1，当前值: ${nodeId.id}" }
         val privateIp = netConfig.resolvePrivateIp(envMap)
         val publicIp = netConfig.resolvePublicIp(envMap)
 
-        // 2. 按「命令行参数 > 环境变量 > net.yml 基准端口」计算各类监听端口
-        val envHttpPort = envMap["CHAT_HTTP_PORT"]?.toIntOrNull()
-        val envWsPort = envMap["CHAT_WS_PORT"]?.toIntOrNull()
-        val envGrpcPort = envMap["CHAT_GRPC_PORT"]?.toIntOrNull()
-
-        val httpPort = launchArgs.cliHttpPort ?: envHttpPort ?: netConfig.portalHttpPort(launchArgs.id, envMap)
-        val wsPort = launchArgs.cliWsPort ?: envWsPort ?: netConfig.gameWsPort(launchArgs.id, envMap)
-        val grpcPort = launchArgs.cliGrpcPort ?: envGrpcPort ?: netConfig.grpcPort(launchArgs.kind, launchArgs.id)
+        // 2. 按 net.yml 基准端口与节点编号计算监听端口（basePort + id - 1）
+        val httpPort = netConfig.portalHttpPort(nodeId.id, envMap)
+        val wsPort = netConfig.gameWsPort(nodeId.id, envMap)
+        val grpcPort = netConfig.grpcPort(kind, nodeId.id)
 
         // 3. 组装并返回最终节点运行时配置
         return RuntimeNodeConfig(
-            kind = launchArgs.kind,
-            id = launchArgs.id,
+            kind = kind,
+            id = nodeId.id,
             privateIp = privateIp,
             publicIp = publicIp,
             httpPort = httpPort,
@@ -185,18 +177,16 @@ object ConfigLoader {
     }
 
     /*
-     功能：按「显式目录 -> ../conf/<name>.yml -> conf/<name>.yml -> classpath conf/<name>.yml」读取本地配置文件全文。
+     功能：按「../conf/<name>.yml -> conf/<name>.yml -> classpath conf/<name>.yml」读取本地配置文件全文。
      */
-    private fun readLocalText(name: String, explicitConfDir: String?): String {
+    private fun readLocalText(name: String): String {
         val fileName = "$name$YAML_SUFFIX"
 
         // 1. 构造外部本地配置文件候选路径列表
-        val candidateConfigFileList = mutableListOf<File>()
-        if (!explicitConfDir.isNullOrBlank()) {
-            candidateConfigFileList.add(File(explicitConfDir, fileName))
-        }
-        candidateConfigFileList.add(File("../$CONFIG_DIR_NAME/$fileName"))
-        candidateConfigFileList.add(File("$CONFIG_DIR_NAME/$fileName"))
+        val candidateConfigFileList = listOf(
+            File("../$CONFIG_DIR_NAME/$fileName"),
+            File("$CONFIG_DIR_NAME/$fileName"),
+        )
 
         // 2. 命中外部可读文件时优先直接读取
         for (configFile in candidateConfigFileList) {

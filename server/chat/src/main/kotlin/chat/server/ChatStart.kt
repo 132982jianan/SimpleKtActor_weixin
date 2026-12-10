@@ -1,11 +1,12 @@
 package chat.server
 
 import chat.common.CommonStart
-import chat.common.config.NodeLaunchArgs
+import chat.common.config.NodeKind
 import chat.common.constant.ChatConstants
 import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
 import chat.common.nacos.NacosClient
+import chat.common.nacos.NodeId
 import chat.common.service.SingletonFactory
 import chat.server.modules.room.rpc.ChatRoomRpcServiceImpl
 import io.github.oshai.kotlinlogging.KotlinLogging
@@ -21,9 +22,9 @@ private val logger = KotlinLogging.logger {}
 object ChatStart : IServerStart {
     private var grpcServer: Server? = null
 
-    override suspend fun start(launchArgs: NodeLaunchArgs) {
+    override suspend fun start(nodeId: NodeId) {
         // 1. 初始化公共基础设施并扫描注册 Chat 服务与 Actor 处理器
-        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.CHAT_SERVICES)
+        val nodeInfo = CommonStart.start(NodeKind.chat, nodeId, PackageConstant.CHAT_SERVICES)
         val runtimeNodeConfig = CommonStart.runtimeNodeConfig
         val chatRoomRpcServiceImpl = SingletonFactory.getInst(ChatRoomRpcServiceImpl::class.java)
 

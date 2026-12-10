@@ -1,5 +1,6 @@
 package chat.common.config
 
+import chat.common.nacos.NodeId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -17,7 +18,8 @@ class ConfigLoaderTest {
         assertEquals("chatroom", mongoConfig.database)
 
         val portal1Config = ConfigLoader.buildRuntimeNodeConfig(
-            launchArgs = NodeLaunchArgs(kind = NodeKind.portal, id = 1),
+            kind = NodeKind.portal,
+            nodeId = NodeId(1),
             nacosConfig = nacosConfig,
             netConfig = netConfig,
             mongoConfig = mongoConfig,
@@ -27,7 +29,8 @@ class ConfigLoaderTest {
         assertEquals(0, portal1Config.grpcPort)
 
         val game2Config = ConfigLoader.buildRuntimeNodeConfig(
-            launchArgs = NodeLaunchArgs(kind = NodeKind.game, id = 2),
+            kind = NodeKind.game,
+            nodeId = NodeId(2),
             nacosConfig = nacosConfig,
             netConfig = netConfig,
             mongoConfig = mongoConfig,
@@ -38,7 +41,8 @@ class ConfigLoaderTest {
         assertEquals("game2", game2Config.privateIp)
 
         val center1Config = ConfigLoader.buildRuntimeNodeConfig(
-            launchArgs = NodeLaunchArgs(kind = NodeKind.center, id = 1),
+            kind = NodeKind.center,
+            nodeId = NodeId(1),
             nacosConfig = nacosConfig,
             netConfig = netConfig,
             mongoConfig = mongoConfig,
@@ -47,7 +51,8 @@ class ConfigLoaderTest {
         assertEquals(9201, center1Config.grpcPort)
 
         val chat3Config = ConfigLoader.buildRuntimeNodeConfig(
-            launchArgs = NodeLaunchArgs(kind = NodeKind.chat, id = 3),
+            kind = NodeKind.chat,
+            nodeId = NodeId(3),
             nacosConfig = nacosConfig,
             netConfig = netConfig,
             mongoConfig = mongoConfig,

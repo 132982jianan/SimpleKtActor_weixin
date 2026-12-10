@@ -2,12 +2,12 @@ package chat.game
 
 import chat.common.CommonStart
 import chat.common.config.NodeKind
-import chat.common.config.NodeLaunchArgs
 import chat.common.constant.ChatConstants
 import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
 import chat.common.nacos.NacosClient
 import chat.common.nacos.NacosServiceDiscovery
+import chat.common.nacos.NodeId
 import chat.common.service.SingletonFactory
 import chat.game.modules.network.GameWsServer
 import chat.game.modules.rpc.GameRpcServiceImpl
@@ -26,9 +26,9 @@ object GameStart : IServerStart {
     private var grpcServer: Server? = null
     private var gameWsServer: GameWsServer? = null
 
-    override suspend fun start(launchArgs: NodeLaunchArgs) {
+    override suspend fun start(nodeId: NodeId) {
         // 1. 初始化公共基础设施，扫描注册 Game 服务并配置当前节点标识
-        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.GAME_SERVICES)
+        val nodeInfo = CommonStart.start(NodeKind.game, nodeId, PackageConstant.GAME_SERVICES)
         val runtimeNodeConfig = CommonStart.runtimeNodeConfig
 
         val sessionService = SingletonFactory.getInst(SessionService::class.java)

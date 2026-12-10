@@ -2,8 +2,8 @@ package chat
 
 import chat.center.CenterStart
 import chat.common.config.NodeKind
-import chat.common.config.NodeLaunchArgs
 import chat.common.lifecycle.IServerStart
+import chat.common.nacos.NodeId
 import chat.game.GameStart
 import chat.portal.PortalStart
 import chat.server.ChatStart
@@ -19,12 +19,12 @@ import kotlinx.coroutines.runBlocking
 import kotlin.system.exitProcess
 
 /**
- * 分布式聊天室服务端统一启动入口（参考 SimpleKtActor ApplicationKt）：
- * 支持 --kind=portal|game|center|chat --id=1 等 GNU 风格参数，内置 JVM 优雅停机钩子。
+ * 分布式聊天室服务端统一启动入口（对齐 SimpleKtActor ApplicationKt）：
+ * 仅接收 --kind=portal|game|center|chat 与 --id=1 两个参数，其余配置统一由 Nacos 配置中心托管，内置 JVM 优雅停机钩子。
  */
 fun main(args: Array<String>) {
     runBlocking {
-        // 1. 定义并解析 GNU 风格命令行参数（节点类型、编号、配置文件与端口/Nacos 覆盖项）
+        // 1. 定义并解析 GNU 风格命令行参数（仅保留节点类型 --kind 与节点编号 --id）
         val parser = ArgParser("chatroom-server")
         parser.prefixStyle = ArgParser.OptionPrefixStyle.GNU
 
@@ -36,52 +36,19 @@ fun main(args: Array<String>) {
         val idArg by parser.option(
             ArgType.Int,
             fullName = "id",
-            description = "同类型节点编号（从 1 开始自增）",
+            description = "同类型节点编号（从 1 开始自增，决定端口偏移）",
         ).default(1)
-        val confDirArg by parser.option(
-            ArgType.String,
-            fullName = "conf-dir",
-            description = "外部 conf 配置目录路径（含 nacos.yml / mongo.yml / net.yml）",
-        )
-        val httpPortArg by parser.option(
-            ArgType.Int,
-            fullName = "http-port",
-            description = "显式覆盖 Portal HTTP 端口",
-        )
-        val wsPortArg by parser.option(
-            ArgType.Int,
-            fullName = "ws-port",
-            description = "显式覆盖 Game WebSocket 端口",
-        )
-        val grpcPortArg by parser.option(
-            ArgType.Int,
-            fullName = "grpc-port",
-            description = "显式覆盖 gRPC 端口",
-        )
-        val nacosAddrArg by parser.option(
-            ArgType.String,
-            fullName = "nacos-addr",
-            description = "显式覆盖 Nacos 地址（host:port）",
-        )
 
         parser.parse(args)
 
-        // 2. 初始化默认日志文件名并组装节点启动参数
-        val processName = "${kind.name}$idArg"
+        // 2. 初始化默认日志文件名并构建节点编号对象
+        val nodeId = NodeId(idArg)
+        val processName = "${kind.name}${nodeId.id}"
         if (System.getProperty("logFile").isNullOrBlank()) {
             System.setProperty("logFile", processName)
         }
 
         val logger = KotlinLogging.logger {}
-        val launchArgs = NodeLaunchArgs(
-            kind = kind,
-            id = idArg,
-            confDir = confDirArg,
-            cliHttpPort = httpPortArg,
-            cliWsPort = wsPortArg,
-            cliGrpcPort = grpcPortArg,
-            cliNacosAddr = nacosAddrArg,
-        )
 
         // 3. 按节点角色路由至对应的启动实现类
         val starter: IServerStart = when (kind) {
@@ -112,7 +79,7 @@ fun main(args: Array<String>) {
 
         // 5. 启动目标节点并阻塞等待停机信号，启动失败时以非零退出码终止进程
         try {
-            starter.start(launchArgs)
+            starter.start(nodeId)
             logger.info {
                 "\n\n============================================================\n" +
                     "================ $processName 启动成功!!! ================\n" +
