@@ -6,6 +6,8 @@ import chat.common.CommonStart
 import chat.common.actor.ActorManagerService
 import chat.common.config.NodeKind
 import chat.common.config.RuntimeNodeConfig
+import chat.common.constant.ChatConstants
+import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
 import chat.common.nacos.NacosClient
 import chat.common.nacos.NacosServiceDiscovery
@@ -26,53 +28,60 @@ private val logger = KotlinLogging.logger {}
  */
 object CenterStart : IServerStart {
     private var grpcServer: Server? = null
-    private val knownGames: MutableSet<String> = ConcurrentHashMap.newKeySet()
-    private val knownChatIds: MutableSet<Int> = ConcurrentHashMap.newKeySet()
+    // 已感知在线的 Game 节点进程名集合（例如 game1、game2）
+    private val knownGameProcessNameSet: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    // 已感知在线的 Chat 房间服节点 ID 集合
+    private val knownChatNodeIdSet: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
     override suspend fun start(config: RuntimeNodeConfig) {
-        val nodeInfo = CommonStart.start(config, "chat.center")
-        val actorManager = SingletonFactory.getInst(ActorManagerService::class.java)
-        val rpcService = SingletonFactory.getInst(CenterRpcServiceImpl::class.java)
+        // 1. 启动公共基础设施并获取 Actor 与 gRPC 核心服务实例
+        val nodeInfo = CommonStart.start(config, PackageConstant.CENTER_SERVICES)
+        val actorManagerService = SingletonFactory.getInst(ActorManagerService::class.java)
+        val centerRpcServiceImpl = SingletonFactory.getInst(CenterRpcServiceImpl::class.java)
 
-        knownGames.clear()
-        knownGames.addAll(NacosServiceDiscovery.getNodes(NodeKind.game).values.map { it.processName })
+        // 2. 订阅 Game 节点变化，节点掉线时通知 CenterActor 清理该节点在线玩家
+        knownGameProcessNameSet.clear()
+        knownGameProcessNameSet.addAll(NacosServiceDiscovery.getNodes(NodeKind.game).values.map { it.processName })
         NacosServiceDiscovery.subscribe(NodeKind.game) {
-            val currentGames = NacosServiceDiscovery.getNodes(NodeKind.game).values.map { it.processName }.toSet()
-            val removed = knownGames.filter { it !in currentGames }
-            knownGames.clear()
-            knownGames.addAll(currentGames)
-            for (offlineGameId in removed) {
-                actorManager.postProto(
+            val currentGameProcessNameSet = NacosServiceDiscovery.getNodes(NodeKind.game).values.map { it.processName }.toSet()
+            val offlineGameProcessNameList = knownGameProcessNameSet.filter { it !in currentGameProcessNameSet }
+            knownGameProcessNameSet.clear()
+            knownGameProcessNameSet.addAll(currentGameProcessNameSet)
+            for (offlineGameProcessName in offlineGameProcessNameList) {
+                actorManagerService.postProto(
                     CenterActorId,
-                    CenterGameOfflineAsk.newBuilder().setGameId(offlineGameId).build(),
+                    CenterGameOfflineAsk.newBuilder().setGameId(offlineGameProcessName).build(),
                 )
             }
         }
 
-        knownChatIds.clear()
-        knownChatIds.addAll(NacosServiceDiscovery.getNodes(NodeKind.chat).keys.map { it.id })
+        // 3. 订阅 Chat 节点变化，节点掉线时通知 CenterActor 清空关联群聊在线缓存
+        knownChatNodeIdSet.clear()
+        knownChatNodeIdSet.addAll(NacosServiceDiscovery.getNodes(NodeKind.chat).keys.map { it.id })
         NacosServiceDiscovery.subscribe(NodeKind.chat) {
-            val currentChats = NacosServiceDiscovery.getNodes(NodeKind.chat).keys.map { it.id }.toSet()
-            val removed = knownChatIds.filter { it !in currentChats }
-            knownChatIds.clear()
-            knownChatIds.addAll(currentChats)
-            for (offlineChatId in removed) {
-                actorManager.postProto(
+            val currentChatNodeIdSet = NacosServiceDiscovery.getNodes(NodeKind.chat).keys.map { it.id }.toSet()
+            val offlineChatNodeIdList = knownChatNodeIdSet.filter { it !in currentChatNodeIdSet }
+            knownChatNodeIdSet.clear()
+            knownChatNodeIdSet.addAll(currentChatNodeIdSet)
+            for (offlineChatNodeId in offlineChatNodeIdList) {
+                actorManagerService.postProto(
                     CenterActorId,
-                    CenterChatNodeOfflineAsk.newBuilder().setChatNodeId(offlineChatId).build(),
+                    CenterChatNodeOfflineAsk.newBuilder().setChatNodeId(offlineChatNodeId).build(),
                 )
             }
         }
 
+        // 4. 启动 Center gRPC 服务并监听配置端口
         val server = NettyServerBuilder.forPort(config.grpcPort)
-            .addService(rpcService)
-            .keepAliveTime(30, TimeUnit.SECONDS)
-            .keepAliveTimeout(10, TimeUnit.SECONDS)
+            .addService(centerRpcServiceImpl)
+            .keepAliveTime(ChatConstants.GRPC_KEEP_ALIVE_TIME_SEC, TimeUnit.SECONDS)
+            .keepAliveTimeout(ChatConstants.GRPC_KEEP_ALIVE_TIMEOUT_SEC, TimeUnit.SECONDS)
             .permitKeepAliveWithoutCalls(true)
             .build()
             .start()
         grpcServer = server
 
+        // 5. 将当前 Center 节点注册到 Nacos 对外提供服务
         NacosClient.registerCurrentNode(nodeInfo)
         logger.info {
             "Center 全局节点启动完成: process=${nodeInfo.processName}, grpcPort=${config.grpcPort}, privateIp=${config.privateIp}"
@@ -80,14 +89,20 @@ object CenterStart : IServerStart {
     }
 
     override suspend fun stop() {
+        // 1. 从 Nacos 注销当前 Center 节点，避免新流量继续路由
         NacosClient.deregisterCurrentNode()
-        grpcServer?.let { server ->
+
+        // 2. 优雅关闭 Center gRPC 服务，超时后强制停止
+        val server = grpcServer
+        if (server != null) {
             server.shutdown()
-            if (!server.awaitTermination(5, TimeUnit.SECONDS)) {
+            if (!server.awaitTermination(ChatConstants.GRPC_SHUTDOWN_TIMEOUT_SEC, TimeUnit.SECONDS)) {
                 server.shutdownNow()
             }
         }
         grpcServer = null
+
+        // 3. 停止公共基础设施（Actor、MongoDB、Nacos 客户端等）
         CommonStart.stop()
         logger.info { "Center 全局节点已停止" }
     }

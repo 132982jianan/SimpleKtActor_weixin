@@ -58,6 +58,9 @@ object FriendService : IService {
     private val sessionService: SessionService
         get() = SingletonFactory.getInst(SessionService::class.java)
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发获取好友列表、分组与申请数据请求并回包给客户端。
+     */
     suspend fun handleFriendData(player: Player, @Suppress("UNUSED_PARAMETER") request: FriendDataReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendData(
@@ -73,6 +76,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendDataResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发发起好友申请请求并回包给客户端。
+     */
     suspend fun handleFriendApply(player: Player, request: FriendApplyReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendApply(
@@ -89,6 +95,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendApplyResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发审批好友申请请求并回包给客户端。
+     */
     suspend fun handleFriendHandleApply(player: Player, request: FriendHandleApplyReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendHandleApply(
@@ -105,6 +114,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendHandleApplyResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发双向删除好友请求并回包给客户端。
+     */
     suspend fun handleFriendDelete(player: Player, request: FriendDeleteReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendDelete(
@@ -121,6 +133,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendDeleteResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发创建好友分组请求并回包给客户端。
+     */
     suspend fun handleFriendGroupCreate(player: Player, request: FriendGroupCreateReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendGroupCreate(
@@ -137,6 +152,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendGroupCreateResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发重命名好友分组请求并回包给客户端。
+     */
     suspend fun handleFriendGroupRename(player: Player, request: FriendGroupRenameReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendGroupRename(
@@ -153,6 +171,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendGroupRenameResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发删除好友分组请求并回包给客户端。
+     */
     suspend fun handleFriendGroupDelete(player: Player, request: FriendGroupDeleteReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendGroupDelete(
@@ -169,6 +190,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendGroupDeleteResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发移动好友分组请求并回包给客户端。
+     */
     suspend fun handleFriendMoveGroup(player: Player, request: FriendMoveGroupReq) {
         val answer = Cluster.callCenter { stub ->
             stub.friendMoveGroup(
@@ -185,6 +209,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgFriendMoveGroupResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发拉取好友朋友圈时间线请求并回包给客户端。
+     */
     suspend fun handleMomentFeed(player: Player, request: MomentFeedReq) {
         val answer = Cluster.callCenter { stub ->
             stub.momentFeed(
@@ -201,6 +228,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgMomentFeedResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发发布纯文字朋友圈动态请求并回包给客户端。
+     */
     suspend fun handleMomentPublish(player: Player, request: MomentPublishReq) {
         val answer = Cluster.callCenter { stub ->
             stub.momentPublish(
@@ -217,6 +247,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgMomentPublishResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发朋友圈点赞或取消点赞请求并回包给客户端。
+     */
     suspend fun handleMomentLike(player: Player, request: MomentLikeReq) {
         val answer = Cluster.callCenter { stub ->
             stub.momentLike(
@@ -233,6 +266,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgMomentLikeResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发朋友圈文字评论请求并回包给客户端。
+     */
     suspend fun handleMomentComment(player: Player, request: MomentCommentReq) {
         val answer = Cluster.callCenter { stub ->
             stub.momentComment(
@@ -249,6 +285,9 @@ object FriendService : IService {
         playerService.pushToClient(player, MsgId.MsgMomentCommentResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发删除本人朋友圈动态请求并回包给客户端。
+     */
     suspend fun handleMomentDelete(player: Player, request: MomentDeleteReq) {
         val answer = Cluster.callCenter { stub ->
             stub.momentDelete(

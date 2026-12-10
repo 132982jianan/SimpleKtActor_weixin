@@ -22,6 +22,7 @@ object HealthController : IResourceHandler<HealthController.Path, Unit, HealthRe
     @Resource("/health")
     class Path
 
-    override suspend fun handlerCall(ctx: RoutingContext, path: Path, req: Unit): HealthResponse =
-        gameRouteService.getHealthStatus()
+    override suspend fun handlerCall(ctx: RoutingContext, path: Path, req: Unit): HealthResponse {
+        return gameRouteService.getHealthStatus()
+    }
 }

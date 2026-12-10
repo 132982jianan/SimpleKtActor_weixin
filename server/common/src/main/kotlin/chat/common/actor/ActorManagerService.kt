@@ -43,7 +43,10 @@ class ActorManagerService : IService {
         proto: Ask,
         initialState: ActorStateBase<ActorId>? = null,
     ): Unit? {
-        val group = getGroup(actorId::class) ?: return null
+        val group = getGroup(actorId::class)
+        if (group == null) {
+            return null
+        }
         return group.postProto(actorId, proto, initialState)
     }
 
@@ -51,7 +54,10 @@ class ActorManagerService : IService {
         actorId: ActorId,
         proto: Ask,
     ): Answer? {
-        val group = getGroup(actorId::class) ?: return null
+        val group = getGroup(actorId::class)
+        if (group == null) {
+            return null
+        }
         return group.callProto(actorId, proto)
     }
 
@@ -59,21 +65,32 @@ class ActorManagerService : IService {
         idType: KClass<ActorId>,
         proto: Ask,
     ): Int {
-        val group = getGroup(idType) ?: return 0
+        val group = getGroup(idType)
+        if (group == null) {
+            return 0
+        }
         return group.broadcastProto(proto)
     }
 
     inline fun <reified ActorId : ActorIdBase, Ask : MessageLite> broadcastProto(
         proto: Ask,
-    ): Int = broadcastProto(ActorId::class, proto)
+    ): Int {
+        return broadcastProto(ActorId::class, proto)
+    }
 
     suspend fun <ActorId : ActorIdBase, Ask : MessageLite> finalizeProto(
         idType: KClass<ActorId>,
         proto: Ask,
     ) {
-        val group = getGroup(idType) ?: return
+        // 1. 查找目标 ActorGroup，未注册则直接返回
+        val group = getGroup(idType)
+        if (group == null) {
+            return
+        }
+        // 2. 停止接收新 Actor 创建并向存量实例广播停机消息
         group.closeAccepting()
         group.broadcastProto(proto)
+        // 3. 等待所有存量 Actor 主循环安全退出
         group.join()
     }
 }

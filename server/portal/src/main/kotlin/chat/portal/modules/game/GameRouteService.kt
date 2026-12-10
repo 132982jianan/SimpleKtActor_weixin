@@ -14,9 +14,24 @@ object GameRouteService : IService {
     private val gameRouteManager: GameRouteManager
         get() = SingletonFactory.getInst(GameRouteManager::class.java)
 
-    fun getHealthStatus(): HealthResponse = gameRouteManager.getHealthStatus()
+    /*
+     功能：（Client HTTP GET /health -> Portal）查询集群各类型在线节点数量与健康状态。
+     */
+    fun getHealthStatus(): HealthResponse {
+        return gameRouteManager.getHealthStatus()
+    }
 
-    fun selectGameAddress(): GameAddressResponse = gameRouteManager.selectGameAddress()
+    /*
+     功能：（Client HTTP GET /game -> Portal）轮询分配一个健康的 Game WebSocket 接入地址。
+     */
+    fun selectGameAddress(): GameAddressResponse {
+        return gameRouteManager.selectGameAddress()
+    }
 
-    fun listGames(): GameListResponse = gameRouteManager.listGames()
+    /*
+     功能：（Client HTTP GET /games -> Portal）列出当前全部健康的 Game 接入节点列表。
+     */
+    fun listGames(): GameListResponse {
+        return gameRouteManager.listGames()
+    }
 }

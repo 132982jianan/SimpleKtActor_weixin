@@ -26,17 +26,23 @@ object NacosServiceDiscovery {
     private val nodeKind2RoundRobinCounterMap = ConcurrentHashMap<NodeKind, AtomicInteger>()
 
     suspend fun start(kinds: List<NodeKind> = NodeKind.entries) {
+        // 1. 检查 Nacos 是否启用且 NamingService 已完成初始化
         if (!NacosClient.config.enabled) {
             return
         }
-        val naming = NacosClient.namingService ?: throw IllegalStateException("Nacos NamingService 未初始化")
+        val naming = NacosClient.namingService
+        if (naming == null) {
+            throw IllegalStateException("Nacos NamingService 未初始化")
+        }
         val group = NacosClient.config.group
         for (kind in kinds) {
+            // 2. 先同步拉取并刷新该节点类型的初始健康实例快照
             val initialInstances = NacosClient.awaitStartup("查询 $kind 节点") {
                 naming.getAllInstances(kind.name, group)
             }
             refreshInstances(kind, initialInstances)
 
+            // 3. 注册 Nacos 变更监听器以实时感知节点上下线
             val listener = object : EventListener {
                 override fun onEvent(event: Event) {
                     if (event is NamingEvent) {
@@ -53,18 +59,24 @@ object NacosServiceDiscovery {
     }
 
     private fun refreshInstances(kind: NodeKind, instances: List<Instance>) {
+        // 1. 过滤不健康、已禁用或权重无效的实例，并解析为 NodeInfo 映射
         val healthyMap = linkedMapOf<NodeId, NodeInfo>()
         for (nacosInstance in instances) {
             if (!nacosInstance.isHealthy || !nacosInstance.isEnabled || nacosInstance.weight <= 0.0) {
                 continue
             }
-            val nodeInfo = NodeInfo.fromNacosInstance(kind, nacosInstance) ?: continue
+            val nodeInfo = NodeInfo.fromNacosInstance(kind, nacosInstance)
+            if (nodeInfo == null) {
+                continue
+            }
             healthyMap[nodeInfo.nodeId] = nodeInfo
         }
+        // 2. 原子替换当前节点类型的健康实例快照
         nodeKind2NodeInfoMap[kind] = healthyMap.toMap()
         logger.info {
             "Nacos 实例列表更新: kind=$kind, count=${healthyMap.size}, nodes=${healthyMap.values.map { it.processName }}"
         }
+        // 3. 通知所有已注册的订阅者刷新本地连接池
         nodeKind2SubscriberListMap[kind]?.forEach { subscriber ->
             subscriber.onNodesChanged(kind)
         }
@@ -74,20 +86,24 @@ object NacosServiceDiscovery {
         nodeKind2SubscriberListMap.computeIfAbsent(kind) { CopyOnWriteArrayList() }.add(subscriber)
     }
 
-    fun getNodes(kind: NodeKind): Map<NodeId, NodeInfo> =
-        nodeKind2NodeInfoMap[kind] ?: emptyMap()
+    fun getNodes(kind: NodeKind): Map<NodeId, NodeInfo> {
+        return nodeKind2NodeInfoMap[kind] ?: emptyMap()
+    }
 
-    fun getNode(kind: NodeKind, nodeId: NodeId): NodeInfo? =
-        nodeKind2NodeInfoMap[kind]?.get(nodeId)
+    fun getNode(kind: NodeKind, nodeId: NodeId): NodeInfo? {
+        return nodeKind2NodeInfoMap[kind]?.get(nodeId)
+    }
 
     /**
      * 按节点编号轮询选择一个健康节点（用于 Portal 分配 Game 节点）。
      */
     fun chooseRoundRobin(kind: NodeKind): NodeInfo? {
+        // 1. 获取按节点 ID 升序排列的健康实例列表，为空则返回 null
         val sortedNodes = getNodes(kind).values.sortedBy { it.nodeId.id }
         if (sortedNodes.isEmpty()) {
             return null
         }
+        // 2. 通过非负自增计数器取模实现均匀轮询选择
         val counter = nodeKind2RoundRobinCounterMap.computeIfAbsent(kind) { AtomicInteger(0) }
         val index = (counter.getAndIncrement() and Int.MAX_VALUE) % sortedNodes.size
         return sortedNodes[index]
@@ -96,8 +112,9 @@ object NacosServiceDiscovery {
     /**
      * 获取唯一节点（如 chat），返回按 id 排序后的第一个健康实例。
      */
-    fun chooseSingle(kind: NodeKind): NodeInfo? =
-        getNodes(kind).values.minByOrNull { it.nodeId.id }
+    fun chooseSingle(kind: NodeKind): NodeInfo? {
+        return getNodes(kind).values.minByOrNull { it.nodeId.id }
+    }
 
     /**
      * 供单元测试注入或重置本地节点快照，同时通知所有订阅者刷新连接池。

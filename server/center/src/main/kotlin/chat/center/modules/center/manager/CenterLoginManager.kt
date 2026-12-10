@@ -1,7 +1,7 @@
 package chat.center.modules.center.manager
 
 import chat.center.modules.center.model.CenterActorState
-import chat.center.modules.center.model.OnlineUser
+import chat.center.modules.center.model.OnlinePlayer
 import chat.center.modules.center.model.SessionKey
 import chat.common.modules.config.module.GlobalConfigModule
 import chat.common.rpc.Cluster
@@ -35,53 +35,57 @@ private val logger = KotlinLogging.logger {}
  */
 object CenterLoginManager : IService {
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）处理玩家上线登记、同名顶号双踢仲裁、常驻大厅与持久化群聊自动重连恢复。
+     */
     suspend fun handleLogin(state: CenterActorState, ask: CenterLoginAsk): CenterLoginAnswer {
-        val cfg = GlobalConfigModule.global
+        // 1. 校验用户名合法性，并确认当前连接会话尚未绑定其他在线账号
+        val globalConfig = GlobalConfigModule.global
         val gameId = ask.gameId
         val sessionId = ask.sessionId
         val username = ask.request.loginName.trim()
 
-        if (username.isEmpty() || username.length > cfg.maxUsernameLen) {
+        if (username.isEmpty() || username.length > globalConfig.maxUsernameLen) {
             return CenterLoginAnswer.newBuilder()
                 .setResponse(
                     LoginResp.newBuilder()
                         .setCode(ErrorCode.ErrInvalidParam)
-                        .setMessage("用户名不能为空且长度不能超过 ${cfg.maxUsernameLen} 个字符"),
+                        .setMessage("用户名不能为空且长度不能超过 ${globalConfig.maxUsernameLen} 个字符"),
                 )
                 .build()
         }
 
         val sessionKey = SessionKey(gameId, sessionId)
-        val alreadyBound = state.sessionIndex[sessionKey]
-        if (alreadyBound != null) {
+        val boundOnlinePlayer = state.sessionKey2OnlinePlayerMap[sessionKey]
+        if (boundOnlinePlayer != null) {
             return CenterLoginAnswer.newBuilder()
                 .setResponse(
                     LoginResp.newBuilder()
                         .setCode(ErrorCode.ErrInvalidParam)
-                        .setMessage("当前连接已登录账号「${alreadyBound.username}」，请先退出"),
+                        .setMessage("当前连接已登录账号「${boundOnlinePlayer.username}」，请先退出"),
                 )
                 .build()
         }
 
-        // 检查同名在线玩家 -> 触发顶号双踢安全保护
-        val existingUser = state.onlineUsersByName[username]
-        if (existingUser != null) {
+        // 2. 检测同名账号是否已在线：若冲突则清理旧在线态、踢掉旧连接并拒绝新连接（顶号双踢）
+        val existingOnlinePlayer = state.username2OnlinePlayerMap[username]
+        if (existingOnlinePlayer != null) {
             logger.warn {
                 "Center 触发同名顶号双踢冲突: username=$username, " +
-                    "old=(${existingUser.gameId}, ${existingUser.sessionId}), new=($gameId, $sessionId)"
+                    "old=(${existingOnlinePlayer.gameId}, ${existingOnlinePlayer.sessionId}), new=($gameId, $sessionId)"
             }
-            state.removeUserAndBroadcast(existingUser, reason = "顶号冲突双踢")
+            state.removePlayerAndBroadcast(existingOnlinePlayer, reason = "顶号冲突双踢")
 
-            val oldKickPush = AccountLogoutPush.newBuilder()
+            val accountLogoutPush = AccountLogoutPush.newBuilder()
                 .setReason(LogoutReason.LogoutDuplicateConflict)
                 .setMessage("检测到同名账号异地登录冲突，为保障安全双方均已强制下线，请重新登录")
                 .build()
-            Cluster.postGameByName(existingUser.gameId) { stub ->
+            Cluster.postGameByName(existingOnlinePlayer.gameId) { stub ->
                 stub.kickSession(
                     GameKickSessionAsk.newBuilder()
-                        .setSessionId(existingUser.sessionId)
+                        .setSessionId(existingOnlinePlayer.sessionId)
                         .setMsgId(MsgId.MsgAccountLogoutPush)
-                        .setBody(oldKickPush.toByteString())
+                        .setBody(accountLogoutPush.toByteString())
                         .setReason("duplicate-login-conflict-old")
                         .build(),
                 )
@@ -97,9 +101,10 @@ object CenterLoginManager : IService {
                 .build()
         }
 
-        // 恢复全部持久化群聊并确保常驻大厅就绪
-        val lobbyRoute = state.ensureLobbyRoute()
-            ?: return CenterLoginAnswer.newBuilder()
+        // 3. 确保历史群聊已恢复且常驻公共大厅路由就绪
+        val lobbyRoomRoute = state.ensureLobbyRoute()
+        if (lobbyRoomRoute == null) {
+            return CenterLoginAnswer.newBuilder()
                 .setResponse(
                     LoginResp.newBuilder()
                         .setCode(ErrorCode.ErrServerUnavailable)
@@ -107,10 +112,13 @@ object CenterLoginManager : IService {
                 )
                 .setKickConnection(true)
                 .build()
+        }
 
-        val playerId = if (ask.playerId > 0L) ask.playerId else state.nextFallbackPlayerId++
+        // 4. 构建在线玩家实例并调用 Chat 房间服加入常驻公共大厅
+        require(ask.playerId > 0L) { "登录请求缺少合法 playerId: username=$username" }
+        val playerId = ask.playerId
         val accountId = ask.accountId.ifBlank { "${ask.request.loginType.name}_$username" }
-        val user = OnlineUser(
+        val onlinePlayer = OnlinePlayer(
             playerId = playerId,
             accountId = accountId,
             username = username,
@@ -119,11 +127,11 @@ object CenterLoginManager : IService {
             loginTime = System.currentTimeMillis(),
         )
 
-        val joinAnswer = Cluster.callChat(lobbyRoute.chatNodeId) { stub ->
+        val joinAnswer = Cluster.callChat(lobbyRoomRoute.chatNodeId) { stub ->
             stub.joinRoom(
                 ChatJoinRoomAsk.newBuilder()
-                    .setRoomId(lobbyRoute.roomId)
-                    .setMember(user.toMemberRef())
+                    .setRoomId(lobbyRoomRoute.roomId)
+                    .setMember(onlinePlayer.toMemberRef())
                     .build(),
             )
         }
@@ -138,117 +146,151 @@ object CenterLoginManager : IService {
                 .build()
         }
 
-        state.onlineUsersByName[username] = user
-        state.onlineUsersById[user.playerId] = user
-        state.knownUsersById[user.playerId] = user.username
-        state.knownUsersByName[user.username] = user.playerId
-        state.sessionIndex[sessionKey] = user
-        lobbyRoute.onlineMemberIds.add(user.playerId)
-        lobbyRoute.memberNames[user.playerId] = user.username
-        user.joinedRoomIds.add(lobbyRoute.roomId)
+        // 5. 登记全局在线表与会话索引，并标记已进入公共大厅
+        state.username2OnlinePlayerMap[username] = onlinePlayer
+        state.playerId2OnlinePlayerMap[onlinePlayer.playerId] = onlinePlayer
+        state.playerId2UsernameMap[onlinePlayer.playerId] = onlinePlayer.username
+        state.username2PlayerIdMap[onlinePlayer.username] = onlinePlayer.playerId
+        state.sessionKey2OnlinePlayerMap[sessionKey] = onlinePlayer
+        lobbyRoomRoute.onlineMemberIdSet.add(onlinePlayer.playerId)
+        lobbyRoomRoute.playerId2MemberNameMap[onlinePlayer.playerId] = onlinePlayer.username
+        onlinePlayer.joinedRoomIdSet.add(lobbyRoomRoute.roomId)
 
-        // 自动重新挂载该玩家之前创建或加入的持久化自定义群聊（重启后无缝恢复！）
-        for (route in state.rooms.values) {
-            if (route.isLobby) continue
-            if (!route.persistedMemberIds.contains(user.playerId)) continue
-            if (!state.ensureRoomMounted(route)) continue
-            val rejoin = Cluster.callChat(route.chatNodeId) { stub ->
+        // 6. 自动重新加入该玩家已归属的持久化自定义群聊（由目标 Chat 节点按需恢复历史）
+        for (roomRoute in state.roomId2RoomRouteMap.values) {
+            if (roomRoute.isLobby) {
+                continue
+            }
+            if (!roomRoute.persistedMemberIdSet.contains(onlinePlayer.playerId)) {
+                continue
+            }
+            val chatNodeId = state.resolveChatNodeId(roomRoute)
+            if (chatNodeId == null) {
+                continue
+            }
+            val rejoinAnswer = Cluster.callChat(chatNodeId) { stub ->
                 stub.joinRoom(
                     ChatJoinRoomAsk.newBuilder()
-                        .setRoomId(route.roomId)
-                        .setMember(user.toMemberRef())
+                        .setRoomId(roomRoute.roomId)
+                        .setMember(onlinePlayer.toMemberRef())
                         .build(),
                 )
             }
-            if (rejoin != null && rejoin.code == ErrorCode.ErrOk) {
-                route.onlineMemberIds.add(user.playerId)
-                route.memberNames[user.playerId] = user.username
-                user.joinedRoomIds.add(route.roomId)
+            if (rejoinAnswer != null && rejoinAnswer.code == ErrorCode.ErrOk) {
+                roomRoute.onlineMemberIdSet.add(onlinePlayer.playerId)
+                roomRoute.playerId2MemberNameMap[onlinePlayer.playerId] = onlinePlayer.username
+                onlinePlayer.joinedRoomIdSet.add(roomRoute.roomId)
             }
         }
 
-        val otherUsers = state.onlineUsersById.values.filter { it.playerId != user.playerId }
-        val onlinePush = PlayerOnlinePush.newBuilder()
-            .setPlayer(user.toBrief(online = true))
+        // 7. 向全服其余在线玩家广播该玩家上线推送及所加入群聊的最新人数变更
+        val otherOnlinePlayers = state.playerId2OnlinePlayerMap.values.filter { it.playerId != onlinePlayer.playerId }
+        val playerOnlinePush = PlayerOnlinePush.newBuilder()
+            .setPlayer(onlinePlayer.toBrief(online = true))
             .setOnline(true)
             .build()
-        state.broadcastToUsers(otherUsers, MsgId.MsgPlayerOnlinePush, onlinePush)
+        state.broadcastToPlayers(otherOnlinePlayers, MsgId.MsgPlayerOnlinePush, playerOnlinePush)
 
-        for (rid in user.joinedRoomIds) {
-            val route = state.rooms[rid] ?: continue
-            val updatePush = RoomUpdatePush.newBuilder()
-                .setRoom(route.toBrief(joined = false))
+        for (roomId in onlinePlayer.joinedRoomIdSet) {
+            val roomRoute = state.roomId2RoomRouteMap[roomId]
+            if (roomRoute == null) {
+                continue
+            }
+            val roomUpdatePush = RoomUpdatePush.newBuilder()
+                .setRoom(roomRoute.toBrief(joined = false))
                 .setDeleted(false)
                 .build()
-            state.broadcastToUsers(otherUsers, MsgId.MsgRoomUpdatePush, updatePush)
+            state.broadcastToPlayers(otherOnlinePlayers, MsgId.MsgRoomUpdatePush, roomUpdatePush)
         }
 
+        // 8. 恢复最近私聊会话对端列表，组装并返回完整登录响应与会话绑定指令
         val recentPeers = state.findRecentPrivatePeers(username)
         val loginResp = LoginResp.newBuilder()
             .setCode(ErrorCode.ErrOk)
             .setMessage("登录成功")
             .setAccountId(accountId)
-            .setSelf(user.toBrief(online = true))
-            .addAllRooms(state.buildSortedRoomBriefs(user))
-            .addAllOnlinePlayers(state.onlineUsersById.values.map { it.toBrief(online = true) })
+            .setSelf(onlinePlayer.toBrief(online = true))
+            .addAllRooms(state.buildSortedRoomBriefs(onlinePlayer))
+            .addAllOnlinePlayers(state.playerId2OnlinePlayerMap.values.map { it.toBrief(online = true) })
             .addAllLobbyHistory(joinAnswer.historyList)
             .addAllLobbyMembers(joinAnswer.membersList)
             .addAllRecentPrivatePeers(recentPeers)
             .build()
 
         logger.info {
-            "Center 登录完成: playerId=${user.playerId}, accountId=$accountId, gameId=$gameId, " +
-                "restoredRooms=${user.joinedRoomIds.size}, recentPrivatePeers=${recentPeers.size}"
+            "Center 登录完成: playerId=${onlinePlayer.playerId}, accountId=$accountId, gameId=$gameId, " +
+                "restoredRooms=${onlinePlayer.joinedRoomIdSet.size}, recentPrivatePeers=${recentPeers.size}"
         }
         return CenterLoginAnswer.newBuilder()
             .setResponse(loginResp)
             .setBindSession(true)
-            .setPlayerId(user.playerId)
-            .setUsername(user.username)
+            .setPlayerId(onlinePlayer.playerId)
+            .setUsername(onlinePlayer.username)
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）处理玩家主动退出登录，清理在线态与群在线成员并广播下线。
+     */
     suspend fun handleLogout(state: CenterActorState, ask: CenterLogoutAsk): CenterLogoutAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterLogoutAnswer.newBuilder()
+        // 1. 校验当前会话是否处于已登录状态
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterLogoutAnswer.newBuilder()
                 .setResponse(LogoutResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("当前尚未登录"))
                 .build()
+        }
 
-        state.removeUserAndBroadcast(user, reason = "主动退出登录")
+        // 2. 清理全局在线态与群在线成员并广播下线，通知 Game 断开当前连接
+        state.removePlayerAndBroadcast(onlinePlayer, reason = "主动退出登录")
         return CenterLogoutAnswer.newBuilder()
             .setResponse(LogoutResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("已退出登录"))
             .setKickConnection(true)
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）处理客户端 WebSocket 异常断连，清理在线态并通知所在群聊。
+     */
     suspend fun handleSessionDisconnected(
         state: CenterActorState,
         ask: CenterSessionDisconnectedAsk,
     ): CenterSessionDisconnectedAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-        if (user != null) {
-            state.removeUserAndBroadcast(user, reason = ask.reason)
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer != null) {
+            state.removePlayerAndBroadcast(onlinePlayer, reason = ask.reason)
         }
         return CenterSessionDisconnectedAnswer.newBuilder().setOk(true).build()
     }
 
+    /*
+     功能：（CenterStart Nacos 订阅 -> Center.CenterActor）检测到指定 Game 节点下线时，批量清理该节点上的全部在线玩家。
+     */
     suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): CenterGameOfflineAnswer {
-        val affected = state.onlineUsersById.values.filter { it.gameId == ask.gameId }.toList()
-        if (affected.isNotEmpty()) {
-            logger.warn { "Center 检测到 Game 节点下线，批量清理在线玩家: gameId=${ask.gameId}, count=${affected.size}" }
-            for (user in affected) {
-                state.removeUserAndBroadcast(user, reason = "Game 节点下线")
+        // 1. 筛选出挂载在已下线 Game 节点上的全部在线玩家快照
+        val affectedOnlinePlayers = state.playerId2OnlinePlayerMap.values.filter { it.gameId == ask.gameId }.toList()
+
+        // 2. 逐一清理在线态、退群在线成员并向全服广播离线推送
+        if (affectedOnlinePlayers.isNotEmpty()) {
+            logger.warn { "Center 检测到 Game 节点下线，批量清理在线玩家: gameId=${ask.gameId}, count=${affectedOnlinePlayers.size}" }
+            for (onlinePlayer in affectedOnlinePlayers) {
+                state.removePlayerAndBroadcast(onlinePlayer, reason = "Game 节点下线")
             }
         }
         return CenterGameOfflineAnswer.newBuilder().setOk(true).build()
     }
 
+    /*
+     功能：（CenterStart Nacos 订阅 -> Center.CenterActor）检测到指定 Chat 房间服下线时，清空关联群聊的在线缓存待下次访问自动迁移。
+     */
     suspend fun handleChatNodeOffline(state: CenterActorState, ask: CenterChatNodeOfflineAsk): CenterChatNodeOfflineAnswer {
-        // 群聊已持久化在 MongoDB，chat 节点下线时仅清空该群在线成员缓存，下次操作自动迁移到其余健康 Chat 节点并恢复历史
-        val affectedRooms = state.rooms.values.filter { it.chatNodeId.id == ask.chatNodeId }
-        for (route in affectedRooms) {
-            route.onlineMemberIds.clear()
-            logger.warn { "Chat 节点下线，群聊待迁移至其余健康节点: chatNodeId=${ask.chatNodeId}, roomId=${route.roomId}, name=${route.roomName}" }
+        // 1. 筛选出当前路由归属该已下线 Chat 节点的全部群聊
+        val affectedRoomRoutes = state.roomId2RoomRouteMap.values.filter { it.chatNodeId.id == ask.chatNodeId }
+
+        // 2. 清空受影响群聊的在线成员缓存，保留持久化成员以便下次访问自动迁移至健康 Chat 节点并恢复历史
+        for (roomRoute in affectedRoomRoutes) {
+            roomRoute.onlineMemberIdSet.clear()
+            logger.warn { "Chat 节点下线，群聊待迁移至其余健康节点: chatNodeId=${ask.chatNodeId}, roomId=${roomRoute.roomId}, name=${roomRoute.roomName}" }
         }
         return CenterChatNodeOfflineAnswer.newBuilder().setOk(true).build()
     }

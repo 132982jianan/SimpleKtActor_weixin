@@ -22,6 +22,7 @@ object GameListController : IResourceHandler<GameListController.Path, Unit, Game
     @Resource("/games")
     class Path
 
-    override suspend fun handlerCall(ctx: RoutingContext, path: Path, req: Unit): GameListResponse =
-        gameRouteService.listGames()
+    override suspend fun handlerCall(ctx: RoutingContext, path: Path, req: Unit): GameListResponse {
+        return gameRouteService.listGames()
+    }
 }

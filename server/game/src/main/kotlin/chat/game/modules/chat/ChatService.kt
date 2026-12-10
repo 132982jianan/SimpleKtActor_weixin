@@ -25,6 +25,9 @@ object ChatService : IService {
     private val sessionService: SessionService
         get() = SingletonFactory.getInst(SessionService::class.java)
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发发送群聊或一对一私聊请求并回包给客户端。
+     */
     suspend fun handleChatSend(player: Player, request: ChatSendReq) {
         val answer = Cluster.callCenter { stub ->
             stub.chatSend(
@@ -41,6 +44,9 @@ object ChatService : IService {
         playerService.pushToClient(player, MsgId.MsgChatSendResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发拉取群聊或私聊历史记录请求并回包给客户端。
+     */
     suspend fun handleChatHistory(player: Player, request: ChatHistoryReq) {
         val answer = Cluster.callCenter { stub ->
             stub.chatHistory(

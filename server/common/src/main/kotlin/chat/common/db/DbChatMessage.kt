@@ -6,25 +6,39 @@ import chat.proto.ChatMessage
 import chat.proto.ChatMessageType
 import kotlinx.serialization.Serializable
 
-/**
- * 聊天消息持久化文档（集合名：ChatMessage），同时覆盖群聊与 1 对 1 私聊历史恢复。
+/*
+ 功能：聊天消息持久化文档（集合名：ChatMessage），同时覆盖群聊与 1 对 1 私聊历史恢复。
  */
 @Serializable
 data class DbChatMessage(
+    // 消息唯一 ID
     override val _id: Long,
+    // 会话分区键（群聊：room:{roomId}，私聊：pm:{userA}#{userB}）
     val conversationKey: String,
+    // 所属聊天频道枚举值
     val channel: Int,
+    // 消息类型枚举值（文本或系统通知）
     val messageType: Int,
+    // 目标群聊 ID（私聊为 0）
     val roomId: Long,
+    // 发送方玩家 ID（系统消息为 0）
     val senderPlayerId: Long,
+    // 发送方用户名
     val senderName: String,
+    // 私聊目标玩家 ID（群聊为 0）
     val targetPlayerId: Long,
+    // 私聊目标用户名（群聊为空）
     val targetUsername: String,
+    // 聊天文本内容
     val content: String,
+    // 发送时间戳（毫秒）
     val timestamp: Long,
 ) : DbDocument<Long> {
-    fun toProto(): ChatMessage =
-        ChatMessage.newBuilder()
+    /*
+     功能：将持久化消息文档转换为客户端协议结构 ChatMessage。
+     */
+    fun toProto(): ChatMessage {
+        return ChatMessage.newBuilder()
             .setMessageId(_id)
             .setChannel(ChatChannel.forNumber(channel) ?: ChatChannel.ChatChannelUnknown)
             .setMessageType(ChatMessageType.forNumber(messageType) ?: ChatMessageType.ChatMessageText)
@@ -36,10 +50,33 @@ data class DbChatMessage(
             .setContent(content)
             .setTimestamp(timestamp)
             .build()
+    }
 
     companion object {
-        fun fromProto(conversationKey: String, msg: ChatMessage): DbChatMessage =
-            DbChatMessage(
+        // 群聊消息会话分区键前缀
+        const val ROOM_KEY_PREFIX: String = "room:"
+        // 一对一私聊消息会话分区键前缀
+        const val PRIVATE_KEY_PREFIX: String = "pm:"
+
+        /*
+         功能：构造群聊消息在 MongoDB 中的会话分区键。
+         */
+        fun roomConversationKey(roomId: Long): String {
+            return "$ROOM_KEY_PREFIX$roomId"
+        }
+
+        /*
+         功能：构造一对一私聊消息在 MongoDB 中的会话分区键。
+         */
+        fun privateConversationKey(conversationKey: String): String {
+            return "$PRIVATE_KEY_PREFIX$conversationKey"
+        }
+
+        /*
+         功能：将客户端协议结构 ChatMessage 转换为持久化文档 DbChatMessage。
+         */
+        fun fromProto(conversationKey: String, msg: ChatMessage): DbChatMessage {
+            return DbChatMessage(
                 _id = msg.messageId,
                 conversationKey = conversationKey,
                 channel = msg.channel.number,
@@ -52,5 +89,6 @@ data class DbChatMessage(
                 content = msg.content,
                 timestamp = msg.timestamp,
             )
+        }
     }
 }

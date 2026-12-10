@@ -26,7 +26,10 @@ class ActorInvoke<
     }
 
     suspend fun callAwait(): Answer {
-        val pendingDeferred = answerDeferred ?: throw IllegalStateException("callPrepare() must be called before callAwait()")
+        val pendingDeferred = answerDeferred
+        if (pendingDeferred == null) {
+            throw IllegalStateException("callPrepare() must be called before callAwait()")
+        }
         return pendingDeferred.await()
     }
 
@@ -44,7 +47,11 @@ class ActorInvoke<
         answerDeferred?.completeExceptionally(cause)
     }
 
-    override fun canSpawn(): Boolean = task.spawn
+    override fun canSpawn(): Boolean {
+        return task.spawn
+    }
 
-    override fun canRequest(): Boolean = task.request
+    override fun canRequest(): Boolean {
+        return task.request
+    }
 }

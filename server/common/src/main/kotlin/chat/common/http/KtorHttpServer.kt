@@ -15,10 +15,12 @@ import io.ktor.server.routing.routing
  */
 class KtorHttpServer(port: Int) {
     private val embeddedHttpServer = embeddedServer(Netty, port = port) {
+        // 1. 安装类型安全路由 Resources 与 JSON 内容协商插件
         install(Resources)
         install(ContentNegotiation) {
             json(HttpHandlerRegistry.httpJson)
         }
+        // 2. 从 SingletonFactory 获取全部 IResourceHandler 并统一注册路由
         routing {
             HttpHandlerRegistry.install(this, SingletonFactory.getInstances(IResourceHandler::class.java))
         }

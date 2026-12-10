@@ -21,11 +21,17 @@ object GameRpcServiceImpl : GameRpcServiceGrpcKt.GameRpcServiceCoroutineImplBase
     private val sessionService: SessionService
         get() = SingletonFactory.getInst(SessionService::class.java)
 
+    /*
+     功能：（Center/Chat -> Game.SessionActor）向单个指定在线会话投递下行客户端消息。
+     */
     override suspend fun pushToSession(request: GamePushSessionAsk): GamePushSessionAnswer {
         val ok = sessionService.postPush(request.sessionId, request.msgId, request.body)
         return GamePushSessionAnswer.newBuilder().setOk(ok).build()
     }
 
+    /*
+     功能：（Center/Chat -> Game.SessionActor）按 Game 节点聚合向多个在线会话批量投递下行消息。
+     */
     override suspend fun batchPush(request: GameBatchPushAsk): GameBatchPushAnswer {
         var delivered = 0
         for (sid in request.sessionIdsList) {
@@ -36,11 +42,17 @@ object GameRpcServiceImpl : GameRpcServiceGrpcKt.GameRpcServiceCoroutineImplBase
         return GameBatchPushAnswer.newBuilder().setDeliveredCount(delivered).build()
     }
 
+    /*
+     功能：（Center/Chat -> Game.SessionActor）向本 Game 全部在线会话广播下行消息。
+     */
     override suspend fun broadcastAll(request: GameBroadcastAllAsk): GameBroadcastAllAnswer {
         val delivered = sessionService.broadcastPush(request.msgId, request.body)
         return GameBroadcastAllAnswer.newBuilder().setDeliveredCount(delivered).build()
     }
 
+    /*
+     功能：（Center.CenterActor -> Game.SessionActor）向指定会话下发顶号/登出通知并强制断开连接。
+     */
     override suspend fun kickSession(request: GameKickSessionAsk): GameKickSessionAnswer {
         val ok = sessionService.postKick(request.sessionId, request.msgId, request.body, request.reason)
         return GameKickSessionAnswer.newBuilder().setOk(ok).build()

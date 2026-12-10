@@ -14,42 +14,49 @@ import kotlinx.coroutines.withContext
 object ServiceLifecycle {
     private val logger = KotlinLogging.logger {}
     private val lifecycleLock = Mutex()
-    private var managedServices: List<IService> = emptyList()
+    private var managedServiceList: List<IService> = emptyList()
     private var initialized = false
     private var started = false
 
     suspend fun init(vararg packageNames: String) {
         lifecycleLock.withLock {
+            // 1. 校验防止重复装配并标记已初始化
             check(!initialized) { "单例组件不能重复装配" }
             initialized = true
-            managedServices = ServiceRegistry.scan(*packageNames)
-            SingletonFactory.register(managedServices)
-            for (service in managedServices) {
+            // 2. 扫描指定包下全部 IService 实现并注册到 SingletonFactory
+            managedServiceList = ServiceRegistry.scan(*packageNames)
+            SingletonFactory.register(managedServiceList)
+            // 3. 按启动优先级顺序依次执行各服务的 onInit 回调
+            for (service in managedServiceList) {
                 service.onInit()
             }
-            logger.info { "单例依赖装配完成: count=${managedServices.size}" }
+            logger.info { "单例依赖装配完成: count=${managedServiceList.size}" }
         }
     }
 
     suspend fun start() {
         lifecycleLock.withLock {
+            // 1. 校验装配状态防止重复启动并标记已启动
             check(initialized && !started) { "单例组件尚未装配或已启动" }
             started = true
-            for (service in managedServices) {
+            // 2. 按启动优先级顺序依次触发各服务的 onAfterInit 回调
+            for (service in managedServiceList) {
                 service.onAfterInit()
             }
-            logger.info { "单例生命周期启动完成: count=${managedServices.size}" }
+            logger.info { "单例生命周期启动完成: count=${managedServiceList.size}" }
         }
     }
 
     suspend fun shutdown() {
         withContext(NonCancellable) {
             lifecycleLock.withLock {
-                if (!initialized && managedServices.isEmpty()) {
+                // 1. 在不可取消上下文中加锁，若未初始化且无托管服务则直接返回
+                if (!initialized && managedServiceList.isEmpty()) {
                     return@withLock
                 }
-                val closingServices = managedServices.asReversed()
-                managedServices = emptyList()
+                // 2. 逆序遍历已装配服务依次执行 onShutdown，聚合全部关闭异常
+                val closingServices = managedServiceList.asReversed()
+                managedServiceList = emptyList()
                 var failure: Throwable? = null
                 for (service in closingServices) {
                     try {
@@ -63,6 +70,7 @@ object ServiceLifecycle {
                         }
                     }
                 }
+                // 3. 重置生命周期标志并清空 SingletonFactory，若有异常则统一抛出
                 initialized = false
                 started = false
                 SingletonFactory.clear()

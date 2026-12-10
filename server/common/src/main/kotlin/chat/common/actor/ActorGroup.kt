@@ -31,12 +31,15 @@ class ActorGroup<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
         proto: Ask,
         initialState: ActorState? = null,
     ): Unit? {
+        // 1. 按消息类型查找已注册的 ActorTask
         val task = registry.getProtoTask<Ask, MessageLite>(proto::class)
         if (task == null) {
             logger.warn { "未找到 Protobuf 消息处理器: actorId=$actorId, proto=${proto::class.simpleName}" }
             return null
         }
+        // 2. 校验初始状态仅允许随纯创建型消息传入
         require(initialState == null || (task.spawn && !task.request)) { "初始状态只能随创建 Actor 的消息传入" }
+        // 3. 封装执行单元并异步投递至目标 Actor
         val invoke = ActorInvoke(req = proto, task = task)
         if (!dispatch(actorId, invoke, initialState)) {
             return null
@@ -45,16 +48,19 @@ class ActorGroup<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
     }
 
     suspend fun <Ask : MessageLite, Answer : MessageLite> callProto(actorId: ActorId, proto: Ask): Answer? {
+        // 1. 按消息类型查找已注册的 ActorTask
         val task = registry.getProtoTask<Ask, Answer>(proto::class)
         if (task == null) {
             logger.warn { "未找到 Protobuf 消息处理器: actorId=$actorId, proto=${proto::class.simpleName}" }
             return null
         }
+        // 2. 创建带挂起回调的执行单元并投递至目标 Actor
         val invoke = ActorInvoke(req = proto, task = task)
         invoke.callPrepare()
         if (!dispatch(actorId, invoke)) {
             return null
         }
+        // 3. 挂起等待执行结果，若目标 Actor 已关闭则返回 null
         return try {
             invoke.callAwait()
         } catch (_: ActorNotFoundException) {
@@ -67,6 +73,7 @@ class ActorGroup<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
         invoke: ActorInvokeBase<ActorId, ActorState>,
         initialState: ActorState? = null,
     ): Boolean {
+        // 1. 优先路由到已存在的 Actor，允许普通请求时直接入队
         val existingActor = actorId2ActorMap[actorId]
         if (existingActor != null) {
             if (!invoke.canRequest()) {
@@ -77,10 +84,12 @@ class ActorGroup<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
             }
         }
 
+        // 2. 目标不存在或已关闭时，校验消息与分组是否允许创建新 Actor
         if (!invoke.canSpawn() || !acceptingSpawn) {
             return false
         }
 
+        // 3. 构造候选 Actor 并通过 putIfAbsent 原子抢占注册，胜出者启动主循环
         val candidateActor = Actor(actorId, this, capacity, onBufferOverflow)
         if (initialState != null) {
             candidateActor.state = initialState
@@ -91,6 +100,7 @@ class ActorGroup<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
             return true
         }
 
+        // 4. 并发竞争失败时复用胜出者实例，校验权限后投递消息
         if (!invoke.canRequest()) {
             return false
         }
@@ -98,7 +108,12 @@ class ActorGroup<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
     }
 
     fun <Ask : MessageLite> broadcastProto(proto: Ask): Int {
-        val task = registry.getProtoTask<Ask, MessageLite>(proto::class) ?: return 0
+        // 1. 查找消息处理器，未注册时直接返回 0
+        val task = registry.getProtoTask<Ask, MessageLite>(proto::class)
+        if (task == null) {
+            return 0
+        }
+        // 2. 遍历当前活跃 Actor 集合并逐个投递消息，统计成功数
         var count = 0
         for (actor in actorId2ActorMap.values) {
             if (actor.send(ActorInvoke(proto, task))) {

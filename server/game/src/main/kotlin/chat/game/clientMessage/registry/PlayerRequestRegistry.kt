@@ -16,23 +16,34 @@ class PlayerRequestRegistry : IService {
     private var msgId2HandlerMap = emptyMap<MsgId, AbsPlayerRequestHandler<*, *>>()
 
     override fun onInit() {
-        val registered = mutableMapOf<MsgId, AbsPlayerRequestHandler<*, *>>()
+        // 1. 扫描所有 AbsPlayerRequestHandler 单例并按 MsgId 去重登记
+        val discoveredMsgId2HandlerMap = mutableMapOf<MsgId, AbsPlayerRequestHandler<*, *>>()
         for (handler in SingletonFactory.getInstances(AbsPlayerRequestHandler::class.java)) {
-            val previous = registered.put(handler.msgId, handler)
+            val previous = discoveredMsgId2HandlerMap.put(handler.msgId, handler)
             require(previous == null) {
                 "重复的客户端协议处理器 ${handler.msgId}：${previous?.javaClass?.name} 与 ${handler.javaClass.name}"
             }
         }
-        val missing = MsgId.entries.filter(ClientMsgProtocol::isRequest) - registered.keys
-        require(missing.isEmpty()) { "以下客户端请求缺少 Game Handler：$missing" }
-        msgId2HandlerMap = registered.toMap()
+
+        // 2. 校验每个客户端请求型 MsgId 均已注册对应处理器，避免遗漏
+        val missingRequestMsgIdList = MsgId.entries.filter(ClientMsgProtocol::isRequest) - discoveredMsgId2HandlerMap.keys
+        require(missingRequestMsgIdList.isEmpty()) { "以下客户端请求缺少 Game Handler：$missingRequestMsgIdList" }
+
+        // 3. 冻结为不可变映射表供运行时并发查询
+        msgId2HandlerMap = discoveredMsgId2HandlerMap.toMap()
     }
 
-    inline fun <reified Owner : Any> find(id: MsgId): AbsPlayerRequestHandler<Owner, *>? =
-        find(id, typeOf<Owner>())
+    inline fun <reified Owner : Any> find(id: MsgId): AbsPlayerRequestHandler<Owner, *>? {
+        return find(id, typeOf<Owner>())
+    }
 
     @PublishedApi
     @Suppress("UNCHECKED_CAST")
-    internal fun <Owner : Any> find(id: MsgId, ownerType: KType): AbsPlayerRequestHandler<Owner, *>? =
-        msgId2HandlerMap[id]?.takeIf { it.ownerType == ownerType } as? AbsPlayerRequestHandler<Owner, *>
+    internal fun <Owner : Any> find(id: MsgId, ownerType: KType): AbsPlayerRequestHandler<Owner, *>? {
+        val handler = msgId2HandlerMap[id]
+        if (handler == null || handler.ownerType != ownerType) {
+            return null
+        }
+        return handler as? AbsPlayerRequestHandler<Owner, *>
+    }
 }

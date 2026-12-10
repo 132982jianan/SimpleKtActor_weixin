@@ -4,6 +4,7 @@ import chat.center.modules.center.model.CenterActorState
 import chat.center.modules.center.model.RoomRoute
 import chat.center.modules.center.model.SessionKey
 import chat.common.config.NodeKind
+import chat.common.constant.ChatConstants
 import chat.common.modules.config.module.GlobalConfigModule
 import chat.common.nacos.NacosServiceDiscovery
 import chat.common.rpc.Cluster
@@ -52,40 +53,51 @@ private val logger = KotlinLogging.logger {}
  */
 object CenterRoomManager : IService {
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）查询全服群聊目录列表（按大厅优先与 roomId 排序）。
+     */
     fun handleRoomList(state: CenterActorState, ask: CenterRoomListAsk): CenterRoomListAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomListAnswer.newBuilder()
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomListAnswer.newBuilder()
                 .setResponse(RoomListResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
         return CenterRoomListAnswer.newBuilder()
             .setResponse(
                 RoomListResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
-                    .addAllRooms(state.buildSortedRoomBriefs(user)),
+                    .addAllRooms(state.buildSortedRoomBriefs(onlinePlayer)),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor -> Chat.ChatRoomActor）创建持久化自定义群聊并轮询分配至健康 Chat 节点。
+     */
     suspend fun handleRoomCreate(state: CenterActorState, ask: CenterRoomCreateAsk): CenterRoomCreateAnswer {
+        // 1. 确保群聊目录已从 MongoDB 恢复，并校验玩家登录态、群名称长度与重名约束
         state.ensureRestoredFromDb()
-        val cfg = GlobalConfigModule.global
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomCreateAnswer.newBuilder()
+        val globalConfig = GlobalConfigModule.global
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomCreateAnswer.newBuilder()
                 .setResponse(RoomCreateResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
         val roomName = ask.request.roomName.trim()
-        if (roomName.isEmpty() || roomName.length > cfg.maxRoomNameLen) {
+        if (roomName.isEmpty() || roomName.length > globalConfig.maxRoomNameLen) {
             return CenterRoomCreateAnswer.newBuilder()
                 .setResponse(
                     RoomCreateResp.newBuilder()
                         .setCode(ErrorCode.ErrInvalidParam)
-                        .setMessage("群聊名称不能为空且长度不能超过 ${cfg.maxRoomNameLen} 个字符"),
+                        .setMessage("群聊名称不能为空且长度不能超过 ${globalConfig.maxRoomNameLen} 个字符"),
                 )
                 .build()
         }
 
-        if (state.roomNameIndex.containsKey(roomName)) {
+        if (state.roomName2RoomIdMap.containsKey(roomName)) {
             return CenterRoomCreateAnswer.newBuilder()
                 .setResponse(
                     RoomCreateResp.newBuilder()
@@ -95,27 +107,30 @@ object CenterRoomManager : IService {
                 .build()
         }
 
+        // 2. 轮询选取一个健康 Chat 节点，分配全局唯一 roomId 并在该节点初始化 ChatRoomActor
         val targetChatNode = NacosServiceDiscovery.chooseRoundRobin(NodeKind.chat)
-            ?: return CenterRoomCreateAnswer.newBuilder()
+        if (targetChatNode == null) {
+            return CenterRoomCreateAnswer.newBuilder()
                 .setResponse(
                     RoomCreateResp.newBuilder()
                         .setCode(ErrorCode.ErrServerUnavailable)
                         .setMessage("暂无可用聊天房间服"),
                 )
                 .build()
+        }
 
         val roomId = state.allocateRoomId()
-        val answer = Cluster.callChat(targetChatNode.nodeId) { stub ->
+        val chatCreateRoomAnswer = Cluster.callChat(targetChatNode.nodeId) { stub ->
             stub.createRoom(
                 ChatCreateRoomAsk.newBuilder()
                     .setRoomId(roomId)
                     .setRoomName(roomName)
                     .setIsLobby(false)
-                    .setCreator(user.toMemberRef())
+                    .setCreator(onlinePlayer.toMemberRef())
                     .build(),
             )
         }
-        if (answer == null || answer.code != ErrorCode.ErrOk) {
+        if (chatCreateRoomAnswer == null || chatCreateRoomAnswer.code != ErrorCode.ErrOk) {
             return CenterRoomCreateAnswer.newBuilder()
                 .setResponse(
                     RoomCreateResp.newBuilder()
@@ -125,95 +140,111 @@ object CenterRoomManager : IService {
                 .build()
         }
 
-        val route = RoomRoute(
+        // 3. 构建 RoomRoute 注册到 Center 内存目录，将创建者记为群主并持久化至 MongoDB
+        val roomRoute = RoomRoute(
             roomId = roomId,
             roomName = roomName,
             isLobby = false,
             chatNodeId = targetChatNode.nodeId,
-            creatorPlayerId = user.playerId,
-            creatorName = user.username,
+            creatorPlayerId = onlinePlayer.playerId,
+            creatorName = onlinePlayer.username,
             createdAt = System.currentTimeMillis(),
-            persistedMemberIds = linkedSetOf(user.playerId),
-            onlineMemberIds = linkedSetOf(user.playerId),
-            memberNames = linkedMapOf(user.playerId to user.username),
+            persistedMemberIdSet = linkedSetOf(onlinePlayer.playerId),
+            onlineMemberIdSet = linkedSetOf(onlinePlayer.playerId),
+            playerId2MemberNameMap = linkedMapOf(onlinePlayer.playerId to onlinePlayer.username),
         )
-        user.joinedRoomIds.add(roomId)
-        state.rooms[roomId] = route
-        state.roomNameIndex[roomName] = roomId
-        state.persistRoom(route)
+        onlinePlayer.joinedRoomIdSet.add(roomId)
+        state.roomId2RoomRouteMap[roomId] = roomRoute
+        state.roomName2RoomIdMap[roomName] = roomId
+        state.persistRoom(roomRoute)
 
-        val updatePush = RoomUpdatePush.newBuilder()
-            .setRoom(route.toBrief(joined = false))
+        // 4. 向其余全服在线玩家广播新群创建通知，并返回完整建群结果给创建者
+        val roomUpdatePush = RoomUpdatePush.newBuilder()
+            .setRoom(roomRoute.toBrief(joined = false))
             .setDeleted(false)
             .build()
-        state.broadcastToUsers(state.onlineUsersById.values.filter { it.playerId != user.playerId }, MsgId.MsgRoomUpdatePush, updatePush)
+        val otherOnlinePlayers = state.playerId2OnlinePlayerMap.values.filter { it.playerId != onlinePlayer.playerId }
+        state.broadcastToPlayers(otherOnlinePlayers, MsgId.MsgRoomUpdatePush, roomUpdatePush)
 
         logger.info {
-            "Center 创建并持久化群聊完成: roomId=$roomId, roomName=$roomName, chatNode=${targetChatNode.processName}, creator=${user.username}"
+            "Center 创建并持久化群聊完成: roomId=$roomId, roomName=$roomName, chatNode=${targetChatNode.processName}, creator=${onlinePlayer.username}"
         }
         return CenterRoomCreateAnswer.newBuilder()
             .setResponse(
                 RoomCreateResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
                     .setMessage("群聊创建成功")
-                    .setRoom(route.toBrief(joined = true))
-                    .addAllMembers(answer.membersList)
-                    .addAllHistory(answer.historyList)
-                    .addAllDetailedMembers(route.toDetailedMembers(state.onlineUsersById)),
+                    .setRoom(roomRoute.toBrief(joined = true))
+                    .addAllMembers(chatCreateRoomAnswer.membersList)
+                    .addAllHistory(chatCreateRoomAnswer.historyList)
+                    .addAllDetailedMembers(roomRoute.toDetailedMembers(state.playerId2OnlinePlayerMap)),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor -> Chat.ChatRoomActor）玩家加入目标群聊并持久化成员关系，返回成员与历史消息。
+     */
     suspend fun handleRoomJoin(state: CenterActorState, ask: CenterRoomJoinAsk): CenterRoomJoinAnswer {
+        // 1. 校验登录态、目标群聊存在性并解析健康的承载 Chat 节点
         state.ensureRestoredFromDb()
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomJoinAnswer.newBuilder()
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomJoinAnswer.newBuilder()
                 .setResponse(RoomJoinResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val route = state.rooms[ask.request.roomId]
-            ?: return CenterRoomJoinAnswer.newBuilder()
+        val roomRoute = state.roomId2RoomRouteMap[ask.request.roomId]
+        if (roomRoute == null) {
+            return CenterRoomJoinAnswer.newBuilder()
                 .setResponse(RoomJoinResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("目标群聊不存在"))
                 .build()
+        }
 
-        if (!state.ensureRoomMounted(route)) {
+        val chatNodeId = state.resolveChatNodeId(roomRoute)
+        if (chatNodeId == null) {
             return CenterRoomJoinAnswer.newBuilder()
                 .setResponse(RoomJoinResp.newBuilder().setCode(ErrorCode.ErrServerUnavailable).setMessage("房间服暂不可用"))
                 .build()
         }
 
-        val joinAnswer = Cluster.callChat(route.chatNodeId) { stub ->
+        // 2. 通过 RPC 通知目标 Chat 节点加入群聊并获取群历史消息与成员列表
+        val chatJoinRoomAnswer = Cluster.callChat(chatNodeId) { stub ->
             stub.joinRoom(
                 ChatJoinRoomAsk.newBuilder()
-                    .setRoomId(route.roomId)
-                    .setMember(user.toMemberRef())
+                    .setRoomId(roomRoute.roomId)
+                    .setMember(onlinePlayer.toMemberRef())
                     .build(),
             )
         }
-        if (joinAnswer == null || joinAnswer.code != ErrorCode.ErrOk) {
+        if (chatJoinRoomAnswer == null || chatJoinRoomAnswer.code != ErrorCode.ErrOk) {
             return CenterRoomJoinAnswer.newBuilder()
                 .setResponse(
                     RoomJoinResp.newBuilder()
-                        .setCode(joinAnswer?.code ?: ErrorCode.ErrServerUnavailable)
-                        .setMessage(joinAnswer?.message ?: "加入群聊失败"),
+                        .setCode(chatJoinRoomAnswer?.code ?: ErrorCode.ErrServerUnavailable)
+                        .setMessage(chatJoinRoomAnswer?.message ?: "加入群聊失败"),
                 )
                 .build()
         }
 
-        val newlyJoined = route.onlineMemberIds.add(user.playerId)
-        val membershipAdded = route.persistedMemberIds.add(user.playerId)
-        route.memberNames[user.playerId] = user.username
-        user.joinedRoomIds.add(route.roomId)
+        // 3. 更新内存在线成员与持久化成员集合，新增成员关系时写入 MongoDB
+        val newlyJoined = roomRoute.onlineMemberIdSet.add(onlinePlayer.playerId)
+        val membershipAdded = roomRoute.persistedMemberIdSet.add(onlinePlayer.playerId)
+        roomRoute.playerId2MemberNameMap[onlinePlayer.playerId] = onlinePlayer.username
+        onlinePlayer.joinedRoomIdSet.add(roomRoute.roomId)
         if (membershipAdded) {
-            state.persistRoom(route)
+            state.persistRoom(roomRoute)
         }
 
+        // 4. 若为新上线进群则向全服广播群人数更新，并返回群信息、成员列表与历史消息
         if (newlyJoined) {
-            val updatePush = RoomUpdatePush.newBuilder()
-                .setRoom(route.toBrief(joined = false))
+            val roomUpdatePush = RoomUpdatePush.newBuilder()
+                .setRoom(roomRoute.toBrief(joined = false))
                 .setDeleted(false)
                 .build()
-            state.broadcastToUsers(state.onlineUsersById.values.filter { it.playerId != user.playerId }, MsgId.MsgRoomUpdatePush, updatePush)
+            val otherOnlinePlayers = state.playerId2OnlinePlayerMap.values.filter { it.playerId != onlinePlayer.playerId }
+            state.broadcastToPlayers(otherOnlinePlayers, MsgId.MsgRoomUpdatePush, roomUpdatePush)
         }
 
         return CenterRoomJoinAnswer.newBuilder()
@@ -221,99 +252,125 @@ object CenterRoomManager : IService {
                 RoomJoinResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
                     .setMessage("已加入群聊")
-                    .setRoom(route.toBrief(joined = true))
-                    .addAllMembers(joinAnswer.membersList)
-                    .addAllHistory(joinAnswer.historyList)
-                    .addAllDetailedMembers(route.toDetailedMembers(state.onlineUsersById)),
+                    .setRoom(roomRoute.toBrief(joined = true))
+                    .addAllMembers(chatJoinRoomAnswer.membersList)
+                    .addAllHistory(chatJoinRoomAnswer.historyList)
+                    .addAllDetailedMembers(roomRoute.toDetailedMembers(state.playerId2OnlinePlayerMap)),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor -> Chat.ChatRoomActor）玩家主动退出自定义群聊并移除持久化成员与管理权限。
+     */
     suspend fun handleRoomLeave(state: CenterActorState, ask: CenterRoomLeaveAsk): CenterRoomLeaveAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomLeaveAnswer.newBuilder()
+        // 1. 校验登录态、群聊存在性、禁止退出公共大厅约束以及当前成员身份
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomLeaveAnswer.newBuilder()
                 .setResponse(RoomLeaveResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val route = state.rooms[ask.request.roomId]
-            ?: return CenterRoomLeaveAnswer.newBuilder()
+        val roomRoute = state.roomId2RoomRouteMap[ask.request.roomId]
+        if (roomRoute == null) {
+            return CenterRoomLeaveAnswer.newBuilder()
                 .setResponse(RoomLeaveResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
+        }
 
-        if (route.isLobby) {
+        if (roomRoute.isLobby) {
             return CenterRoomLeaveAnswer.newBuilder()
                 .setResponse(
                     RoomLeaveResp.newBuilder()
                         .setCode(ErrorCode.ErrRoomCannotLeaveLobby)
                         .setMessage("不能退出常驻公共大厅")
-                        .setRoomId(route.roomId),
+                        .setRoomId(roomRoute.roomId),
                 )
                 .build()
         }
 
-        if (!route.isMember(user.playerId)) {
+        if (!roomRoute.isMember(onlinePlayer.playerId)) {
             return CenterRoomLeaveAnswer.newBuilder()
                 .setResponse(
                     RoomLeaveResp.newBuilder()
                         .setCode(ErrorCode.ErrNotInRoom)
                         .setMessage("您尚未加入该群聊")
-                        .setRoomId(route.roomId),
+                        .setRoomId(roomRoute.roomId),
                 )
                 .build()
         }
 
-        state.leaveRoomRoute(user, route, playerStillOnline = true, removeMembership = true)
+        // 2. 执行退群流程（移除持久化成员、通知 Chat 节点并广播群更新）后返回结果
+        state.leaveRoomRoute(onlinePlayer, roomRoute, playerStillOnline = true, removeMembership = true)
         return CenterRoomLeaveAnswer.newBuilder()
             .setResponse(
                 RoomLeaveResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
                     .setMessage("已退出群聊")
-                    .setRoomId(route.roomId),
+                    .setRoomId(roomRoute.roomId),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）查询指定群聊的详细成员列表（含职级/在线态）与最新群公告。
+     */
     suspend fun handleRoomMembers(state: CenterActorState, ask: CenterRoomMembersAsk): CenterRoomMembersAnswer {
+        // 1. 确保群聊目录已恢复，并校验玩家登录态与目标群聊存在性
         state.ensureRestoredFromDb()
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomMembersAnswer.newBuilder()
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomMembersAnswer.newBuilder()
                 .setResponse(RoomMembersResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val route = state.rooms[ask.request.roomId]
-            ?: return CenterRoomMembersAnswer.newBuilder()
+        val roomRoute = state.roomId2RoomRouteMap[ask.request.roomId]
+        if (roomRoute == null) {
+            return CenterRoomMembersAnswer.newBuilder()
                 .setResponse(RoomMembersResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
+        }
 
+        // 2. 组装含职级与实时在线态的群成员列表及群概要返回客户端
         return CenterRoomMembersAnswer.newBuilder()
             .setResponse(
                 RoomMembersResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
-                    .setRoom(route.toBrief(joined = route.isMember(user.playerId)))
-                    .addAllMembers(route.toDetailedMembers(state.onlineUsersById)),
+                    .setRoom(roomRoute.toBrief(joined = roomRoute.isMember(onlinePlayer.playerId)))
+                    .addAllMembers(roomRoute.toDetailedMembers(state.playerId2OnlinePlayerMap)),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）群主任命或撤销群管理员职级，持久化落库并向全群广播变更通知。
+     */
     suspend fun handleRoomSetRole(state: CenterActorState, ask: CenterRoomSetRoleAsk): CenterRoomSetRoleAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomSetRoleAnswer.newBuilder()
+        // 1. 校验登录态、群聊存在性、群主操作权限以及目标成员与目标职级合法性
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomSetRoleAnswer.newBuilder()
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val route = state.rooms[ask.request.roomId]
-            ?: return CenterRoomSetRoleAnswer.newBuilder()
+        val roomRoute = state.roomId2RoomRouteMap[ask.request.roomId]
+        if (roomRoute == null) {
+            return CenterRoomSetRoleAnswer.newBuilder()
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
+        }
 
-        if (route.isLobby || route.roleOf(user.playerId) != RoomRole.RoomRoleOwner) {
+        if (roomRoute.isLobby || roomRoute.roleOf(onlinePlayer.playerId) != RoomRole.RoomRoleOwner) {
             return CenterRoomSetRoleAnswer.newBuilder()
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("仅群主可以任命或撤销管理员"))
                 .build()
         }
 
-        val targetId = ask.request.targetPlayerId
-        if (targetId == user.playerId || !route.isMember(targetId)) {
+        val targetPlayerId = ask.request.targetPlayerId
+        if (targetPlayerId == onlinePlayer.playerId || !roomRoute.isMember(targetPlayerId)) {
             return CenterRoomSetRoleAnswer.newBuilder()
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("目标群成员无效"))
                 .build()
@@ -326,88 +383,104 @@ object CenterRoomManager : IService {
                 .build()
         }
 
+        // 2. 更新群管理员集合并将群路由持久化至 MongoDB
         if (targetRole == RoomRole.RoomRoleAdmin) {
-            route.adminPlayerIds.add(targetId)
+            roomRoute.adminPlayerIdSet.add(targetPlayerId)
         } else {
-            route.adminPlayerIds.remove(targetId)
+            roomRoute.adminPlayerIdSet.remove(targetPlayerId)
         }
-        state.persistRoom(route)
+        state.persistRoom(roomRoute)
 
-        val targetName = state.onlineUsersById[targetId]?.username ?: route.memberNames[targetId] ?: "玩家$targetId"
-        val actionDesc = if (targetRole == RoomRole.RoomRoleAdmin) "设为管理员" else "取消了管理员身份"
-        val sysMsg = buildRoomSystemMsg(state, route.roomId, "群主「${user.username}」将「$targetName」$actionDesc")
-        val detailedMembers = route.toDetailedMembers(state.onlineUsersById)
+        // 3. 构造系统提示与最新成员列表，向全群在线成员推送变更通知并返回操作结果
+        val targetName = state.playerId2OnlinePlayerMap[targetPlayerId]?.username ?: roomRoute.playerId2MemberNameMap[targetPlayerId] ?: "玩家$targetPlayerId"
+        val actionDesc = if (targetRole == RoomRole.RoomRoleAdmin) {
+            "设为管理员"
+        } else {
+            "取消了管理员身份"
+        }
+        val systemMessage = buildRoomSystemMsg(state, roomRoute.roomId, "群主「${onlinePlayer.username}」将「$targetName」$actionDesc")
+        val detailedMembers = roomRoute.toDetailedMembers(state.playerId2OnlinePlayerMap)
 
-        val noticePush = RoomNoticePush.newBuilder()
-            .setRoomId(route.roomId)
-            .setNotice(route.notice)
-            .setOperatorName(user.username)
+        val roomNoticePush = RoomNoticePush.newBuilder()
+            .setRoomId(roomRoute.roomId)
+            .setNotice(roomRoute.notice)
+            .setOperatorName(onlinePlayer.username)
             .setKickedSelf(false)
             .addAllMembers(detailedMembers)
-            .setSystemMessage(sysMsg)
+            .setSystemMessage(systemMessage)
             .build()
-        val roomOnlineUsers = route.onlineMemberIds.mapNotNull { state.onlineUsersById[it] }
-        state.broadcastToUsers(roomOnlineUsers, MsgId.MsgRoomNoticePush, noticePush)
+        val roomOnlinePlayers = roomRoute.onlineMemberIdSet.mapNotNull { state.playerId2OnlinePlayerMap[it] }
+        state.broadcastToPlayers(roomOnlinePlayers, MsgId.MsgRoomNoticePush, roomNoticePush)
 
         return CenterRoomSetRoleAnswer.newBuilder()
             .setResponse(
                 RoomSetRoleResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
                     .setMessage("群角色更新成功")
-                    .setRoomId(route.roomId)
+                    .setRoomId(roomRoute.roomId)
                     .addAllMembers(detailedMembers),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor -> Chat.ChatRoomActor）群主或管理员按职级权限移出群成员并推送被踢/成员更新通知。
+     */
     suspend fun handleRoomKick(state: CenterActorState, ask: CenterRoomKickAsk): CenterRoomKickAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomKickAnswer.newBuilder()
+        // 1. 校验登录态、目标群聊非大厅、目标成员有效以及操作者职级高于被移出者
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomKickAnswer.newBuilder()
                 .setResponse(RoomKickResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val route = state.rooms[ask.request.roomId]
-            ?: return CenterRoomKickAnswer.newBuilder()
+        val roomRoute = state.roomId2RoomRouteMap[ask.request.roomId]
+        if (roomRoute == null) {
+            return CenterRoomKickAnswer.newBuilder()
                 .setResponse(RoomKickResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
+        }
 
-        if (route.isLobby) {
+        if (roomRoute.isLobby) {
             return CenterRoomKickAnswer.newBuilder()
                 .setResponse(RoomKickResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("不能从常驻公共大厅踢人"))
                 .build()
         }
 
-        val targetId = ask.request.targetPlayerId
-        if (targetId == user.playerId || !route.isMember(targetId)) {
+        val targetPlayerId = ask.request.targetPlayerId
+        if (targetPlayerId == onlinePlayer.playerId || !roomRoute.isMember(targetPlayerId)) {
             return CenterRoomKickAnswer.newBuilder()
                 .setResponse(RoomKickResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("目标群成员无效"))
                 .build()
         }
 
-        val operatorRole = route.roleOf(user.playerId)
-        val targetRole = route.roleOf(targetId)
+        val operatorRole = roomRoute.roleOf(onlinePlayer.playerId)
+        val targetRole = roomRoute.roleOf(targetPlayerId)
         if (operatorRole == RoomRole.RoomRoleMember || operatorRole.number <= targetRole.number) {
             return CenterRoomKickAnswer.newBuilder()
                 .setResponse(RoomKickResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("权限不足，无法移出该群成员"))
                 .build()
         }
 
-        val targetOnline = state.onlineUsersById[targetId]
-        val targetName = targetOnline?.username ?: route.memberNames[targetId] ?: "玩家$targetId"
+        // 2. 从群路由移除目标玩家的在线/持久化成员与管理权限并落库
+        val targetOnlinePlayer = state.playerId2OnlinePlayerMap[targetPlayerId]
+        val targetName = targetOnlinePlayer?.username ?: roomRoute.playerId2MemberNameMap[targetPlayerId] ?: "玩家$targetPlayerId"
 
-        route.onlineMemberIds.remove(targetId)
-        route.persistedMemberIds.remove(targetId)
-        route.adminPlayerIds.remove(targetId)
-        route.memberNames.remove(targetId)
-        state.persistRoom(route)
+        roomRoute.onlineMemberIdSet.remove(targetPlayerId)
+        roomRoute.persistedMemberIdSet.remove(targetPlayerId)
+        roomRoute.adminPlayerIdSet.remove(targetPlayerId)
+        roomRoute.playerId2MemberNameMap.remove(targetPlayerId)
+        state.persistRoom(roomRoute)
 
-        if (targetOnline != null) {
-            targetOnline.joinedRoomIds.remove(route.roomId)
-            Cluster.callChat(route.chatNodeId) { stub ->
+        // 3. 若被移出者当前在线，同步更新其已加群集合并通知 Chat 节点移出该成员
+        if (targetOnlinePlayer != null) {
+            targetOnlinePlayer.joinedRoomIdSet.remove(roomRoute.roomId)
+            Cluster.callChat(roomRoute.chatNodeId) { stub ->
                 stub.leaveRoom(
                     ChatLeaveRoomAsk.newBuilder()
-                        .setRoomId(route.roomId)
-                        .setPlayerId(targetId)
+                        .setRoomId(roomRoute.roomId)
+                        .setPlayerId(targetPlayerId)
                         .setUsername(targetName)
                         .setPlayerStillOnline(true)
                         .build(),
@@ -415,128 +488,143 @@ object CenterRoomManager : IService {
             }
         }
 
-        val sysMsg = buildRoomSystemMsg(state, route.roomId, "「$targetName」已被「${user.username}」移出群聊")
-        val detailedMembers = route.toDetailedMembers(state.onlineUsersById)
+        // 4. 分别向被移出者推送踢出通知、向群内剩余在线成员推送成员更新、向全服推送群概要变更
+        val systemMessage = buildRoomSystemMsg(state, roomRoute.roomId, "「$targetName」已被「${onlinePlayer.username}」移出群聊")
+        val detailedMembers = roomRoute.toDetailedMembers(state.playerId2OnlinePlayerMap)
 
-        if (targetOnline != null) {
-            val kickedPush = RoomNoticePush.newBuilder()
-                .setRoomId(route.roomId)
-                .setNotice(route.notice)
-                .setOperatorName(user.username)
+        if (targetOnlinePlayer != null) {
+            val kickedRoomNoticePush = RoomNoticePush.newBuilder()
+                .setRoomId(roomRoute.roomId)
+                .setNotice(roomRoute.notice)
+                .setOperatorName(onlinePlayer.username)
                 .setKickedSelf(true)
-                .setSystemMessage(sysMsg)
+                .setSystemMessage(systemMessage)
                 .build()
-            state.broadcastToUsers(listOf(targetOnline), MsgId.MsgRoomNoticePush, kickedPush)
+            state.broadcastToPlayers(listOf(targetOnlinePlayer), MsgId.MsgRoomNoticePush, kickedRoomNoticePush)
         }
 
-        val remainingPush = RoomNoticePush.newBuilder()
-            .setRoomId(route.roomId)
-            .setNotice(route.notice)
-            .setOperatorName(user.username)
+        val remainingRoomNoticePush = RoomNoticePush.newBuilder()
+            .setRoomId(roomRoute.roomId)
+            .setNotice(roomRoute.notice)
+            .setOperatorName(onlinePlayer.username)
             .setKickedSelf(false)
             .addAllMembers(detailedMembers)
-            .setSystemMessage(sysMsg)
+            .setSystemMessage(systemMessage)
             .build()
-        val roomOnlineUsers = route.onlineMemberIds.mapNotNull { state.onlineUsersById[it] }
-        state.broadcastToUsers(roomOnlineUsers, MsgId.MsgRoomNoticePush, remainingPush)
+        val roomOnlinePlayers = roomRoute.onlineMemberIdSet.mapNotNull { state.playerId2OnlinePlayerMap[it] }
+        state.broadcastToPlayers(roomOnlinePlayers, MsgId.MsgRoomNoticePush, remainingRoomNoticePush)
 
-        val updatePush = RoomUpdatePush.newBuilder()
-            .setRoom(route.toBrief(joined = false))
+        val roomUpdatePush = RoomUpdatePush.newBuilder()
+            .setRoom(roomRoute.toBrief(joined = false))
             .setDeleted(false)
             .build()
-        state.broadcastToUsers(state.onlineUsersById.values, MsgId.MsgRoomUpdatePush, updatePush)
+        state.broadcastToPlayers(state.playerId2OnlinePlayerMap.values, MsgId.MsgRoomUpdatePush, roomUpdatePush)
 
         return CenterRoomKickAnswer.newBuilder()
             .setResponse(
                 RoomKickResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
                     .setMessage("已将「$targetName」移出群聊")
-                    .setRoomId(route.roomId)
+                    .setRoomId(roomRoute.roomId)
                     .addAllMembers(detailedMembers),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）群主或管理员更新置顶群公告，落库并向群成员及全服同步推送。
+     */
     suspend fun handleRoomUpdateNotice(
         state: CenterActorState,
         ask: CenterRoomUpdateNoticeAsk,
     ): CenterRoomUpdateNoticeAnswer {
-        val cfg = GlobalConfigModule.global
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterRoomUpdateNoticeAnswer.newBuilder()
+        // 1. 校验登录态、目标群聊存在性、群主/管理员权限及公告长度上限
+        val globalConfig = GlobalConfigModule.global
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterRoomUpdateNoticeAnswer.newBuilder()
                 .setResponse(RoomUpdateNoticeResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val route = state.rooms[ask.request.roomId]
-            ?: return CenterRoomUpdateNoticeAnswer.newBuilder()
+        val roomRoute = state.roomId2RoomRouteMap[ask.request.roomId]
+        if (roomRoute == null) {
+            return CenterRoomUpdateNoticeAnswer.newBuilder()
                 .setResponse(RoomUpdateNoticeResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
+        }
 
-        val role = route.roleOf(user.playerId)
-        if (route.isLobby || (role != RoomRole.RoomRoleOwner && role != RoomRole.RoomRoleAdmin)) {
+        val role = roomRoute.roleOf(onlinePlayer.playerId)
+        if (roomRoute.isLobby || (role != RoomRole.RoomRoleOwner && role != RoomRole.RoomRoleAdmin)) {
             return CenterRoomUpdateNoticeAnswer.newBuilder()
                 .setResponse(RoomUpdateNoticeResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("仅群主或管理员可以发布群公告"))
                 .build()
         }
 
         val notice = ask.request.notice.trim()
-        if (notice.length > cfg.maxNoticeLen) {
+        if (notice.length > globalConfig.maxNoticeLen) {
             return CenterRoomUpdateNoticeAnswer.newBuilder()
                 .setResponse(
                     RoomUpdateNoticeResp.newBuilder()
                         .setCode(ErrorCode.ErrInvalidParam)
-                        .setMessage("群公告长度不能超过 ${cfg.maxNoticeLen} 个字符"),
+                        .setMessage("群公告长度不能超过 ${globalConfig.maxNoticeLen} 个字符"),
                 )
                 .build()
         }
 
-        route.notice = notice
-        state.persistRoom(route)
+        // 2. 更新群公告文本并持久化写入 MongoDB
+        roomRoute.notice = notice
+        state.persistRoom(roomRoute)
 
+        // 3. 向群内在线成员推送公告变更系统通知，并向全服广播最新群概要后返回结果
         val contentText = if (notice.isEmpty()) {
-            "「${user.username}」清空了群公告"
+            "「${onlinePlayer.username}」清空了群公告"
         } else {
-            "「${user.username}」发布了群公告：$notice"
+            "「${onlinePlayer.username}」发布了群公告：$notice"
         }
-        val sysMsg = buildRoomSystemMsg(state, route.roomId, contentText)
-        val detailedMembers = route.toDetailedMembers(state.onlineUsersById)
+        val systemMessage = buildRoomSystemMsg(state, roomRoute.roomId, contentText)
+        val detailedMembers = roomRoute.toDetailedMembers(state.playerId2OnlinePlayerMap)
 
-        val noticePush = RoomNoticePush.newBuilder()
-            .setRoomId(route.roomId)
-            .setNotice(route.notice)
-            .setOperatorName(user.username)
+        val roomNoticePush = RoomNoticePush.newBuilder()
+            .setRoomId(roomRoute.roomId)
+            .setNotice(roomRoute.notice)
+            .setOperatorName(onlinePlayer.username)
             .setKickedSelf(false)
             .addAllMembers(detailedMembers)
-            .setSystemMessage(sysMsg)
+            .setSystemMessage(systemMessage)
             .build()
-        val roomOnlineUsers = route.onlineMemberIds.mapNotNull { state.onlineUsersById[it] }
-        state.broadcastToUsers(roomOnlineUsers, MsgId.MsgRoomNoticePush, noticePush)
+        val roomOnlinePlayers = roomRoute.onlineMemberIdSet.mapNotNull { state.playerId2OnlinePlayerMap[it] }
+        state.broadcastToPlayers(roomOnlinePlayers, MsgId.MsgRoomNoticePush, roomNoticePush)
 
-        val updatePush = RoomUpdatePush.newBuilder()
-            .setRoom(route.toBrief(joined = false))
+        val roomUpdatePush = RoomUpdatePush.newBuilder()
+            .setRoom(roomRoute.toBrief(joined = false))
             .setDeleted(false)
             .build()
-        state.broadcastToUsers(state.onlineUsersById.values, MsgId.MsgRoomUpdatePush, updatePush)
+        state.broadcastToPlayers(state.playerId2OnlinePlayerMap.values, MsgId.MsgRoomUpdatePush, roomUpdatePush)
 
         return CenterRoomUpdateNoticeAnswer.newBuilder()
             .setResponse(
                 RoomUpdateNoticeResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
                     .setMessage("群公告已更新")
-                    .setRoom(route.toBrief(joined = true)),
+                    .setRoom(roomRoute.toBrief(joined = true)),
             )
             .build()
     }
 
-    private suspend fun buildRoomSystemMsg(state: CenterActorState, roomId: Long, content: String): ChatMessage =
-        ChatMessage.newBuilder()
+    /*
+     功能：构造群管理事件对应的系统通知消息结构。
+     */
+    private suspend fun buildRoomSystemMsg(state: CenterActorState, roomId: Long, content: String): ChatMessage {
+        return ChatMessage.newBuilder()
             .setMessageId(state.allocatePrivateMessageId())
             .setChannel(ChatChannel.ChatChannelRoom)
             .setMessageType(ChatMessageType.ChatMessageSystem)
             .setRoomId(roomId)
-            .setSenderPlayerId(0L)
-            .setSenderName("系统")
+            .setSenderPlayerId(ChatConstants.SYSTEM_PLAYER_ID)
+            .setSenderName(ChatConstants.SYSTEM_SENDER_NAME)
             .setContent(content)
             .setTimestamp(System.currentTimeMillis())
             .build()
+    }
 }

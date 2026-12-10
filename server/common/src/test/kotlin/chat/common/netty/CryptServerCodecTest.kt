@@ -60,14 +60,17 @@ class CryptServerCodecTest {
         assertEquals(16, rawAesKey.size)
 
         val secretKey = SecretKeySpec(rawAesKey, "AES")
-        val clientEnc = Cipher.getInstance("AES/ECB/PKCS5Padding").apply { init(Cipher.ENCRYPT_MODE, secretKey) }
-        val clientDec = Cipher.getInstance("AES/ECB/PKCS5Padding").apply { init(Cipher.DECRYPT_MODE, secretKey) }
+        val clientEnc = Cipher.getInstance("AES/ECB/PKCS5Padding")
+        clientEnc.init(Cipher.ENCRYPT_MODE, secretKey)
+        val clientDec = Cipher.getInstance("AES/ECB/PKCS5Padding")
+        clientDec.init(Cipher.DECRYPT_MODE, secretKey)
 
         // 上行解密校验
         val plainUp = "Hello Chatroom 分布式加密测试".toByteArray(Charsets.UTF_8)
         channel.writeInbound(withVarint32Prefix(clientEnc.doFinal(plainUp)))
         val decodedUpBuf = channel.readInbound<ByteBuf>()
-        val decodedUp = ByteArray(decodedUpBuf.readableBytes()).also { decodedUpBuf.readBytes(it) }
+        val decodedUp = ByteArray(decodedUpBuf.readableBytes())
+        decodedUpBuf.readBytes(decodedUp)
         decodedUpBuf.release()
         assertContentEquals(plainUp, decodedUp)
 
@@ -115,7 +118,9 @@ class CryptServerCodecTest {
         while (true) {
             val b = buf.readByte().toInt()
             len = len or ((b and 0x7F) shl shift)
-            if ((b and 0x80) == 0) break
+            if ((b and 0x80) == 0) {
+                break
+            }
             shift += 7
         }
         val out = ByteArray(len)

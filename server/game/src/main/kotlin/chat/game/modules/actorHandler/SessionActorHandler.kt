@@ -37,7 +37,7 @@ class SessionActorHandler : IActorHandler {
 
             /*******************玩家请求*******************/
 
-            // 功能：（WebSocket 上行）心跳/登录走 Session Handler，其余已登录业务投递 AccountActor。
+            // 功能：（Client WS -> Game.SessionActor）心跳/登录走 Session Handler，其余已登录业务投递 Game.AccountActor。
             protoRequest<SessionClientMsgAsk, SessionClientMsgAnswer> { actor ->
                 sessionService.dispatchSessionRequest(actor, this)
                 SessionClientMsgAnswer.newBuilder().setOk(true).build()
@@ -45,31 +45,31 @@ class SessionActorHandler : IActorHandler {
 
             /*******************非玩家请求*******************/
 
-            // 功能：（GameClientHandler.channelActive -> SessionActor）启动绑定 Netty 连接的本地会话 Actor。
+            // 功能：（Game.GameClientHandler -> Game.SessionActor）建连时启动绑定 Netty 连接的本地会话 Actor。
             protoSpawn<SessionConnectedAsk, SessionConnectedAnswer> { actor ->
                 logger.debug { "SessionActor 上线: ${actor.actorId}" }
                 SessionConnectedAnswer.newBuilder().setOk(true).build()
             }
 
-            // 功能：（GameRpc / PlayerActor -> SessionActor）将下行协议帧写到客户端连接。
+            // 功能：（Center/Chat/Game.PlayerActor -> Game.SessionActor）将下行协议帧写到客户端 WebSocket 连接。
             protoRequest<SessionPushAsk, SessionPushAnswer> { actor ->
                 sessionService.pushClientBytes(actor.state, this)
                 SessionPushAnswer.newBuilder().setOk(true).build()
             }
 
-            // 功能：（GameRpc / PlayerActor -> SessionActor）下发登出/顶号通知并关闭连接，结束会话 Actor。
+            // 功能：（Center/Game.PlayerActor -> Game.SessionActor）下发登出或顶号通知并关闭连接，结束会话 Actor。
             protoRequest<SessionKickAsk, SessionKickAnswer> { actor ->
                 sessionService.kickSession(actor, this)
                 SessionKickAnswer.newBuilder().setOk(true).build()
             }
 
-            // 功能：（GameClientHandler.channelInactive -> SessionActor）连接关闭时释放账号并结束会话 Actor。
+            // 功能：（Game.GameClientHandler -> Game.SessionActor）连接断开时释放账号并结束会话 Actor。
             protoRequest<SessionDisconnectedAsk, SessionDisconnectedAnswer> { actor ->
                 sessionService.closeDisconnectedSession(actor, reason)
                 SessionDisconnectedAnswer.newBuilder().setOk(true).build()
             }
 
-            // 功能：（停服或中心服不可用 -> SessionActor）通知客户端下线并关闭会话 Actor。
+            // 功能：（GameStart 停服或中心服不可用 -> Game.SessionActor）通知客户端下线并关闭会话 Actor。
             protoRequest<SessionShutdownAsk, SessionShutdownAnswer> { actor ->
                 sessionService.shutdownSession(actor, reason)
                 SessionShutdownAnswer.newBuilder().setOk(true).build()
@@ -77,6 +77,9 @@ class SessionActorHandler : IActorHandler {
         }
     }
 
+    /*
+     功能：Game 节点停机时通知全部 SessionActor 下发维护提示并关闭连接。
+     */
     override suspend fun onShutdown() {
         actorManagerService.finalizeProto(
             SessionActorId::class,

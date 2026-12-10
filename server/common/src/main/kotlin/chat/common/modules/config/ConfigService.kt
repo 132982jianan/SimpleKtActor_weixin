@@ -13,7 +13,9 @@ object ConfigService : IService {
     private val configManager: ConfigManager
         get() = SingletonFactory.getInst(ConfigManager::class.java)
 
-    override fun getOrder(): Int = EServiceOrder.CONFIG_SERVICE.ordinal
+    override fun getOrder(): Int {
+        return EServiceOrder.CONFIG_SERVICE.ordinal
+    }
 
     override suspend fun onAfterInit() {
         load()

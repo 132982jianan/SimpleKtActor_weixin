@@ -41,11 +41,20 @@ class GameWsServer(
     private var serverChannel: Channel? = null
 
     val boundPort: Int
-        get() = (serverChannel?.localAddress() as? InetSocketAddress)?.port ?: port
+        get() {
+            val address = serverChannel?.localAddress() as? InetSocketAddress
+            if (address != null) {
+                return address.port
+            }
+            return port
+        }
 
     fun start() {
+        // 1. 读取全局读写超时配置并获取 SessionService 单例
         val cfg = GlobalConfigModule.global
         val sessionService = SingletonFactory.getInst(SessionService::class.java)
+
+        // 2. 配置 Netty ServerBootstrap 及客户端连接编解码 Pipeline
         val bootstrap = ServerBootstrap()
             .group(bossGroup, workerGroup)
             .channel(NioServerSocketChannel::class.java)
@@ -55,12 +64,15 @@ class GameWsServer(
                 override fun initChannel(ch: SocketChannel) {
                     val sessionId = sessionIdGen.getAndIncrement()
                     val p = ch.pipeline()
+                    // 2.1 HTTP 握手升级与 WebSocket 二进制帧编解码
                     p.addLast("httpCodec", HttpServerCodec())
                     p.addLast("httpAggregator", HttpObjectAggregator(65536))
                     p.addLast("wsProtocol", WebSocketServerProtocolHandler(wsPath, null, true, 65536))
                     p.addLast("wsFrameCodec", WebSocketFrameCodec())
+                    // 2.2 读写空闲超时检测
                     p.addLast("readTimeout", ReadTimeoutHandler(cfg.wsReadTimeoutSec))
                     p.addLast("writeTimeout", WriteTimeoutHandler(cfg.wsWriteTimeoutSec))
+                    // 2.3 Varint32 拆粘包 -> RSA/AES 信道加解密 -> Protobuf ClientMsg 编解码 -> 业务接入
                     p.addLast("varint32Decoder", ProtobufVarint32FrameDecoder())
                     p.addLast("varint32Encoder", ProtobufVarint32LengthFieldPrepender())
                     p.addLast("cryptCodec", CryptServerCodec())
@@ -70,13 +82,16 @@ class GameWsServer(
                 }
             })
 
+        // 3. 绑定监听端口并同步等待服务就绪
         serverChannel = bootstrap.bind(port).sync().channel()
         logger.info { "Game WebSocket 服务监听启动成功: port=$boundPort, path=$wsPath" }
     }
 
     fun stop() {
+        // 1. 关闭服务端监听通道，停止接受新连接
         serverChannel?.close()?.syncUninterruptibly()
         serverChannel = null
+        // 2. 优雅关闭 Worker 与 Boss 线程组释放 Netty 资源
         workerGroup.shutdownGracefully().syncUninterruptibly()
         bossGroup.shutdownGracefully().syncUninterruptibly()
         logger.info { "Game WebSocket 服务已停止" }

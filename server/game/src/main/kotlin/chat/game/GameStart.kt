@@ -3,6 +3,8 @@ package chat.game
 import chat.common.CommonStart
 import chat.common.config.NodeKind
 import chat.common.config.RuntimeNodeConfig
+import chat.common.constant.ChatConstants
+import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
 import chat.common.nacos.NacosClient
 import chat.common.nacos.NacosServiceDiscovery
@@ -22,35 +24,39 @@ private val logger = KotlinLogging.logger {}
  */
 object GameStart : IServerStart {
     private var grpcServer: Server? = null
-    private var wsServer: GameWsServer? = null
+    private var gameWsServer: GameWsServer? = null
 
     override suspend fun start(config: RuntimeNodeConfig) {
-        val nodeInfo = CommonStart.start(config, "chat.game")
+        // 1. 初始化公共基础设施，扫描注册 Game 服务并配置当前节点标识
+        val nodeInfo = CommonStart.start(config, PackageConstant.GAME_SERVICES)
 
         val sessionService = SingletonFactory.getInst(SessionService::class.java)
-        val gameRpcService = SingletonFactory.getInst(GameRpcServiceImpl::class.java)
+        val gameRpcServiceImpl = SingletonFactory.getInst(GameRpcServiceImpl::class.java)
         sessionService.configureGameId(config.nodeName)
 
-        // 当 Center 全局节点不可用时，主动通知并断开当前 Game 上的全部连接
+        // 2. 订阅 Nacos Center 节点变更，中心服不可用时主动断开本节点全部客户端连接
         NacosServiceDiscovery.subscribe(NodeKind.center) {
             if (NacosServiceDiscovery.getNodes(NodeKind.center).isEmpty()) {
                 sessionService.disconnectAllServerUnavailable("中心服已离线，连接已断开，请稍后重新登录")
             }
         }
 
-        val rpc = NettyServerBuilder.forPort(config.grpcPort)
-            .addService(gameRpcService)
-            .keepAliveTime(30, TimeUnit.SECONDS)
-            .keepAliveTimeout(10, TimeUnit.SECONDS)
+        // 3. 启动内部 gRPC 服务接收 Center/Chat 下发的推送与踢人指令
+        val server = NettyServerBuilder.forPort(config.grpcPort)
+            .addService(gameRpcServiceImpl)
+            .keepAliveTime(ChatConstants.GRPC_KEEP_ALIVE_TIME_SEC, TimeUnit.SECONDS)
+            .keepAliveTimeout(ChatConstants.GRPC_KEEP_ALIVE_TIMEOUT_SEC, TimeUnit.SECONDS)
             .permitKeepAliveWithoutCalls(true)
             .build()
             .start()
-        grpcServer = rpc
+        grpcServer = server
 
-        val ws = GameWsServer(port = config.wsPort, wsPath = config.wsPath)
-        ws.start()
-        wsServer = ws
+        // 4. 启动 Netty WebSocket 服务端接收客户端加密连接
+        val wsServer = GameWsServer(port = config.wsPort, wsPath = config.wsPath)
+        wsServer.start()
+        gameWsServer = wsServer
 
+        // 5. 将当前 Game 节点注册至 Nacos 服务发现对外提供接入
         NacosClient.registerCurrentNode(nodeInfo)
         logger.info {
             "Game 节点启动完成: process=${nodeInfo.processName}, wsPort=${config.wsPort}, grpcPort=${config.grpcPort}, " +
@@ -59,18 +65,24 @@ object GameStart : IServerStart {
     }
 
     override suspend fun stop() {
+        // 1. 从 Nacos 注销当前节点，停止接受 Portal 新连接分配
         NacosClient.deregisterCurrentNode()
-        wsServer?.stop()
-        wsServer = null
 
-        grpcServer?.let { server ->
+        // 2. 停止 Netty WebSocket 监听服务
+        gameWsServer?.stop()
+        gameWsServer = null
+
+        // 3. 优雅关闭内部 gRPC 服务，超时则强制终止
+        val server = grpcServer
+        if (server != null) {
             server.shutdown()
-            if (!server.awaitTermination(5, TimeUnit.SECONDS)) {
+            if (!server.awaitTermination(ChatConstants.GRPC_SHUTDOWN_TIMEOUT_SEC, TimeUnit.SECONDS)) {
                 server.shutdownNow()
             }
         }
         grpcServer = null
 
+        // 4. 停止公共基础设施（触发各 Actor 停机收尾并关闭数据库与 Nacos）
         CommonStart.stop()
         logger.info { "Game 节点已停止" }
     }

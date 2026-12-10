@@ -59,8 +59,9 @@ object HttpHandlerRegistry {
 
     @Suppress("UNCHECKED_CAST")
     fun install(root: Route, controllers: List<IResourceHandler<*, *, *>>) {
+        // 1. 反射解析每个 Controller 的 @HttpEndpoint 注解、泛型契约与路径/请求/响应序列化器
         val resources = root.plugin(Resources).resourcesFormat
-        val bindings = controllers.map { controller ->
+        val routeBindingList = controllers.map { controller ->
             val endpoint = requireNotNull(controller.javaClass.getAnnotation(HttpEndpoint::class.java)) {
                 "Controller 缺少 @HttpEndpoint：${controller.javaClass.name}"
             }
@@ -92,24 +93,27 @@ object HttpHandlerRegistry {
             )
         }
 
-        val unique = mutableSetOf<Pair<HttpVerb, String>>()
-        for (binding in bindings) {
-            require(unique.add(binding.method to binding.path)) {
+        // 2. 校验全部路由的 (HTTP方法, 路径) 组合唯一，防止重复注册
+        val uniqueRouteKeySet = mutableSetOf<Pair<HttpVerb, String>>()
+        for (binding in routeBindingList) {
+            require(uniqueRouteKeySet.add(binding.method to binding.path)) {
                 "HTTP 路由重复：${binding.method} ${binding.path}"
             }
         }
 
-        for ((path, routes) in bindings.groupBy { it.path }) {
-            val methods = (routes.map { it.method.name } + "OPTIONS").joinToString(", ")
+        // 3. 按路径分组注册 OPTIONS 预检路由，并逐条挂载业务处理链路
+        for ((path, pathBindingList) in routeBindingList.groupBy { it.path }) {
+            val allowedMethodHeader = (pathBindingList.map { it.method.name } + "OPTIONS").joinToString(", ")
             root.options(path) {
-                addCorsHeaders(call, methods)
+                addCorsHeaders(call, allowedMethodHeader)
                 call.respond(HttpStatusCode.NoContent)
             }
-            for (binding in routes) {
+            // 4. 为每条业务路由附加 CORS/禁缓存头、请求体反序列化、耗时日志与统一异常处理
+            for (binding in pathBindingList) {
                 root.resource(binding.resource) {
                     method(HttpMethod.parse(binding.method.name)) {
                         handle(binding.resource) { resource ->
-                            addCorsHeaders(call, methods)
+                            addCorsHeaders(call, allowedMethodHeader)
                             call.response.header(HttpHeaders.CacheControl, "no-store")
                             val startNanos = System.nanoTime()
                             val requestPath = call.request.path()
@@ -153,36 +157,40 @@ object HttpHandlerRegistry {
         resource: Any,
         requestBody: Any,
     ): String {
+        // 1. 分别提取 Query、Path 与请求体对应的 JSON 结构
         val queryJsonObject = buildQueryJsonObject(call)
         val pathJsonObject = buildPathJsonObject(binding, resource, queryJsonObject.keys)
         val bodyJsonElement = buildRequestBodyElement(binding, requestBody)
-        val sections = linkedMapOf<String, JsonElement>()
+        // 2. 仅保留非空参数分段并序列化为日志 JSON 字符串
+        val sectionName2JsonMap = linkedMapOf<String, JsonElement>()
         if (pathJsonObject.isNotEmpty()) {
-            sections["path"] = pathJsonObject
+            sectionName2JsonMap["path"] = pathJsonObject
         }
         if (queryJsonObject.isNotEmpty()) {
-            sections["query"] = queryJsonObject
+            sectionName2JsonMap["query"] = queryJsonObject
         }
         if (bodyJsonElement != null) {
-            sections["body"] = bodyJsonElement
+            sectionName2JsonMap["body"] = bodyJsonElement
         }
-        return httpJson.encodeToString(JsonObject.serializer(), JsonObject(sections))
+        return httpJson.encodeToString(JsonObject.serializer(), JsonObject(sectionName2JsonMap))
     }
 
     private fun buildQueryJsonObject(call: ApplicationCall): JsonObject {
+        // 1. 提取查询参数条目，无参数时直接返回空 JSON 对象
         val queryEntries = call.request.queryParameters.entries()
         if (queryEntries.isEmpty()) {
             return JsonObject(emptyMap())
         }
-        val map = linkedMapOf<String, JsonElement>()
+        // 2. 单值参数映射为字符串原语，多值参数映射为 JSON 数组
+        val queryParam2JsonMap = linkedMapOf<String, JsonElement>()
         for ((paramName, paramValues) in queryEntries) {
-            map[paramName] = if (paramValues.size <= 1) {
+            queryParam2JsonMap[paramName] = if (paramValues.size <= 1) {
                 JsonPrimitive(paramValues.firstOrNull().orEmpty())
             } else {
                 JsonArray(paramValues.map { JsonPrimitive(it) })
             }
         }
-        return JsonObject(map)
+        return JsonObject(queryParam2JsonMap)
     }
 
     private fun buildPathJsonObject(
@@ -190,25 +198,29 @@ object HttpHandlerRegistry {
         resource: Any,
         queryParamNames: Set<String>,
     ): JsonObject {
+        // 1. 使用资源序列化器将 Path 对象编码为 JSON 对象
         val encodedResource = runCatching {
             httpJson.encodeToJsonElement(binding.resource, resource)
         }.getOrNull()
         if (encodedResource !is JsonObject || encodedResource.isEmpty()) {
             return JsonObject(emptyMap())
         }
-        val map = linkedMapOf<String, JsonElement>()
+        // 2. 剔除已在 Query 中出现过的字段，仅保留纯路径参数
+        val pathParam2JsonMap = linkedMapOf<String, JsonElement>()
         for ((paramName, paramElement) in encodedResource) {
             if (paramName !in queryParamNames) {
-                map[paramName] = paramElement
+                pathParam2JsonMap[paramName] = paramElement
             }
         }
-        return JsonObject(map)
+        return JsonObject(pathParam2JsonMap)
     }
 
     private fun buildRequestBodyElement(binding: Binding, requestBody: Any): JsonElement? {
+        // 1. 无请求体（Unit）时返回 null
         if (requestBody === Unit) {
             return null
         }
+        // 2. 优先使用注册的序列化器编码，失败则降级为字符串表示
         val requestSerializer = binding.requestSerializer
         if (requestSerializer != null) {
             val encodedBody = runCatching {
@@ -222,9 +234,11 @@ object HttpHandlerRegistry {
     }
 
     private fun formatResponseBody(binding: Binding, responseBody: Any): String {
+        // 1. 空响应体（Unit）直接返回 "{}"
         if (responseBody === Unit) {
             return "{}"
         }
+        // 2. 优先使用注册的序列化器编码为 JSON，失败则回退到 toString()
         val responseSerializer = binding.responseSerializer
         if (responseSerializer != null) {
             val encodedResponse = runCatching {

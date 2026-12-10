@@ -34,8 +34,9 @@ object Cluster {
         NodeKind.entries.associateWith { kind -> NodeSubscriber(kind) }
     }
 
-    fun getNodeSubscriber(kind: NodeKind): NodeSubscriber =
-        nodeKind2SubscriberMap.getValue(kind)
+    fun getNodeSubscriber(kind: NodeKind): NodeSubscriber {
+        return nodeKind2SubscriberMap.getValue(kind)
+    }
 
     suspend fun <S, R> call(
         kind: NodeKind,
@@ -43,7 +44,12 @@ object Cluster {
         stubFactory: (RpcClient) -> S,
         block: suspend (S) -> R,
     ): R? {
-        val client = getNodeSubscriber(kind).getRpcClient(nodeId) ?: return null
+        // 1. 按节点类型与 ID 获取目标节点的 RpcClient
+        val client = getNodeSubscriber(kind).getRpcClient(nodeId)
+        if (client == null) {
+            return null
+        }
+        // 2. 构造强类型 Stub 并发起同步 RPC 调用，失败时记录告警并返回 null
         return try {
             block(stubFactory(client))
         } catch (ex: Exception) {
@@ -58,7 +64,12 @@ object Cluster {
         stubFactory: (RpcClient) -> S,
         block: suspend (S) -> Unit,
     ) {
-        val client = getNodeSubscriber(kind).getRpcClient(nodeId) ?: return
+        // 1. 获取目标节点的 RpcClient，未找到时直接忽略
+        val client = getNodeSubscriber(kind).getRpcClient(nodeId)
+        if (client == null) {
+            return
+        }
+        // 2. 在独立 IO 协程中异步发起单向 RPC 调用并兜底捕获异常
         postScope.launch {
             try {
                 block(stubFactory(client))
@@ -72,18 +83,23 @@ object Cluster {
         kind: NodeKind,
         stubFactory: (RpcClient) -> S,
         block: suspend (S) -> R,
-    ): Map<NodeId, Result<R>> = coroutineScope {
-        val clients = getNodeSubscriber(kind).getAllClients()
-        clients.entries.map { (nodeId, client) ->
-            async {
-                val res = try {
-                    Result.success(block(stubFactory(client)))
-                } catch (ex: Exception) {
-                    Result.failure(ex)
+    ): Map<NodeId, Result<R>> {
+        return coroutineScope {
+            // 1. 获取指定节点类型的全部在线 RpcClient
+            val nodeId2RpcClientMap = getNodeSubscriber(kind).getAllClients()
+            // 2. 为每个节点并发发起异步 RPC 调用并包装为 Result
+            // 3. 等待全部节点返回并聚合为 NodeId 到 Result 的映射
+            nodeId2RpcClientMap.entries.map { (nodeId, client) ->
+                async {
+                    val res = try {
+                        Result.success(block(stubFactory(client)))
+                    } catch (ex: Exception) {
+                        Result.failure(ex)
+                    }
+                    nodeId to res
                 }
-                nodeId to res
-            }
-        }.awaitAll().toMap()
+            }.awaitAll().toMap()
+        }
     }
 
     fun <S> postAllByNodeKind(
@@ -91,8 +107,10 @@ object Cluster {
         stubFactory: (RpcClient) -> S,
         block: suspend (S) -> Unit,
     ) {
-        val clients = getNodeSubscriber(kind).getAllClients()
-        for ((nodeId, client) in clients) {
+        // 1. 获取指定节点类型的全部在线 RpcClient
+        val nodeId2RpcClientMap = getNodeSubscriber(kind).getAllClients()
+        // 2. 遍历各节点在独立协程中异步广播单向 RPC 调用
+        for ((nodeId, client) in nodeId2RpcClientMap) {
             postScope.launch {
                 try {
                     block(stubFactory(client))
@@ -105,38 +123,51 @@ object Cluster {
 
     // ==================== 强类型便捷 call / post API ====================
 
-    private fun gameStub(client: RpcClient): GameRpcServiceGrpcKt.GameRpcServiceCoroutineStub =
-        GameRpcServiceGrpcKt.GameRpcServiceCoroutineStub(client.channel)
+    private fun gameStub(client: RpcClient): GameRpcServiceGrpcKt.GameRpcServiceCoroutineStub {
+        return GameRpcServiceGrpcKt.GameRpcServiceCoroutineStub(client.channel)
             .withDeadlineAfter(DEFAULT_TIMEOUT_SEC, TimeUnit.SECONDS)
+    }
 
-    private fun centerStub(client: RpcClient): CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineStub =
-        CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineStub(client.channel)
+    private fun centerStub(client: RpcClient): CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineStub {
+        return CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineStub(client.channel)
             .withDeadlineAfter(DEFAULT_TIMEOUT_SEC, TimeUnit.SECONDS)
+    }
 
-    private fun chatRoomStub(client: RpcClient): ChatRoomRpcServiceGrpcKt.ChatRoomRpcServiceCoroutineStub =
-        ChatRoomRpcServiceGrpcKt.ChatRoomRpcServiceCoroutineStub(client.channel)
+    private fun chatRoomStub(client: RpcClient): ChatRoomRpcServiceGrpcKt.ChatRoomRpcServiceCoroutineStub {
+        return ChatRoomRpcServiceGrpcKt.ChatRoomRpcServiceCoroutineStub(client.channel)
             .withDeadlineAfter(DEFAULT_TIMEOUT_SEC, TimeUnit.SECONDS)
+    }
 
-    fun isCenterAvailable(): Boolean = NacosServiceDiscovery.chooseSingle(NodeKind.center) != null
+    fun isCenterAvailable(): Boolean {
+        return NacosServiceDiscovery.chooseSingle(NodeKind.center) != null
+    }
 
     suspend fun <R> callCenter(
         block: suspend (CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineStub) -> R,
     ): R? {
-        val centerNode = NacosServiceDiscovery.chooseSingle(NodeKind.center) ?: return null
+        val centerNode = NacosServiceDiscovery.chooseSingle(NodeKind.center)
+        if (centerNode == null) {
+            return null
+        }
         return call(NodeKind.center, centerNode.nodeId, ::centerStub, block)
     }
 
     fun postCenter(
         block: suspend (CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineStub) -> Unit,
     ) {
-        val centerNode = NacosServiceDiscovery.chooseSingle(NodeKind.center) ?: return
+        val centerNode = NacosServiceDiscovery.chooseSingle(NodeKind.center)
+        if (centerNode == null) {
+            return
+        }
         post(NodeKind.center, centerNode.nodeId, ::centerStub, block)
     }
 
     suspend fun <R> callChat(
         chatNodeId: NodeId,
         block: suspend (ChatRoomRpcServiceGrpcKt.ChatRoomRpcServiceCoroutineStub) -> R,
-    ): R? = call(NodeKind.chat, chatNodeId, ::chatRoomStub, block)
+    ): R? {
+        return call(NodeKind.chat, chatNodeId, ::chatRoomStub, block)
+    }
 
     fun postChat(
         chatNodeId: NodeId,
@@ -148,7 +179,9 @@ object Cluster {
     suspend fun <R> callGame(
         gameNodeId: NodeId,
         block: suspend (GameRpcServiceGrpcKt.GameRpcServiceCoroutineStub) -> R,
-    ): R? = call(NodeKind.game, gameNodeId, ::gameStub, block)
+    ): R? {
+        return call(NodeKind.game, gameNodeId, ::gameStub, block)
+    }
 
     fun postGame(
         gameNodeId: NodeId,
@@ -161,10 +194,13 @@ object Cluster {
         gameProcessName: String,
         block: suspend (GameRpcServiceGrpcKt.GameRpcServiceCoroutineStub) -> Unit,
     ) {
-        val client = getNodeSubscriber(NodeKind.game).getRpcClientByName(gameProcessName) ?: run {
+        // 1. 按进程名查找目标 Game 节点的 RpcClient，缺失时记录告警并返回
+        val client = getNodeSubscriber(NodeKind.game).getRpcClientByName(gameProcessName)
+        if (client == null) {
             logger.warn { "Cluster.postGameByName 未找到目标 Game 节点: gameId=$gameProcessName" }
             return
         }
+        // 2. 在异步 IO 协程中发起单向 RPC 投递并兜底捕获异常
         postScope.launch {
             try {
                 block(gameStub(client))

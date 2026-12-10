@@ -61,18 +61,23 @@ class ActorRegistryBuilder<ActorId : ActorIdBase, ActorState : ActorStateBase<Ac
         answerType: KClass<Answer>,
         task: ActorTask<ActorId, ActorState, Answer, Ask>,
     ) {
+        // 1. 校验入站消息属于内部 RPC 包且以 Ask 结尾
         val rpcPackage = ActorShutdownAnswer::class.java.packageName
         val askName = askType.java.simpleName
         val answerName = answerType.java.simpleName
         require(askType.java.packageName == rpcPackage && askName.endsWith("Ask")) {
             "Actor 入站消息必须使用内部 XxxAsk，实际为 ${askType.java.name}"
         }
+        // 2. 校验出站回包与入站消息按 XxxAsk/XxxAnswer 严格配对
         val expectedAnswerName = askName.removeSuffix("Ask") + "Answer"
         require(answerType.java.packageName == rpcPackage && answerName == expectedAnswerName) {
             "Actor 回包必须与入站消息严格配对，期望 $expectedAnswerName，实际为 ${answerType.java.name}"
         }
+        // 3. 登记消息类型与处理器任务的映射关系
         protoClass2ActorTaskMap[askType] = task
     }
 
-    fun build(): ActorRegistry<ActorId, ActorState> = ActorRegistry(protoClass2ActorTaskMap.toMap())
+    fun build(): ActorRegistry<ActorId, ActorState> {
+        return ActorRegistry(protoClass2ActorTaskMap.toMap())
+    }
 }

@@ -30,14 +30,18 @@ class Actor<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
     @Volatile
     private var closed: Boolean = false
 
-    private val closeHooks = mutableListOf<suspend () -> Unit>()
+    private val closeHookList = mutableListOf<suspend () -> Unit>()
 
-    fun hasState(): Boolean = ::state.isInitialized
+    fun hasState(): Boolean {
+        return ::state.isInitialized
+    }
 
-    fun isClosed(): Boolean = closed
+    fun isClosed(): Boolean {
+        return closed
+    }
 
     fun onClose(hook: suspend () -> Unit) {
-        closeHooks.add(hook)
+        closeHookList.add(hook)
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -52,7 +56,9 @@ class Actor<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
 
     private suspend fun mainLoop(firstInvoke: ActorInvokeBase<ActorId, ActorState>) {
         try {
+            // 1. 执行触发当前 Actor 创建的首条消息
             firstInvoke.callProcess(this, true)
+            // 2. 持续从邮箱拉取并串行处理后续消息，直至 Actor 关闭或邮箱关闭
             while (!closed) {
                 val invoke = try {
                     mailboxChannel.receive()
@@ -68,11 +74,13 @@ class Actor<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
         } catch (ex: Throwable) {
             logger.error(ex) { "Actor[$actorId] 主循环异常退出" }
         } finally {
+            // 3. 标记关闭、封闭邮箱并快速失败所有残留未处理请求
             closed = true
             mailboxChannel.close()
             drainRemaining()
+            // 4. 从所属 ActorGroup 注销自身并依次执行关闭钩子
             actorGroup.remove(actorId, this)
-            for (hook in closeHooks) {
+            for (hook in closeHookList) {
                 try {
                     hook()
                 } catch (ex: Throwable) {
@@ -84,7 +92,10 @@ class Actor<ActorId : ActorIdBase, ActorState : ActorStateBase<ActorId>>(
 
     private fun drainRemaining() {
         while (true) {
-            val pendingInvoke = mailboxChannel.tryReceive().getOrNull() ?: break
+            val pendingInvoke = mailboxChannel.tryReceive().getOrNull()
+            if (pendingInvoke == null) {
+                break
+            }
             pendingInvoke.returnException(ActorNotFoundException(actorId))
         }
     }

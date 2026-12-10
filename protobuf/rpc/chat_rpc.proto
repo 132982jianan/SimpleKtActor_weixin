@@ -10,8 +10,6 @@ import "error.proto";
 
 // Chat 房间服内部 gRPC 服务（可水平扩展，每间群聊对应独立 ChatRoomActor）
 service ChatRoomRpcService {
-  // 初始化或确保常驻大厅房间存在
-  rpc EnsureRoom(ChatCreateRoomAsk) returns (ChatCreateRoomAnswer);
   // 创建新群聊房间并加入群主
   rpc CreateRoom(ChatCreateRoomAsk) returns (ChatCreateRoomAnswer);
   // 玩家加入群聊房间并返回当前成员与历史消息

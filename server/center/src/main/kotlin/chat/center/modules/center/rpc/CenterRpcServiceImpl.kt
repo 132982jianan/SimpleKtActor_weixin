@@ -62,84 +62,188 @@ import chat.rpc.proto.CenterSessionDisconnectedAsk
  * Center 全局单点 gRPC 服务实现：每个 Unary RPC 均投递给 CenterActor 串行执行。
  */
 object CenterRpcServiceImpl : CenterRpcServiceGrpcKt.CenterRpcServiceCoroutineImplBase(), IService {
-    private val actorManager: ActorManagerService
+    private val actorManagerService: ActorManagerService
         get() = SingletonFactory.getInst(ActorManagerService::class.java)
 
-    override suspend fun login(request: CenterLoginAsk): CenterLoginAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发玩家上线与顶号校验请求。
+     */
+    override suspend fun login(request: CenterLoginAsk): CenterLoginAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun logout(request: CenterLogoutAsk): CenterLogoutAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发玩家主动退出登录请求。
+     */
+    override suspend fun logout(request: CenterLogoutAsk): CenterLogoutAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun sessionDisconnected(request: CenterSessionDisconnectedAsk): CenterSessionDisconnectedAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发会话断连通知。
+     */
+    override suspend fun sessionDisconnected(request: CenterSessionDisconnectedAsk): CenterSessionDisconnectedAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomList(request: CenterRoomListAsk): CenterRoomListAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发全服群聊列表查询请求。
+     */
+    override suspend fun roomList(request: CenterRoomListAsk): CenterRoomListAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomCreate(request: CenterRoomCreateAsk): CenterRoomCreateAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发创建自定义群聊请求。
+     */
+    override suspend fun roomCreate(request: CenterRoomCreateAsk): CenterRoomCreateAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomJoin(request: CenterRoomJoinAsk): CenterRoomJoinAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发加入群聊请求。
+     */
+    override suspend fun roomJoin(request: CenterRoomJoinAsk): CenterRoomJoinAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomLeave(request: CenterRoomLeaveAsk): CenterRoomLeaveAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发退出自定义群聊请求。
+     */
+    override suspend fun roomLeave(request: CenterRoomLeaveAsk): CenterRoomLeaveAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomMembers(request: CenterRoomMembersAsk): CenterRoomMembersAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发群成员与群公告查询请求。
+     */
+    override suspend fun roomMembers(request: CenterRoomMembersAsk): CenterRoomMembersAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomSetRole(request: CenterRoomSetRoleAsk): CenterRoomSetRoleAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发群主设置或取消管理员请求。
+     */
+    override suspend fun roomSetRole(request: CenterRoomSetRoleAsk): CenterRoomSetRoleAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomKick(request: CenterRoomKickAsk): CenterRoomKickAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发移出群成员请求。
+     */
+    override suspend fun roomKick(request: CenterRoomKickAsk): CenterRoomKickAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun roomUpdateNotice(request: CenterRoomUpdateNoticeAsk): CenterRoomUpdateNoticeAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发更新群公告请求。
+     */
+    override suspend fun roomUpdateNotice(request: CenterRoomUpdateNoticeAsk): CenterRoomUpdateNoticeAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun chatSend(request: CenterChatSendAsk): CenterChatSendAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发群聊或一对一私聊发送请求。
+     */
+    override suspend fun chatSend(request: CenterChatSendAsk): CenterChatSendAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun chatHistory(request: CenterChatHistoryAsk): CenterChatHistoryAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发群聊或私聊历史记录查询请求。
+     */
+    override suspend fun chatHistory(request: CenterChatHistoryAsk): CenterChatHistoryAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendData(request: CenterFriendDataAsk): CenterFriendDataAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发好友列表、分组与申请查询请求。
+     */
+    override suspend fun friendData(request: CenterFriendDataAsk): CenterFriendDataAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendApply(request: CenterFriendApplyAsk): CenterFriendApplyAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发发起好友申请请求。
+     */
+    override suspend fun friendApply(request: CenterFriendApplyAsk): CenterFriendApplyAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendHandleApply(request: CenterFriendHandleApplyAsk): CenterFriendHandleApplyAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发审批好友申请请求。
+     */
+    override suspend fun friendHandleApply(request: CenterFriendHandleApplyAsk): CenterFriendHandleApplyAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendDelete(request: CenterFriendDeleteAsk): CenterFriendDeleteAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发双向删除好友请求。
+     */
+    override suspend fun friendDelete(request: CenterFriendDeleteAsk): CenterFriendDeleteAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendGroupCreate(request: CenterFriendGroupCreateAsk): CenterFriendGroupCreateAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发创建自定义好友分组请求。
+     */
+    override suspend fun friendGroupCreate(request: CenterFriendGroupCreateAsk): CenterFriendGroupCreateAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendGroupRename(request: CenterFriendGroupRenameAsk): CenterFriendGroupRenameAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发重命名好友分组请求。
+     */
+    override suspend fun friendGroupRename(request: CenterFriendGroupRenameAsk): CenterFriendGroupRenameAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendGroupDelete(request: CenterFriendGroupDeleteAsk): CenterFriendGroupDeleteAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发删除好友分组请求。
+     */
+    override suspend fun friendGroupDelete(request: CenterFriendGroupDeleteAsk): CenterFriendGroupDeleteAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun friendMoveGroup(request: CenterFriendMoveGroupAsk): CenterFriendMoveGroupAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发移动好友分组请求。
+     */
+    override suspend fun friendMoveGroup(request: CenterFriendMoveGroupAsk): CenterFriendMoveGroupAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun momentFeed(request: CenterMomentFeedAsk): CenterMomentFeedAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发拉取好友朋友圈时间线请求。
+     */
+    override suspend fun momentFeed(request: CenterMomentFeedAsk): CenterMomentFeedAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun momentPublish(request: CenterMomentPublishAsk): CenterMomentPublishAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发发布纯文字朋友圈动态请求。
+     */
+    override suspend fun momentPublish(request: CenterMomentPublishAsk): CenterMomentPublishAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun momentLike(request: CenterMomentLikeAsk): CenterMomentLikeAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发朋友圈点赞或取消点赞请求。
+     */
+    override suspend fun momentLike(request: CenterMomentLikeAsk): CenterMomentLikeAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun momentComment(request: CenterMomentCommentAsk): CenterMomentCommentAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发朋友圈文字评论请求。
+     */
+    override suspend fun momentComment(request: CenterMomentCommentAsk): CenterMomentCommentAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 
-    override suspend fun momentDelete(request: CenterMomentDeleteAsk): CenterMomentDeleteAnswer =
-        checkNotNull(actorManager.callProto(CenterActorId, request))
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发删除本人朋友圈动态请求。
+     */
+    override suspend fun momentDelete(request: CenterMomentDeleteAsk): CenterMomentDeleteAnswer {
+        return checkNotNull(actorManagerService.callProto(CenterActorId, request))
+    }
 }

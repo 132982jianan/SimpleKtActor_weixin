@@ -12,5 +12,7 @@ data class NacosYamlConfig(
     val username: String = "nacos",
     val password: String = "nacos123abc#",
 ) {
-    fun serverAddr(): String = "$host:$port"
+    fun serverAddr(): String {
+        return "$host:$port"
+    }
 }

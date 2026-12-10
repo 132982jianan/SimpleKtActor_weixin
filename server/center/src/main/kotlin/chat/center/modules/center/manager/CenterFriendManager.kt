@@ -2,6 +2,7 @@ package chat.center.modules.center.manager
 
 import chat.center.modules.center.model.CenterActorState
 import chat.center.modules.center.model.SessionKey
+import chat.common.constant.ChatConstants
 import chat.common.db.DbFriendApply
 import chat.common.db.DbFriendEntry
 import chat.common.db.DbFriendProfile
@@ -42,31 +43,42 @@ import chat.rpc.proto.CenterFriendMoveGroupAsk
  */
 object CenterFriendManager : IService {
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）加载并返回玩家的好友列表、分组列表与待审批申请。
+     */
     suspend fun handleFriendData(state: CenterActorState, ask: CenterFriendDataAsk): CenterFriendDataAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendDataAnswer.newBuilder()
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendDataAnswer.newBuilder()
                 .setResponse(FriendDataResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val profile = state.loadFriendProfile(user.playerId, user.username)
-        val sync = buildSyncPush(state, profile, "")
+        val friendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        val friendSyncPush = buildSyncPush(state, friendProfile, "")
         return CenterFriendDataAnswer.newBuilder()
             .setResponse(
                 FriendDataResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
-                    .addAllGroups(sync.groupsList)
-                    .addAllFriends(sync.friendsList)
-                    .addAllIncomingApplies(sync.incomingAppliesList)
-                    .addAllOutgoingApplies(sync.outgoingAppliesList),
+                    .addAllGroups(friendSyncPush.groupsList)
+                    .addAllFriends(friendSyncPush.friendsList)
+                    .addAllIncomingApplies(friendSyncPush.incomingAppliesList)
+                    .addAllOutgoingApplies(friendSyncPush.outgoingAppliesList),
             )
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）发起好友申请，落库并向双方在线客户端推送最新申请状态。
+     */
     suspend fun handleFriendApply(state: CenterActorState, ask: CenterFriendApplyAsk): CenterFriendApplyAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendApplyAnswer.newBuilder()
+        // 1. 校验申请人登录态与请求参数（目标 ID 或用户名至少填一项）
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendApplyAnswer.newBuilder()
                 .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
         val targetName = ask.request.targetUsername.trim()
         val reqTargetPlayerId = ask.request.targetPlayerId
@@ -76,130 +88,160 @@ object CenterFriendManager : IService {
                 .build()
         }
 
-        val resolved = when {
-            reqTargetPlayerId > 0L -> state.resolvePlayerById(reqTargetPlayerId)
-                ?: targetName.takeIf { it.isNotEmpty() }?.let { state.resolvePlayerByName(it) }
-            else -> state.resolvePlayerByName(targetName)
-        } ?: return CenterFriendApplyAnswer.newBuilder()
-            .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("目标玩家不存在"))
-            .build()
+        // 2. 解析目标玩家身份，并校验非本人且尚未互为好友
+        var resolvedTarget: Pair<Long, String>? = null
+        if (reqTargetPlayerId > 0L) {
+            resolvedTarget = state.resolvePlayerById(reqTargetPlayerId)
+            if (resolvedTarget == null && targetName.isNotEmpty()) {
+                resolvedTarget = state.resolvePlayerByName(targetName)
+            }
+        } else {
+            resolvedTarget = state.resolvePlayerByName(targetName)
+        }
+        if (resolvedTarget == null) {
+            return CenterFriendApplyAnswer.newBuilder()
+                .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("目标玩家不存在"))
+                .build()
+        }
 
-        val (targetPlayerId, targetUsername) = resolved
-        if (targetPlayerId == user.playerId) {
+        val (targetPlayerId, targetUsername) = resolvedTarget
+        if (targetPlayerId == onlinePlayer.playerId) {
             return CenterFriendApplyAnswer.newBuilder()
                 .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendCannotSelf).setMessage("不能添加自己为好友"))
                 .build()
         }
 
         val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
-        if (myProfile.friends.containsKey(targetPlayerId.toString())) {
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        if (myFriendProfile.friends.containsKey(targetPlayerId.toString())) {
             return CenterFriendApplyAnswer.newBuilder()
                 .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendAlready).setMessage("「$targetUsername」已经是您的好友"))
                 .build()
         }
 
-        val chosenGroup = ask.request.groupName.trim().let { candidate ->
-            if (candidate.isNotEmpty() && myProfile.groups.contains(candidate)) candidate else defaultGroup
+        // 3. 确定申请人预设分组与备注文本，构造好友申请记录
+        val candidateGroup = ask.request.groupName.trim()
+        val chosenGroup = if (candidateGroup.isNotEmpty() && myFriendProfile.groups.contains(candidateGroup)) {
+            candidateGroup
+        } else {
+            defaultGroup
         }
-        val remark = ask.request.remark.trim().take(100)
-        val apply = DbFriendApply(
-            fromPlayerId = user.playerId,
-            fromUsername = user.username,
+        val remark = ask.request.remark.trim().take(ChatConstants.MAX_FRIEND_APPLY_REMARK_LEN)
+        val friendApply = DbFriendApply(
+            fromPlayerId = onlinePlayer.playerId,
+            fromUsername = onlinePlayer.username,
             toPlayerId = targetPlayerId,
             toUsername = targetUsername,
-            remark = remark.ifEmpty { "你好，我是 ${user.username}" },
+            remark = remark.ifEmpty { "你好，我是 ${onlinePlayer.username}" },
             fromGroupName = chosenGroup,
             createdAt = System.currentTimeMillis(),
         )
 
-        val targetProfile = state.loadFriendProfile(targetPlayerId, targetUsername)
-        val updatedMyProfile = myProfile.copy(
-            outgoingApplies = myProfile.outgoingApplies.filterNot { it.toPlayerId == targetPlayerId } + apply,
+        // 4. 双向去重写入申请双方档案并持久化至 MongoDB，实时推送最新申请状态
+        val targetFriendProfile = state.loadFriendProfile(targetPlayerId, targetUsername)
+        val updatedMyFriendProfile = myFriendProfile.copy(
+            outgoingApplies = myFriendProfile.outgoingApplies.filterNot { it.toPlayerId == targetPlayerId } + friendApply,
         )
-        val updatedTargetProfile = targetProfile.copy(
-            incomingApplies = targetProfile.incomingApplies.filterNot { it.fromPlayerId == user.playerId } + apply,
+        val updatedTargetFriendProfile = targetFriendProfile.copy(
+            incomingApplies = targetFriendProfile.incomingApplies.filterNot { it.fromPlayerId == onlinePlayer.playerId } + friendApply,
         )
-        state.saveFriendProfile(updatedMyProfile)
-        state.saveFriendProfile(updatedTargetProfile)
+        state.saveFriendProfile(updatedMyFriendProfile)
+        state.saveFriendProfile(updatedTargetFriendProfile)
 
-        pushProfile(state, updatedMyProfile, "已向「$targetUsername」发送好友申请")
-        pushProfile(state, updatedTargetProfile, "「${user.username}」请求添加您为好友")
+        pushProfile(state, updatedMyFriendProfile, "已向「$targetUsername」发送好友申请")
+        pushProfile(state, updatedTargetFriendProfile, "「${onlinePlayer.username}」请求添加您为好友")
 
         return CenterFriendApplyAnswer.newBuilder()
             .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("好友申请已发送"))
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）审批收到的好友申请（同意时双向建立好友关系并归入各自选定分组，拒绝时移除申请）。
+     */
     suspend fun handleFriendHandleApply(
         state: CenterActorState,
         ask: CenterFriendHandleApplyAsk,
     ): CenterFriendHandleApplyAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendHandleApplyAnswer.newBuilder()
+        // 1. 校验审批人登录态并定位待审批的入站好友申请记录
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendHandleApplyAnswer.newBuilder()
                 .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
         val fromPlayerId = ask.request.fromPlayerId
-        val apply = myProfile.incomingApplies.firstOrNull { it.fromPlayerId == fromPlayerId }
-            ?: return CenterFriendHandleApplyAnswer.newBuilder()
+        val friendApply = myFriendProfile.incomingApplies.firstOrNull { it.fromPlayerId == fromPlayerId }
+        if (friendApply == null) {
+            return CenterFriendHandleApplyAnswer.newBuilder()
                 .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrFriendApplyNotFound).setMessage("好友申请不存在或已处理"))
                 .build()
-
-        val senderProfile = state.loadFriendProfile(apply.fromPlayerId, apply.fromUsername)
-        val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
-        val myGroup = ask.request.groupName.trim().let { candidate ->
-            if (candidate.isNotEmpty() && myProfile.groups.contains(candidate)) candidate else defaultGroup
         }
-        val senderGroup = if (senderProfile.groups.contains(apply.fromGroupName)) apply.fromGroupName else defaultGroup
 
-        val myRemainingIncoming = myProfile.incomingApplies.filterNot { it.fromPlayerId == apply.fromPlayerId }
-        val senderRemainingOutgoing = senderProfile.outgoingApplies.filterNot { it.toPlayerId == user.playerId }
+        // 2. 加载申请人档案，解析双方归属分组并计算待移除的申请列表
+        val senderFriendProfile = state.loadFriendProfile(friendApply.fromPlayerId, friendApply.fromUsername)
+        val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
+        val candidateGroup = ask.request.groupName.trim()
+        val myGroup = if (candidateGroup.isNotEmpty() && myFriendProfile.groups.contains(candidateGroup)) {
+            candidateGroup
+        } else {
+            defaultGroup
+        }
+        val senderGroup = if (senderFriendProfile.groups.contains(friendApply.fromGroupName)) {
+            friendApply.fromGroupName
+        } else {
+            defaultGroup
+        }
 
+        val myRemainingIncoming = myFriendProfile.incomingApplies.filterNot { it.fromPlayerId == friendApply.fromPlayerId }
+        val senderRemainingOutgoing = senderFriendProfile.outgoingApplies.filterNot { it.toPlayerId == onlinePlayer.playerId }
+
+        // 3. 按审批结果执行双向加好友或拒绝清理，持久化落库并向双方推送同步通知
         if (ask.request.accept) {
             val now = System.currentTimeMillis()
-            val myFriends = myProfile.friends.toMutableMap()
-            myFriends[apply.fromPlayerId.toString()] = DbFriendEntry(
-                friendPlayerId = apply.fromPlayerId,
-                friendUsername = apply.fromUsername,
+            val myFriends = myFriendProfile.friends.toMutableMap()
+            myFriends[friendApply.fromPlayerId.toString()] = DbFriendEntry(
+                friendPlayerId = friendApply.fromPlayerId,
+                friendUsername = friendApply.fromUsername,
                 groupName = myGroup,
                 addedAt = now,
             )
-            val senderFriends = senderProfile.friends.toMutableMap()
-            senderFriends[user.playerId.toString()] = DbFriendEntry(
-                friendPlayerId = user.playerId,
-                friendUsername = user.username,
+            val senderFriends = senderFriendProfile.friends.toMutableMap()
+            senderFriends[onlinePlayer.playerId.toString()] = DbFriendEntry(
+                friendPlayerId = onlinePlayer.playerId,
+                friendUsername = onlinePlayer.username,
                 groupName = senderGroup,
                 addedAt = now,
             )
-            val updatedMy = myProfile.copy(
+            val updatedMyFriendProfile = myFriendProfile.copy(
                 friends = myFriends,
                 incomingApplies = myRemainingIncoming,
-                outgoingApplies = myProfile.outgoingApplies.filterNot { it.toPlayerId == apply.fromPlayerId },
+                outgoingApplies = myFriendProfile.outgoingApplies.filterNot { it.toPlayerId == friendApply.fromPlayerId },
             )
-            val updatedSender = senderProfile.copy(
+            val updatedSenderFriendProfile = senderFriendProfile.copy(
                 friends = senderFriends,
                 outgoingApplies = senderRemainingOutgoing,
-                incomingApplies = senderProfile.incomingApplies.filterNot { it.fromPlayerId == user.playerId },
+                incomingApplies = senderFriendProfile.incomingApplies.filterNot { it.fromPlayerId == onlinePlayer.playerId },
             )
-            state.saveFriendProfile(updatedMy)
-            state.saveFriendProfile(updatedSender)
+            state.saveFriendProfile(updatedMyFriendProfile)
+            state.saveFriendProfile(updatedSenderFriendProfile)
 
-            pushProfile(state, updatedMy, "已同意「${apply.fromUsername}」的好友申请")
-            pushProfile(state, updatedSender, "「${user.username}」已同意您的好友申请")
+            pushProfile(state, updatedMyFriendProfile, "已同意「${friendApply.fromUsername}」的好友申请")
+            pushProfile(state, updatedSenderFriendProfile, "「${onlinePlayer.username}」已同意您的好友申请")
 
             return CenterFriendHandleApplyAnswer.newBuilder()
-                .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("已添加「${apply.fromUsername}」为好友"))
+                .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("已添加「${friendApply.fromUsername}」为好友"))
                 .build()
         } else {
-            val updatedMy = myProfile.copy(incomingApplies = myRemainingIncoming)
-            val updatedSender = senderProfile.copy(outgoingApplies = senderRemainingOutgoing)
-            state.saveFriendProfile(updatedMy)
-            state.saveFriendProfile(updatedSender)
+            val updatedMyFriendProfile = myFriendProfile.copy(incomingApplies = myRemainingIncoming)
+            val updatedSenderFriendProfile = senderFriendProfile.copy(outgoingApplies = senderRemainingOutgoing)
+            state.saveFriendProfile(updatedMyFriendProfile)
+            state.saveFriendProfile(updatedSenderFriendProfile)
 
-            pushProfile(state, updatedMy, "已拒绝「${apply.fromUsername}」的好友申请")
-            pushProfile(state, updatedSender, "「${user.username}」拒绝了您的好友申请")
+            pushProfile(state, updatedMyFriendProfile, "已拒绝「${friendApply.fromUsername}」的好友申请")
+            pushProfile(state, updatedSenderFriendProfile, "「${onlinePlayer.username}」拒绝了您的好友申请")
 
             return CenterFriendHandleApplyAnswer.newBuilder()
                 .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("已拒绝该好友申请"))
@@ -207,233 +249,302 @@ object CenterFriendManager : IService {
         }
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）双向解除好友关系并同步推送双方客户端。
+     */
     suspend fun handleFriendDelete(state: CenterActorState, ask: CenterFriendDeleteAsk): CenterFriendDeleteAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendDeleteAnswer.newBuilder()
+        // 1. 校验登录态并确认目标玩家确实在当前玩家的好友列表中
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendDeleteAnswer.newBuilder()
                 .setResponse(FriendDeleteResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
-        val targetId = ask.request.targetPlayerId
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
-        val existingEntry = myProfile.friends[targetId.toString()]
-            ?: return CenterFriendDeleteAnswer.newBuilder()
+        val targetPlayerId = ask.request.targetPlayerId
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        val existingFriendEntry = myFriendProfile.friends[targetPlayerId.toString()]
+        if (existingFriendEntry == null) {
+            return CenterFriendDeleteAnswer.newBuilder()
                 .setResponse(FriendDeleteResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("对方不在您的好友列表中"))
                 .build()
+        }
 
-        val updatedMy = myProfile.copy(friends = myProfile.friends - targetId.toString())
-        val targetProfile = state.loadFriendProfile(targetId, existingEntry.friendUsername)
-        val updatedTarget = targetProfile.copy(friends = targetProfile.friends - user.playerId.toString())
-        state.saveFriendProfile(updatedMy)
-        state.saveFriendProfile(updatedTarget)
+        // 2. 双向从双方好友档案中移除关系并持久化至 MongoDB
+        val updatedMyFriendProfile = myFriendProfile.copy(friends = myFriendProfile.friends - targetPlayerId.toString())
+        val targetFriendProfile = state.loadFriendProfile(targetPlayerId, existingFriendEntry.friendUsername)
+        val updatedTargetFriendProfile = targetFriendProfile.copy(friends = targetFriendProfile.friends - onlinePlayer.playerId.toString())
+        state.saveFriendProfile(updatedMyFriendProfile)
+        state.saveFriendProfile(updatedTargetFriendProfile)
 
-        pushProfile(state, updatedMy, "已删除好友「${existingEntry.friendUsername}」")
-        pushProfile(state, updatedTarget, "")
+        // 3. 向双方在线客户端推送最新好友数据并返回结果
+        pushProfile(state, updatedMyFriendProfile, "已删除好友「${existingFriendEntry.friendUsername}」")
+        pushProfile(state, updatedTargetFriendProfile, "")
 
         return CenterFriendDeleteAnswer.newBuilder()
             .setResponse(FriendDeleteResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("已删除好友"))
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）新建自定义好友分组并持久化同步。
+     */
     suspend fun handleFriendGroupCreate(
         state: CenterActorState,
         ask: CenterFriendGroupCreateAsk,
     ): CenterFriendGroupCreateAnswer {
-        val cfg = GlobalConfigModule.global
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendGroupCreateAnswer.newBuilder()
+        // 1. 校验登录态、分组名长度限制以及分组重名约束
+        val globalConfig = GlobalConfigModule.global
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendGroupCreateAnswer.newBuilder()
                 .setResponse(FriendGroupCreateResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
         val groupName = ask.request.groupName.trim()
-        if (groupName.isEmpty() || groupName.length > cfg.maxFriendGroupNameLen) {
+        if (groupName.isEmpty() || groupName.length > globalConfig.maxFriendGroupNameLen) {
             return CenterFriendGroupCreateAnswer.newBuilder()
                 .setResponse(
                     FriendGroupCreateResp.newBuilder()
                         .setCode(ErrorCode.ErrInvalidParam)
-                        .setMessage("分组名不能为空且不能超过 ${cfg.maxFriendGroupNameLen} 个字符"),
+                        .setMessage("分组名不能为空且不能超过 ${globalConfig.maxFriendGroupNameLen} 个字符"),
                 )
                 .build()
         }
 
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
-        if (myProfile.groups.contains(groupName)) {
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        if (myFriendProfile.groups.contains(groupName)) {
             return CenterFriendGroupCreateAnswer.newBuilder()
                 .setResponse(FriendGroupCreateResp.newBuilder().setCode(ErrorCode.ErrFriendGroupExists).setMessage("分组「$groupName」已存在"))
                 .build()
         }
 
-        val updated = myProfile.copy(groups = myProfile.groups + groupName)
-        state.saveFriendProfile(updated)
-        pushProfile(state, updated, "")
+        // 2. 追加新分组到档案并持久化，推送最新好友分组列表给客户端
+        val updatedFriendProfile = myFriendProfile.copy(groups = myFriendProfile.groups + groupName)
+        state.saveFriendProfile(updatedFriendProfile)
+        pushProfile(state, updatedFriendProfile, "")
 
         return CenterFriendGroupCreateAnswer.newBuilder()
             .setResponse(FriendGroupCreateResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("分组创建成功"))
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）重命名自定义好友分组，并同步迁移该分组下全部好友的分组标签。
+     */
     suspend fun handleFriendGroupRename(
         state: CenterActorState,
         ask: CenterFriendGroupRenameAsk,
     ): CenterFriendGroupRenameAnswer {
-        val cfg = GlobalConfigModule.global
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendGroupRenameAnswer.newBuilder()
+        // 1. 校验登录态、禁止重命名默认分组、新名称长度以及原分组存在与新分组不冲突
+        val globalConfig = GlobalConfigModule.global
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendGroupRenameAnswer.newBuilder()
                 .setResponse(FriendGroupRenameResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
         val oldName = ask.request.oldName.trim()
         val newName = ask.request.newName.trim()
-        if (oldName == cfg.defaultFriendGroupName) {
+        if (oldName == globalConfig.defaultFriendGroupName) {
             return CenterFriendGroupRenameAnswer.newBuilder()
                 .setResponse(
                     FriendGroupRenameResp.newBuilder()
                         .setCode(ErrorCode.ErrFriendGroupCannotDeleteDefault)
-                        .setMessage("默认分组「${cfg.defaultFriendGroupName}」不能重命名"),
+                        .setMessage("默认分组「${globalConfig.defaultFriendGroupName}」不能重命名"),
                 )
                 .build()
         }
-        if (newName.isEmpty() || newName.length > cfg.maxFriendGroupNameLen) {
+        if (newName.isEmpty() || newName.length > globalConfig.maxFriendGroupNameLen) {
             return CenterFriendGroupRenameAnswer.newBuilder()
                 .setResponse(
                     FriendGroupRenameResp.newBuilder()
                         .setCode(ErrorCode.ErrInvalidParam)
-                        .setMessage("新分组名不能为空且不能超过 ${cfg.maxFriendGroupNameLen} 个字符"),
+                        .setMessage("新分组名不能为空且不能超过 ${globalConfig.maxFriendGroupNameLen} 个字符"),
                 )
                 .build()
         }
 
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
-        if (!myProfile.groups.contains(oldName)) {
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        if (!myFriendProfile.groups.contains(oldName)) {
             return CenterFriendGroupRenameAnswer.newBuilder()
                 .setResponse(FriendGroupRenameResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("原分组不存在"))
                 .build()
         }
-        if (myProfile.groups.contains(newName)) {
+        if (myFriendProfile.groups.contains(newName)) {
             return CenterFriendGroupRenameAnswer.newBuilder()
                 .setResponse(FriendGroupRenameResp.newBuilder().setCode(ErrorCode.ErrFriendGroupExists).setMessage("分组「$newName」已存在"))
                 .build()
         }
 
-        val newGroups = myProfile.groups.map { if (it == oldName) newName else it }
-        val newFriends = myProfile.friends.mapValues { (_, entry) ->
-            if (entry.groupName == oldName) entry.copy(groupName = newName) else entry
+        // 2. 替换分组列表名称并同步更新归属该分组的全部好友标签，落库后推送同步
+        val newGroups = myFriendProfile.groups.map {
+            if (it == oldName) {
+                newName
+            } else {
+                it
+            }
         }
-        val updated = myProfile.copy(groups = newGroups, friends = newFriends)
-        state.saveFriendProfile(updated)
-        pushProfile(state, updated, "")
+        val newFriends = myFriendProfile.friends.mapValues { (_, friendEntry) ->
+            if (friendEntry.groupName == oldName) {
+                friendEntry.copy(groupName = newName)
+            } else {
+                friendEntry
+            }
+        }
+        val updatedFriendProfile = myFriendProfile.copy(groups = newGroups, friends = newFriends)
+        state.saveFriendProfile(updatedFriendProfile)
+        pushProfile(state, updatedFriendProfile, "")
 
         return CenterFriendGroupRenameAnswer.newBuilder()
             .setResponse(FriendGroupRenameResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("分组已重命名"))
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）删除自定义好友分组，组内好友自动移回默认分组。
+     */
     suspend fun handleFriendGroupDelete(
         state: CenterActorState,
         ask: CenterFriendGroupDeleteAsk,
     ): CenterFriendGroupDeleteAnswer {
-        val cfg = GlobalConfigModule.global
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendGroupDeleteAnswer.newBuilder()
+        // 1. 校验登录态、禁止删除默认分组及目标分组存在性
+        val globalConfig = GlobalConfigModule.global
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendGroupDeleteAnswer.newBuilder()
                 .setResponse(FriendGroupDeleteResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
         val groupName = ask.request.groupName.trim()
-        if (groupName == cfg.defaultFriendGroupName) {
+        if (groupName == globalConfig.defaultFriendGroupName) {
             return CenterFriendGroupDeleteAnswer.newBuilder()
                 .setResponse(
                     FriendGroupDeleteResp.newBuilder()
                         .setCode(ErrorCode.ErrFriendGroupCannotDeleteDefault)
-                        .setMessage("默认分组「${cfg.defaultFriendGroupName}」不能删除"),
+                        .setMessage("默认分组「${globalConfig.defaultFriendGroupName}」不能删除"),
                 )
                 .build()
         }
 
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
-        if (!myProfile.groups.contains(groupName)) {
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        if (!myFriendProfile.groups.contains(groupName)) {
             return CenterFriendGroupDeleteAnswer.newBuilder()
                 .setResponse(FriendGroupDeleteResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("分组不存在"))
                 .build()
         }
 
-        val newGroups = myProfile.groups.filterNot { it == groupName }
-        val newFriends = myProfile.friends.mapValues { (_, entry) ->
-            if (entry.groupName == groupName) entry.copy(groupName = cfg.defaultFriendGroupName) else entry
+        // 2. 移除目标分组并将原组内好友归入默认分组，落库后推送最新档案
+        val newGroups = myFriendProfile.groups.filterNot { it == groupName }
+        val newFriends = myFriendProfile.friends.mapValues { (_, friendEntry) ->
+            if (friendEntry.groupName == groupName) {
+                friendEntry.copy(groupName = globalConfig.defaultFriendGroupName)
+            } else {
+                friendEntry
+            }
         }
-        val updated = myProfile.copy(groups = newGroups, friends = newFriends)
-        state.saveFriendProfile(updated)
-        pushProfile(state, updated, "")
+        val updatedFriendProfile = myFriendProfile.copy(groups = newGroups, friends = newFriends)
+        state.saveFriendProfile(updatedFriendProfile)
+        pushProfile(state, updatedFriendProfile, "")
 
         return CenterFriendGroupDeleteAnswer.newBuilder()
             .setResponse(FriendGroupDeleteResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("分组已删除，组内好友已移回默认分组"))
             .build()
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）将指定好友移动至目标好友分组并持久化同步。
+     */
     suspend fun handleFriendMoveGroup(
         state: CenterActorState,
         ask: CenterFriendMoveGroupAsk,
     ): CenterFriendMoveGroupAnswer {
-        val user = state.sessionIndex[SessionKey(ask.gameId, ask.sessionId)]
-            ?: return CenterFriendMoveGroupAnswer.newBuilder()
+        // 1. 校验登录态、目标好友关系及目标分组存在性
+        val onlinePlayer = state.sessionKey2OnlinePlayerMap[SessionKey(ask.gameId, ask.sessionId)]
+        if (onlinePlayer == null) {
+            return CenterFriendMoveGroupAnswer.newBuilder()
                 .setResponse(FriendMoveGroupResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
+        }
 
         val targetGroupName = ask.request.targetGroupName.trim()
-        val myProfile = state.loadFriendProfile(user.playerId, user.username)
-        val key = ask.request.targetPlayerId.toString()
-        val existing = myProfile.friends[key]
-            ?: return CenterFriendMoveGroupAnswer.newBuilder()
+        val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
+        val friendKey = ask.request.targetPlayerId.toString()
+        val existingFriendEntry = myFriendProfile.friends[friendKey]
+        if (existingFriendEntry == null) {
+            return CenterFriendMoveGroupAnswer.newBuilder()
                 .setResponse(FriendMoveGroupResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("对方不是您的好友"))
                 .build()
+        }
 
-        if (!myProfile.groups.contains(targetGroupName)) {
+        if (!myFriendProfile.groups.contains(targetGroupName)) {
             return CenterFriendMoveGroupAnswer.newBuilder()
                 .setResponse(FriendMoveGroupResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("目标分组不存在"))
                 .build()
         }
 
-        val newFriends = myProfile.friends.toMutableMap()
-        newFriends[key] = existing.copy(groupName = targetGroupName)
-        val updated = myProfile.copy(friends = newFriends)
-        state.saveFriendProfile(updated)
-        pushProfile(state, updated, "")
+        // 2. 更新该好友的分组标签，落库持久化并向客户端推送最新好友数据
+        val newFriends = myFriendProfile.friends.toMutableMap()
+        newFriends[friendKey] = existingFriendEntry.copy(groupName = targetGroupName)
+        val updatedFriendProfile = myFriendProfile.copy(friends = newFriends)
+        state.saveFriendProfile(updatedFriendProfile)
+        pushProfile(state, updatedFriendProfile, "")
 
         return CenterFriendMoveGroupAnswer.newBuilder()
             .setResponse(FriendMoveGroupResp.newBuilder().setCode(ErrorCode.ErrOk).setMessage("已移动至分组「$targetGroupName」"))
             .build()
     }
 
-    private fun pushProfile(state: CenterActorState, profile: DbFriendProfile, notice: String) {
-        val online = state.onlineUsersById[profile._id] ?: return
-        state.broadcastToUsers(listOf(online), MsgId.MsgFriendSyncPush, buildSyncPush(state, profile, notice))
+    /*
+     功能：（Center.CenterActor -> Game.SessionActor）若目标玩家在线则向其推送全量好友关系同步包。
+     */
+    private fun pushProfile(state: CenterActorState, friendProfile: DbFriendProfile, notice: String) {
+        val onlinePlayer = state.playerId2OnlinePlayerMap[friendProfile._id]
+        if (onlinePlayer == null) {
+            return
+        }
+        state.broadcastToPlayers(listOf(onlinePlayer), MsgId.MsgFriendSyncPush, buildSyncPush(state, friendProfile, notice))
     }
 
-    private fun buildSyncPush(state: CenterActorState, profile: DbFriendProfile, notice: String): FriendSyncPush {
-        val friendItems = profile.friends.values
+    /*
+     功能：将持久化好友档案组装为含实时在线态的 FriendSyncPush 协议体。
+     */
+    private fun buildSyncPush(state: CenterActorState, friendProfile: DbFriendProfile, notice: String): FriendSyncPush {
+        // 1. 按添加时间排序并结合全服在线表填充每位好友的实时在线态与所在 Game 节点
+        val friendItems = friendProfile.friends.values
             .sortedBy { it.addedAt }
-            .map { entry ->
-                val onlineUser = state.onlineUsersById[entry.friendPlayerId]
+            .map { friendEntry ->
+                val onlinePlayer = state.playerId2OnlinePlayerMap[friendEntry.friendPlayerId]
                 FriendItem.newBuilder()
-                    .setPlayerId(entry.friendPlayerId)
-                    .setUsername(onlineUser?.username ?: entry.friendUsername)
-                    .setGroupName(entry.groupName)
-                    .setOnline(onlineUser != null)
-                    .setGameId(onlineUser?.gameId.orEmpty())
-                    .setAddedAt(entry.addedAt)
+                    .setPlayerId(friendEntry.friendPlayerId)
+                    .setUsername(onlinePlayer?.username ?: friendEntry.friendUsername)
+                    .setGroupName(friendEntry.groupName)
+                    .setOnline(onlinePlayer != null)
+                    .setGameId(onlinePlayer?.gameId.orEmpty())
+                    .setAddedAt(friendEntry.addedAt)
                     .build()
             }
-        val incoming = profile.incomingApplies.sortedByDescending { it.createdAt }.map { it.toProto() }
-        val outgoing = profile.outgoingApplies.sortedByDescending { it.createdAt }.map { it.toProto() }
+
+        // 2. 按时间倒序整理入站/出站好友申请，并汇总构建 FriendSyncPush 协议包
+        val incomingApplies = friendProfile.incomingApplies.sortedByDescending { it.createdAt }.map { it.toProto() }
+        val outgoingApplies = friendProfile.outgoingApplies.sortedByDescending { it.createdAt }.map { it.toProto() }
         return FriendSyncPush.newBuilder()
-            .addAllGroups(profile.groups)
+            .addAllGroups(friendProfile.groups)
             .addAllFriends(friendItems)
-            .addAllIncomingApplies(incoming)
-            .addAllOutgoingApplies(outgoing)
+            .addAllIncomingApplies(incomingApplies)
+            .addAllOutgoingApplies(outgoingApplies)
             .setNotice(notice)
             .build()
     }
 
-    private fun DbFriendApply.toProto(): FriendApplyItem =
-        FriendApplyItem.newBuilder()
+    /*
+     功能：将数据库好友申请条目转换为客户端协议结构 FriendApplyItem。
+     */
+    private fun DbFriendApply.toProto(): FriendApplyItem {
+        return FriendApplyItem.newBuilder()
             .setFromPlayerId(fromPlayerId)
             .setFromUsername(fromUsername)
             .setToPlayerId(toPlayerId)
@@ -441,4 +552,5 @@ object CenterFriendManager : IService {
             .setRemark(remark)
             .setCreatedAt(createdAt)
             .build()
+    }
 }

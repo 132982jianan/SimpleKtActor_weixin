@@ -16,5 +16,8 @@ data class RuntimeNodeConfig(
     val nacos: NacosYamlConfig = NacosYamlConfig(),
     val mongo: MongoYamlConfig = MongoYamlConfig(),
 ) {
-    val nodeName: String get() = "${kind.name}$id"
+    val nodeName: String
+        get() {
+            return "${kind.name}$id"
+        }
 }

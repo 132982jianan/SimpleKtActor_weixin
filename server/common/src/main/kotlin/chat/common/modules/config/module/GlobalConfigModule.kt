@@ -13,11 +13,19 @@ object GlobalConfigModule : IConfigModule {
     private var loaded: GlobalConfig? = null
 
     val global: GlobalConfig
-        get() = loaded ?: throw IllegalStateException("GlobalConfigModule 尚未初始化，请先调用 ConfigService.load()")
+        get() {
+            val current = loaded
+            if (current == null) {
+                throw IllegalStateException("GlobalConfigModule 尚未初始化，请先调用 ConfigService.load()")
+            }
+            return current
+        }
 
     override fun loadConfig(tables: Tables) {
         loaded = tables.tbGlobalConfig.data()
     }
 
-    fun isLoaded(): Boolean = loaded != null
+    fun isLoaded(): Boolean {
+        return loaded != null
+    }
 }

@@ -21,21 +21,56 @@ import chat.server.modules.room.model.ChatRoomActorState
  * 聊天房间领域服务对外唯一入口（SingletonFactory 注入 ChatRoomManager）。
  */
 object ChatRoomService : IService {
-    private val manager: ChatRoomManager
+    private val chatRoomManager: ChatRoomManager
         get() = SingletonFactory.getInst(ChatRoomManager::class.java)
 
-    suspend fun handleCreateRoom(actor: Actor<ChatRoomActorId, ChatRoomActorState>, ask: ChatCreateRoomAsk): ChatCreateRoomAnswer =
-        manager.handleCreateRoom(actor, ask)
+    /*
+     功能：（Center.CenterActor -> Chat.ChatRoomActor）初始化群聊房间状态并从 MongoDB 恢复历史记录。
+     */
+    suspend fun handleCreateRoom(
+        actor: Actor<ChatRoomActorId, ChatRoomActorState>,
+        ask: ChatCreateRoomAsk,
+    ): ChatCreateRoomAnswer {
+        return chatRoomManager.handleCreateRoom(actor, ask)
+    }
 
-    suspend fun handleJoinRoom(actor: Actor<ChatRoomActorId, ChatRoomActorState>, ask: ChatJoinRoomAsk): ChatJoinRoomAnswer =
-        manager.handleJoinRoom(actor, ask)
+    /*
+     功能：（Center.CenterActor -> Chat.ChatRoomActor）处理玩家加入房间并广播进群系统事件。
+     */
+    suspend fun handleJoinRoom(
+        actor: Actor<ChatRoomActorId, ChatRoomActorState>,
+        ask: ChatJoinRoomAsk,
+    ): ChatJoinRoomAnswer {
+        return chatRoomManager.handleJoinRoom(actor, ask)
+    }
 
-    suspend fun handleLeaveRoom(actor: Actor<ChatRoomActorId, ChatRoomActorState>, ask: ChatLeaveRoomAsk): ChatLeaveRoomAnswer =
-        manager.handleLeaveRoom(actor, ask)
+    /*
+     功能：（Center.CenterActor -> Chat.ChatRoomActor）处理玩家主动退出或断线离开房间并广播离群事件。
+     */
+    suspend fun handleLeaveRoom(
+        actor: Actor<ChatRoomActorId, ChatRoomActorState>,
+        ask: ChatLeaveRoomAsk,
+    ): ChatLeaveRoomAnswer {
+        return chatRoomManager.handleLeaveRoom(actor, ask)
+    }
 
-    suspend fun handleSendMessage(actor: Actor<ChatRoomActorId, ChatRoomActorState>, ask: ChatRoomSendAsk): ChatRoomSendAnswer =
-        manager.handleSendMessage(actor, ask)
+    /*
+     功能：（Center.CenterActor -> Chat.ChatRoomActor）处理群聊消息持久化与房间内全员广播。
+     */
+    suspend fun handleSendMessage(
+        actor: Actor<ChatRoomActorId, ChatRoomActorState>,
+        ask: ChatRoomSendAsk,
+    ): ChatRoomSendAnswer {
+        return chatRoomManager.handleSendMessage(actor, ask)
+    }
 
-    fun handleGetHistory(actor: Actor<ChatRoomActorId, ChatRoomActorState>, ask: ChatRoomHistoryAsk): ChatRoomHistoryAnswer =
-        manager.handleGetHistory(actor, ask)
+    /*
+     功能：（Center.CenterActor -> Chat.ChatRoomActor）读取房间内存中保留的最近历史消息。
+     */
+    suspend fun handleGetHistory(
+        actor: Actor<ChatRoomActorId, ChatRoomActorState>,
+        ask: ChatRoomHistoryAsk,
+    ): ChatRoomHistoryAnswer {
+        return chatRoomManager.handleGetHistory(actor, ask)
+    }
 }

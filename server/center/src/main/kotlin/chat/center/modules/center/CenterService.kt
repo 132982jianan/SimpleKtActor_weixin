@@ -70,118 +70,244 @@ import chat.rpc.proto.CenterSnapshotAnswer
  * Center 领域服务唯一对外入口（SingletonFactory 注入各子 Manager）。
  */
 object CenterService : IService {
-    private val loginManager: CenterLoginManager
+    private val centerLoginManager: CenterLoginManager
         get() = SingletonFactory.getInst(CenterLoginManager::class.java)
-    private val roomManager: CenterRoomManager
+    private val centerRoomManager: CenterRoomManager
         get() = SingletonFactory.getInst(CenterRoomManager::class.java)
-    private val chatManager: CenterChatManager
+    private val centerChatManager: CenterChatManager
         get() = SingletonFactory.getInst(CenterChatManager::class.java)
-    private val friendManager: CenterFriendManager
+    private val centerFriendManager: CenterFriendManager
         get() = SingletonFactory.getInst(CenterFriendManager::class.java)
-    private val momentManager: CenterMomentManager
+    private val centerMomentManager: CenterMomentManager
         get() = SingletonFactory.getInst(CenterMomentManager::class.java)
 
-    suspend fun handleLogin(state: CenterActorState, ask: CenterLoginAsk): CenterLoginAnswer =
-        loginManager.handleLogin(state, ask)
+    /*
+     功能：处理玩家登录登记、顶号双踢与群聊/私聊会话恢复。
+     */
+    suspend fun handleLogin(state: CenterActorState, ask: CenterLoginAsk): CenterLoginAnswer {
+        return centerLoginManager.handleLogin(state, ask)
+    }
 
-    suspend fun handleLogout(state: CenterActorState, ask: CenterLogoutAsk): CenterLogoutAnswer =
-        loginManager.handleLogout(state, ask)
+    /*
+     功能：处理玩家主动退出登录请求。
+     */
+    suspend fun handleLogout(state: CenterActorState, ask: CenterLogoutAsk): CenterLogoutAnswer {
+        return centerLoginManager.handleLogout(state, ask)
+    }
 
+    /*
+     功能：处理会话连接断开后的在线态与群成员清理。
+     */
     suspend fun handleSessionDisconnected(
         state: CenterActorState,
         ask: CenterSessionDisconnectedAsk,
-    ): CenterSessionDisconnectedAnswer = loginManager.handleSessionDisconnected(state, ask)
+    ): CenterSessionDisconnectedAnswer {
+        return centerLoginManager.handleSessionDisconnected(state, ask)
+    }
 
-    suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): CenterGameOfflineAnswer =
-        loginManager.handleGameOffline(state, ask)
+    /*
+     功能：处理 Game 节点下线事件，批量清理该节点上的在线玩家。
+     */
+    suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): CenterGameOfflineAnswer {
+        return centerLoginManager.handleGameOffline(state, ask)
+    }
 
-    suspend fun handleChatNodeOffline(state: CenterActorState, ask: CenterChatNodeOfflineAsk): CenterChatNodeOfflineAnswer =
-        loginManager.handleChatNodeOffline(state, ask)
+    /*
+     功能：处理 Chat 分片节点下线事件，重置对应群聊的在线缓存待重新挂载。
+     */
+    suspend fun handleChatNodeOffline(
+        state: CenterActorState,
+        ask: CenterChatNodeOfflineAsk,
+    ): CenterChatNodeOfflineAnswer {
+        return centerLoginManager.handleChatNodeOffline(state, ask)
+    }
 
-    fun handleRoomList(state: CenterActorState, ask: CenterRoomListAsk): CenterRoomListAnswer =
-        roomManager.handleRoomList(state, ask)
+    /*
+     功能：查询全服群聊目录列表。
+     */
+    fun handleRoomList(state: CenterActorState, ask: CenterRoomListAsk): CenterRoomListAnswer {
+        return centerRoomManager.handleRoomList(state, ask)
+    }
 
-    suspend fun handleRoomCreate(state: CenterActorState, ask: CenterRoomCreateAsk): CenterRoomCreateAnswer =
-        roomManager.handleRoomCreate(state, ask)
+    /*
+     功能：创建自定义群聊并轮询分配至健康 Chat 分片节点。
+     */
+    suspend fun handleRoomCreate(state: CenterActorState, ask: CenterRoomCreateAsk): CenterRoomCreateAnswer {
+        return centerRoomManager.handleRoomCreate(state, ask)
+    }
 
-    suspend fun handleRoomJoin(state: CenterActorState, ask: CenterRoomJoinAsk): CenterRoomJoinAnswer =
-        roomManager.handleRoomJoin(state, ask)
+    /*
+     功能：处理玩家加入群聊请求。
+     */
+    suspend fun handleRoomJoin(state: CenterActorState, ask: CenterRoomJoinAsk): CenterRoomJoinAnswer {
+        return centerRoomManager.handleRoomJoin(state, ask)
+    }
 
-    suspend fun handleRoomLeave(state: CenterActorState, ask: CenterRoomLeaveAsk): CenterRoomLeaveAnswer =
-        roomManager.handleRoomLeave(state, ask)
+    /*
+     功能：处理玩家主动退出自定义群聊请求。
+     */
+    suspend fun handleRoomLeave(state: CenterActorState, ask: CenterRoomLeaveAsk): CenterRoomLeaveAnswer {
+        return centerRoomManager.handleRoomLeave(state, ask)
+    }
 
-    suspend fun handleRoomMembers(state: CenterActorState, ask: CenterRoomMembersAsk): CenterRoomMembersAnswer =
-        roomManager.handleRoomMembers(state, ask)
+    /*
+     功能：查询指定群聊的详细成员列表与群公告。
+     */
+    suspend fun handleRoomMembers(state: CenterActorState, ask: CenterRoomMembersAsk): CenterRoomMembersAnswer {
+        return centerRoomManager.handleRoomMembers(state, ask)
+    }
 
-    suspend fun handleRoomSetRole(state: CenterActorState, ask: CenterRoomSetRoleAsk): CenterRoomSetRoleAnswer =
-        roomManager.handleRoomSetRole(state, ask)
+    /*
+     功能：群主任命或撤销群管理员职级。
+     */
+    suspend fun handleRoomSetRole(state: CenterActorState, ask: CenterRoomSetRoleAsk): CenterRoomSetRoleAnswer {
+        return centerRoomManager.handleRoomSetRole(state, ask)
+    }
 
-    suspend fun handleRoomKick(state: CenterActorState, ask: CenterRoomKickAsk): CenterRoomKickAnswer =
-        roomManager.handleRoomKick(state, ask)
+    /*
+     功能：群主或管理员移出群成员。
+     */
+    suspend fun handleRoomKick(state: CenterActorState, ask: CenterRoomKickAsk): CenterRoomKickAnswer {
+        return centerRoomManager.handleRoomKick(state, ask)
+    }
 
+    /*
+     功能：群主或管理员更新置顶群公告。
+     */
     suspend fun handleRoomUpdateNotice(
         state: CenterActorState,
         ask: CenterRoomUpdateNoticeAsk,
-    ): CenterRoomUpdateNoticeAnswer = roomManager.handleRoomUpdateNotice(state, ask)
+    ): CenterRoomUpdateNoticeAnswer {
+        return centerRoomManager.handleRoomUpdateNotice(state, ask)
+    }
 
-    suspend fun handleChatSend(state: CenterActorState, ask: CenterChatSendAsk): CenterChatSendAnswer =
-        chatManager.handleChatSend(state, ask)
+    /*
+     功能：处理群聊消息转发或一对一私聊持久化与推送。
+     */
+    suspend fun handleChatSend(state: CenterActorState, ask: CenterChatSendAsk): CenterChatSendAnswer {
+        return centerChatManager.handleChatSend(state, ask)
+    }
 
-    suspend fun handleChatHistory(state: CenterActorState, ask: CenterChatHistoryAsk): CenterChatHistoryAnswer =
-        chatManager.handleChatHistory(state, ask)
+    /*
+     功能：拉取群聊或一对一私聊的最近历史消息。
+     */
+    suspend fun handleChatHistory(state: CenterActorState, ask: CenterChatHistoryAsk): CenterChatHistoryAnswer {
+        return centerChatManager.handleChatHistory(state, ask)
+    }
 
-    suspend fun handleFriendData(state: CenterActorState, ask: CenterFriendDataAsk): CenterFriendDataAnswer =
-        friendManager.handleFriendData(state, ask)
+    /*
+     功能：查询好友列表、好友分组与待审批申请数据。
+     */
+    suspend fun handleFriendData(state: CenterActorState, ask: CenterFriendDataAsk): CenterFriendDataAnswer {
+        return centerFriendManager.handleFriendData(state, ask)
+    }
 
-    suspend fun handleFriendApply(state: CenterActorState, ask: CenterFriendApplyAsk): CenterFriendApplyAnswer =
-        friendManager.handleFriendApply(state, ask)
+    /*
+     功能：发起添加好友申请。
+     */
+    suspend fun handleFriendApply(state: CenterActorState, ask: CenterFriendApplyAsk): CenterFriendApplyAnswer {
+        return centerFriendManager.handleFriendApply(state, ask)
+    }
 
+    /*
+     功能：审批好友申请（同意或拒绝）。
+     */
     suspend fun handleFriendHandleApply(
         state: CenterActorState,
         ask: CenterFriendHandleApplyAsk,
-    ): CenterFriendHandleApplyAnswer = friendManager.handleFriendHandleApply(state, ask)
+    ): CenterFriendHandleApplyAnswer {
+        return centerFriendManager.handleFriendHandleApply(state, ask)
+    }
 
-    suspend fun handleFriendDelete(state: CenterActorState, ask: CenterFriendDeleteAsk): CenterFriendDeleteAnswer =
-        friendManager.handleFriendDelete(state, ask)
+    /*
+     功能：双向删除好友关系。
+     */
+    suspend fun handleFriendDelete(state: CenterActorState, ask: CenterFriendDeleteAsk): CenterFriendDeleteAnswer {
+        return centerFriendManager.handleFriendDelete(state, ask)
+    }
 
+    /*
+     功能：创建自定义好友分组。
+     */
     suspend fun handleFriendGroupCreate(
         state: CenterActorState,
         ask: CenterFriendGroupCreateAsk,
-    ): CenterFriendGroupCreateAnswer = friendManager.handleFriendGroupCreate(state, ask)
+    ): CenterFriendGroupCreateAnswer {
+        return centerFriendManager.handleFriendGroupCreate(state, ask)
+    }
 
+    /*
+     功能：重命名自定义好友分组。
+     */
     suspend fun handleFriendGroupRename(
         state: CenterActorState,
         ask: CenterFriendGroupRenameAsk,
-    ): CenterFriendGroupRenameAnswer = friendManager.handleFriendGroupRename(state, ask)
+    ): CenterFriendGroupRenameAnswer {
+        return centerFriendManager.handleFriendGroupRename(state, ask)
+    }
 
+    /*
+     功能：删除自定义好友分组并将好友移回默认分组。
+     */
     suspend fun handleFriendGroupDelete(
         state: CenterActorState,
         ask: CenterFriendGroupDeleteAsk,
-    ): CenterFriendGroupDeleteAnswer = friendManager.handleFriendGroupDelete(state, ask)
+    ): CenterFriendGroupDeleteAnswer {
+        return centerFriendManager.handleFriendGroupDelete(state, ask)
+    }
 
+    /*
+     功能：将好友移动至目标好友分组。
+     */
     suspend fun handleFriendMoveGroup(
         state: CenterActorState,
         ask: CenterFriendMoveGroupAsk,
-    ): CenterFriendMoveGroupAnswer = friendManager.handleFriendMoveGroup(state, ask)
+    ): CenterFriendMoveGroupAnswer {
+        return centerFriendManager.handleFriendMoveGroup(state, ask)
+    }
 
-    suspend fun handleMomentFeed(state: CenterActorState, ask: CenterMomentFeedAsk): CenterMomentFeedAnswer =
-        momentManager.handleMomentFeed(state, ask)
+    /*
+     功能：拉取好友朋友圈动态时间线。
+     */
+    suspend fun handleMomentFeed(state: CenterActorState, ask: CenterMomentFeedAsk): CenterMomentFeedAnswer {
+        return centerMomentManager.handleMomentFeed(state, ask)
+    }
 
-    suspend fun handleMomentPublish(state: CenterActorState, ask: CenterMomentPublishAsk): CenterMomentPublishAnswer =
-        momentManager.handleMomentPublish(state, ask)
+    /*
+     功能：发布纯文字朋友圈动态。
+     */
+    suspend fun handleMomentPublish(state: CenterActorState, ask: CenterMomentPublishAsk): CenterMomentPublishAnswer {
+        return centerMomentManager.handleMomentPublish(state, ask)
+    }
 
-    suspend fun handleMomentLike(state: CenterActorState, ask: CenterMomentLikeAsk): CenterMomentLikeAnswer =
-        momentManager.handleMomentLike(state, ask)
+    /*
+     功能：点赞或取消点赞朋友圈动态。
+     */
+    suspend fun handleMomentLike(state: CenterActorState, ask: CenterMomentLikeAsk): CenterMomentLikeAnswer {
+        return centerMomentManager.handleMomentLike(state, ask)
+    }
 
-    suspend fun handleMomentComment(state: CenterActorState, ask: CenterMomentCommentAsk): CenterMomentCommentAnswer =
-        momentManager.handleMomentComment(state, ask)
+    /*
+     功能：对朋友圈动态发表文字评论。
+     */
+    suspend fun handleMomentComment(state: CenterActorState, ask: CenterMomentCommentAsk): CenterMomentCommentAnswer {
+        return centerMomentManager.handleMomentComment(state, ask)
+    }
 
-    suspend fun handleMomentDelete(state: CenterActorState, ask: CenterMomentDeleteAsk): CenterMomentDeleteAnswer =
-        momentManager.handleMomentDelete(state, ask)
+    /*
+     功能：删除本人发布的朋友圈动态。
+     */
+    suspend fun handleMomentDelete(state: CenterActorState, ask: CenterMomentDeleteAsk): CenterMomentDeleteAnswer {
+        return centerMomentManager.handleMomentDelete(state, ask)
+    }
 
-    fun buildSnapshot(state: CenterActorState): CenterSnapshotAnswer =
-        CenterSnapshotAnswer.newBuilder()
-            .addAllOnlineUsernames(state.onlineUsersByName.keys)
-            .addAllRoomNames(state.rooms.values.map { it.roomName })
+    /*
+     功能：构建当前全服在线玩家与群聊名称的内存快照（供诊断与测试使用）。
+     */
+    fun buildSnapshot(state: CenterActorState): CenterSnapshotAnswer {
+        return CenterSnapshotAnswer.newBuilder()
+            .addAllOnlineUsernames(state.username2OnlinePlayerMap.keys)
+            .addAllRoomNames(state.roomId2RoomRouteMap.values.map { it.roomName })
             .build()
+    }
 }

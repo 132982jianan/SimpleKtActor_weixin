@@ -46,22 +46,46 @@ data class NodeInfo(
     }
 
     companion object {
-        fun fromRuntimeConfig(config: RuntimeNodeConfig): NodeInfo =
-            NodeInfo(
+        fun fromRuntimeConfig(config: RuntimeNodeConfig): NodeInfo {
+            val privateRpcPort = if (config.kind == NodeKind.portal) {
+                0
+            } else {
+                config.grpcPort
+            }
+            val publicWsPort = if (config.kind == NodeKind.game) {
+                config.wsPort
+            } else {
+                0
+            }
+            val publicHttpPort = if (config.kind == NodeKind.portal) {
+                config.httpPort
+            } else {
+                0
+            }
+            return NodeInfo(
                 kind = config.kind,
                 nodeId = NodeId(config.id),
                 privateIp = config.privateIp,
-                privateRpcPort = if (config.kind == NodeKind.portal) 0 else config.grpcPort,
+                privateRpcPort = privateRpcPort,
                 publicIp = config.publicIp,
-                publicWsPort = if (config.kind == NodeKind.game) config.wsPort else 0,
-                publicHttpPort = if (config.kind == NodeKind.portal) config.httpPort else 0,
+                publicWsPort = publicWsPort,
+                publicHttpPort = publicHttpPort,
                 startInstant = System.currentTimeMillis(),
                 processName = config.nodeName,
             )
+        }
 
         fun fromNacosInstance(kind: NodeKind, instance: Instance): NodeInfo? {
-            val meta = instance.metadata ?: return null
-            val nodeIdInt = meta["nodeId"]?.toIntOrNull() ?: return null
+            // 1. 校验实例元数据与必填的 nodeId 字段
+            val meta = instance.metadata
+            if (meta == null) {
+                return null
+            }
+            val nodeIdInt = meta["nodeId"]?.toIntOrNull()
+            if (nodeIdInt == null) {
+                return null
+            }
+            // 2. 解析内外网地址、端口、启动时间戳与进程名并构造 NodeInfo
             val privateIp = meta["privateIp"] ?: instance.ip
             val privateRpcPort = meta["privateRpcPort"]?.toIntOrNull() ?: 0
             val publicIp = meta["publicIp"] ?: privateIp

@@ -43,6 +43,9 @@ object RoomService : IService {
     private val sessionService: SessionService
         get() = SingletonFactory.getInst(SessionService::class.java)
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发查询全服群聊目录请求并回包给客户端。
+     */
     suspend fun handleRoomList(player: Player, @Suppress("UNUSED_PARAMETER") request: RoomListReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomList(
@@ -58,6 +61,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomListResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发创建自定义群聊请求并回包给客户端。
+     */
     suspend fun handleRoomCreate(player: Player, request: RoomCreateReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomCreate(
@@ -74,6 +80,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomCreateResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发加入群聊请求并回包给客户端。
+     */
     suspend fun handleRoomJoin(player: Player, request: RoomJoinReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomJoin(
@@ -90,6 +99,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomJoinResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发退出自定义群聊请求并回包给客户端。
+     */
     suspend fun handleRoomLeave(player: Player, request: RoomLeaveReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomLeave(
@@ -106,6 +118,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomLeaveResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发查询群成员与群公告请求并回包给客户端。
+     */
     suspend fun handleRoomMembers(player: Player, request: RoomMembersReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomMembers(
@@ -122,6 +137,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomMembersResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发设置或取消群管理员请求并回包给客户端。
+     */
     suspend fun handleRoomSetRole(player: Player, request: RoomSetRoleReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomSetRole(
@@ -138,6 +156,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomSetRoleResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发移出群成员请求并回包给客户端。
+     */
     suspend fun handleRoomKick(player: Player, request: RoomKickReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomKick(
@@ -154,6 +175,9 @@ object RoomService : IService {
         playerService.pushToClient(player, MsgId.MsgRoomKickResp, resp)
     }
 
+    /*
+     功能：（Game.PlayerActor -> Center.CenterActor）转发更新置顶群公告请求并回包给客户端。
+     */
     suspend fun handleRoomUpdateNotice(player: Player, request: RoomUpdateNoticeReq) {
         val answer = Cluster.callCenter { stub ->
             stub.roomUpdateNotice(

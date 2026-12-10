@@ -29,6 +29,7 @@ class NodeSubscriber(val nodeKind: NodeKind) {
     }
 
     private fun ensureFresh() {
+        // 1. 双重检查刷新标记，避免高频读路径重复加锁重建
         if (!refreshNeeded.get()) {
             return
         }
@@ -36,17 +37,21 @@ class NodeSubscriber(val nodeKind: NodeKind) {
             if (!refreshNeeded.compareAndSet(true, false)) {
                 return
             }
-            val discovered = NacosServiceDiscovery.getNodes(nodeKind)
-            val offlineIds = nodeId2CachedNodeMap.keys.filter { it !in discovered.keys }
-            for (offlineId in offlineIds) {
-                val removed = nodeId2CachedNodeMap.remove(offlineId)
-                if (removed != null) {
-                    logger.info { "移除已下线节点 gRPC 连接: ${removed.nodeInfo.processName}" }
-                    removed.client.close()
+            // 2. 对比最新服务发现结果，移除并关闭已下线节点的 gRPC 连接
+            val discoveredNodeId2InfoMap = NacosServiceDiscovery.getNodes(nodeKind)
+            val offlineNodeIdList = nodeId2CachedNodeMap.keys.filter { it !in discoveredNodeId2InfoMap.keys }
+            for (offlineNodeId in offlineNodeIdList) {
+                val removedCachedNode = nodeId2CachedNodeMap.remove(offlineNodeId)
+                if (removedCachedNode != null) {
+                    logger.info { "移除已下线节点 gRPC 连接: ${removedCachedNode.nodeInfo.processName}" }
+                    removedCachedNode.client.close()
                 }
             }
-            for ((nodeId, nodeInfo) in discovered) {
-                if (nodeInfo.privateRpcPort <= 0) continue
+            // 3. 遍历在线节点，复用未变更连接，对新增或重启的节点重建 RpcClient
+            for ((nodeId, nodeInfo) in discoveredNodeId2InfoMap) {
+                if (nodeInfo.privateRpcPort <= 0) {
+                    continue
+                }
                 val cached = nodeId2CachedNodeMap[nodeId]
                 val sameEndpoint = cached != null &&
                     cached.nodeInfo.privateIp == nodeInfo.privateIp &&

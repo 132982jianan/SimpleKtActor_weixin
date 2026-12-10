@@ -32,27 +32,32 @@ class CryptServerCodec : MessageToMessageCodec<ByteBuf, ByteBuf>() {
     }
 
     override fun decode(ctx: ChannelHandlerContext, msg: ByteBuf, out: MutableList<Any>) {
+        // 1. 读取入站帧全部字节，空帧直接忽略
         val bytes = ByteArray(msg.readableBytes())
         msg.readBytes(bytes)
         if (bytes.isEmpty()) {
             return
         }
 
+        // 2. 尚未完成密钥交换时，将首包交由 RSA/AES 握手流程处理
         if (aesKey == null) {
             handleHandshake(ctx, bytes)
             return
         }
 
+        // 3. 握手完成后使用会话 AES 密钥解密并向下游投递明文
         val decrypted = aesDecryptor.doFinal(bytes)
         out.add(Unpooled.wrappedBuffer(decrypted))
     }
 
     override fun encode(ctx: ChannelHandlerContext, msg: ByteBuf, out: MutableList<Any>) {
+        // 1. 校验会话 AES 密钥已就绪，未初始化则丢弃下行帧
         val key = aesKey
         if (key == null) {
             logger.error { "AES 密钥尚未初始化，丢弃下行帧: channel=${ctx.channel().id().asShortText()}" }
             return
         }
+        // 2. 读取明文字节并执行 AES 加密后输出密文帧
         val plain = ByteArray(msg.readableBytes())
         msg.readBytes(plain)
         val encrypted = aesEncryptor.doFinal(plain)
@@ -61,6 +66,7 @@ class CryptServerCodec : MessageToMessageCodec<ByteBuf, ByteBuf>() {
 
     private fun handleHandshake(ctx: ChannelHandlerContext, rsaPubKeyBytes: ByteArray) {
         try {
+            // 1. 随机生成 128 位会话 AES 密钥并初始化加解密 Cipher
             val keyGenerator = KeyGenerator.getInstance("AES")
             val secureRandom = SecureRandom.getInstance("SHA1PRNG")
             keyGenerator.init(128, secureRandom)
@@ -71,17 +77,20 @@ class CryptServerCodec : MessageToMessageCodec<ByteBuf, ByteBuf>() {
             aesDecryptor.init(Cipher.DECRYPT_MODE, secretKey)
             aesEncryptor.init(Cipher.ENCRYPT_MODE, secretKey)
 
+            // 2. 解析客户端上传的 X.509 RSA 公钥并加密会话 AES 密钥
             val keyFactory = KeyFactory.getInstance("RSA")
             val rsaPublicKey = keyFactory.generatePublic(X509EncodedKeySpec(rsaPubKeyBytes)) as RSAPublicKey
             val rsaCipher = Cipher.getInstance("RSA/ECB/PKCS1Padding")
             rsaCipher.init(Cipher.ENCRYPT_MODE, rsaPublicKey)
             val encryptedAesKey = rsaCipher.doFinal(rawAesKey)
 
+            // 3. 保存密钥、回写加密后的 AES 密钥并向下游补发 channelActive
             aesKey = secretKey
             ctx.writeAndFlush(Unpooled.wrappedBuffer(encryptedAesKey))
             ctx.fireChannelActive()
             logger.debug { "RSA/AES 密钥交换完成: channel=${ctx.channel().id().asShortText()}" }
         } catch (ex: Exception) {
+            // 4. 握手任意环节失败时记录告警并立即关闭连接
             logger.warn(ex) { "RSA/AES 握手失败，关闭连接: channel=${ctx.channel().id().asShortText()}" }
             ctx.close()
         }

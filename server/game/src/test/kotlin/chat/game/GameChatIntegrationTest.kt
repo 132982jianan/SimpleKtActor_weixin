@@ -1,13 +1,19 @@
 package chat.game
 
 import chat.center.modules.center.rpc.CenterRpcServiceImpl
+import chat.common.config.MongoYamlConfig
 import chat.common.config.NodeKind
+import chat.common.constant.PackageConstant
+import chat.common.mongo.Db
+import chat.common.mongo.Mongo
 import chat.common.nacos.NacosServiceDiscovery
 import chat.common.nacos.NodeId
 import chat.common.nacos.NodeInfo
 import chat.common.rpc.RpcClient
 import chat.common.service.ServiceLifecycle
 import chat.common.service.SingletonFactory
+import com.mongodb.ConnectionString
+import com.mongodb.kotlin.client.coroutine.MongoDatabase
 import chat.game.modules.network.GameWsServer
 import chat.game.modules.rpc.GameRpcServiceImpl
 import chat.game.modules.session.SessionService
@@ -47,9 +53,14 @@ import io.netty.handler.codec.http.websocketx.WebSocketVersion
 import io.netty.handler.codec.protobuf.ProtobufVarint32FrameDecoder
 import io.netty.handler.codec.protobuf.ProtobufVarint32LengthFieldPrepender
 import kotlinx.coroutines.runBlocking
+import org.junit.jupiter.api.Assumptions
+import java.net.InetSocketAddress
 import java.net.ServerSocket
+import java.net.Socket
 import java.net.URI
+import java.security.KeyPair
 import java.security.KeyPairGenerator
+import java.util.UUID
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
@@ -61,121 +72,150 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class GameChatIntegrationTest {
+    private var testDatabase: MongoDatabase? = null
 
     @AfterTest
-    fun tearDown() = runBlocking {
-        NacosServiceDiscovery.clearForTest()
-        RpcClient.closeAll()
-        ServiceLifecycle.shutdown()
+    fun tearDown() {
+        runBlocking {
+            NacosServiceDiscovery.clearForTest()
+            RpcClient.closeAll()
+            ServiceLifecycle.shutdown()
+            try {
+                testDatabase?.drop()
+            } finally {
+                testDatabase = null
+                Mongo.close()
+            }
+        }
     }
 
     @Test
-    fun `full 3-Actor Game plus Center plus ChatRoom end-to-end encrypted WebSocket flow`() = runBlocking {
-        ServiceLifecycle.init("chat.common", "chat.center", "chat.server", "chat.game")
-        ServiceLifecycle.start()
+    fun `full 3-Actor Game plus Center plus ChatRoom end-to-end encrypted WebSocket flow`() {
+        runBlocking {
+            val envMongoUri = System.getenv("CHAT_TEST_MONGO_URI")
+            val mongoUri = if (!envMongoUri.isNullOrBlank()) {
+                envMongoUri
+            } else {
+                "mongodb://127.0.0.1:37017"
+            }
+            Assumptions.assumeTrue(isMongoReachable(mongoUri), "跳过集成测试：MongoDB 不可达 ($mongoUri)")
 
-        val centerPort = ServerSocket(0).use { it.localPort }
-        val chatPort = ServerSocket(0).use { it.localPort }
-        val gameRpcPort = ServerSocket(0).use { it.localPort }
-        val wsPort = ServerSocket(0).use { it.localPort }
+            Mongo.init(MongoYamlConfig(uri = mongoUri, database = "chat_game_test_${UUID.randomUUID().toString().replace("-", "").take(12)}"))
+            val database = Mongo.getDatabase()
+            testDatabase = database
+            Db.start(database)
 
-        SingletonFactory.getInst(SessionService::class.java).configureGameId("game1")
-
-        NacosServiceDiscovery.overrideNodesForTest(
-            NodeKind.center,
-            listOf(NodeInfo(NodeKind.center, NodeId(1), "127.0.0.1", centerPort, "127.0.0.1", 0, 0, 1L, "center1")),
+            ServiceLifecycle.init(
+            PackageConstant.COMMON_SERVICES,
+            PackageConstant.CENTER_SERVICES,
+            PackageConstant.CHAT_SERVICES,
+            PackageConstant.GAME_SERVICES,
         )
-        NacosServiceDiscovery.overrideNodesForTest(
-            NodeKind.chat,
-            listOf(NodeInfo(NodeKind.chat, NodeId(1), "127.0.0.1", chatPort, "127.0.0.1", 0, 0, 1L, "chat1")),
-        )
-        NacosServiceDiscovery.overrideNodesForTest(
-            NodeKind.game,
-            listOf(NodeInfo(NodeKind.game, NodeId(1), "127.0.0.1", gameRpcPort, "127.0.0.1", wsPort, 0, 1L, "game1")),
-        )
+            ServiceLifecycle.start()
 
-        val centerServer = NettyServerBuilder.forPort(centerPort)
-            .addService(SingletonFactory.getInst(CenterRpcServiceImpl::class.java))
-            .build()
-            .start()
-        val chatServer = NettyServerBuilder.forPort(chatPort)
-            .addService(SingletonFactory.getInst(ChatRoomRpcServiceImpl::class.java))
-            .build()
-            .start()
-        val gameRpcServer = NettyServerBuilder.forPort(gameRpcPort)
-            .addService(SingletonFactory.getInst(GameRpcServiceImpl::class.java))
-            .build()
-            .start()
-        val wsServer = GameWsServer(wsPort, "/ws")
-        wsServer.start()
+            val centerPort = ServerSocket(0).use { it.localPort }
+            val chatPort = ServerSocket(0).use { it.localPort }
+            val gameRpcPort = ServerSocket(0).use { it.localPort }
+            val wsPort = ServerSocket(0).use { it.localPort }
 
-        val clientGroup = NioEventLoopGroup(2)
-        var clientA: TestWsClient? = null
-        var clientB: TestWsClient? = null
-        var clientDup: TestWsClient? = null
-        try {
-            clientA = TestWsClient(clientGroup, wsPort).connectAndHandshake()
-            clientB = TestWsClient(clientGroup, wsPort).connectAndHandshake()
+            SingletonFactory.getInst(SessionService::class.java).configureGameId("game1")
 
-            // 心跳测试（SessionActor -> MsgHeartBeatHandler 直接响应）
-            clientA.send(MsgId.MsgHeartBeatReq, HeartBeatReq.newBuilder().setClientTime(12345L).build().toByteArray())
-            val hbResp = HeartBeatResp.parseFrom(clientA.awaitMsg(MsgId.MsgHeartBeatResp).body)
-            assertEquals(12345L, hbResp.clientTime)
-            assertTrue(hbResp.serverTime > 0L)
-
-            // LoginType + loginName 三级 Actor 登录
-            clientA.send(
-                MsgId.MsgLoginReq,
-                LoginReq.newBuilder().setLoginType(LoginType.LoginDebug).setLoginName("Alice").build().toByteArray(),
+            NacosServiceDiscovery.overrideNodesForTest(
+                NodeKind.center,
+                listOf(NodeInfo(NodeKind.center, NodeId(1), "127.0.0.1", centerPort, "127.0.0.1", 0, 0, 1L, "center1")),
             )
-            val loginA = LoginResp.parseFrom(clientA.awaitMsg(MsgId.MsgLoginResp).body)
-            assertEquals(ErrorCode.ErrOk, loginA.code)
-            assertEquals("LoginDebug_Alice", loginA.accountId)
-
-            clientB.send(
-                MsgId.MsgLoginReq,
-                LoginReq.newBuilder().setLoginType(LoginType.LoginDebug).setLoginName("Bob").build().toByteArray(),
+            NacosServiceDiscovery.overrideNodesForTest(
+                NodeKind.chat,
+                listOf(NodeInfo(NodeKind.chat, NodeId(1), "127.0.0.1", chatPort, "127.0.0.1", 0, 0, 1L, "chat1")),
             )
-            val loginB = LoginResp.parseFrom(clientB.awaitMsg(MsgId.MsgLoginResp).body)
-            assertEquals(ErrorCode.ErrOk, loginB.code)
-
-            // Alice 在公共大厅发言 -> PlayerActor -> MsgChatSendHandler -> Center -> ChatRoomActor -> Bob 收到实时推送
-            clientA.send(
-                MsgId.MsgChatSendReq,
-                ChatSendReq.newBuilder()
-                    .setChannel(ChatChannel.ChatChannelRoom)
-                    .setRoomId(1L)
-                    .setContent("大家好，三级 Actor + Center + Chat 广播测试！")
-                    .build()
-                    .toByteArray(),
+            NacosServiceDiscovery.overrideNodesForTest(
+                NodeKind.game,
+                listOf(NodeInfo(NodeKind.game, NodeId(1), "127.0.0.1", gameRpcPort, "127.0.0.1", wsPort, 0, 1L, "game1")),
             )
-            val sendResp = ChatSendResp.parseFrom(clientA.awaitMsg(MsgId.MsgChatSendResp).body)
-            assertEquals(ErrorCode.ErrOk, sendResp.code)
 
-            val bobPush = ChatMessagePush.parseFrom(clientB.awaitMsg(MsgId.MsgChatMessagePush).body)
-            assertEquals("Alice", bobPush.chatMessage.senderName)
-            assertEquals("大家好，三级 Actor + Center + Chat 广播测试！", bobPush.chatMessage.content)
+            val centerServer = NettyServerBuilder.forPort(centerPort)
+                .addService(SingletonFactory.getInst(CenterRpcServiceImpl::class.java))
+                .build()
+                .start()
+            val chatServer = NettyServerBuilder.forPort(chatPort)
+                .addService(SingletonFactory.getInst(ChatRoomRpcServiceImpl::class.java))
+                .build()
+                .start()
+            val gameRpcServer = NettyServerBuilder.forPort(gameRpcPort)
+                .addService(SingletonFactory.getInst(GameRpcServiceImpl::class.java))
+                .build()
+                .start()
+            val wsServer = GameWsServer(wsPort, "/ws")
+            wsServer.start()
 
-            // 同名 Alice 再次登录 -> 顶号双踢
-            clientDup = TestWsClient(clientGroup, wsPort).connectAndHandshake()
-            clientDup.send(
-                MsgId.MsgLoginReq,
-                LoginReq.newBuilder().setLoginType(LoginType.LoginDebug).setLoginName("Alice").build().toByteArray(),
-            )
-            val dupResp = LoginResp.parseFrom(clientDup.awaitMsg(MsgId.MsgLoginResp).body)
-            assertEquals(ErrorCode.ErrDuplicateLoginConflict, dupResp.code)
+            val clientGroup = NioEventLoopGroup(2)
+            var clientA: TestWsClient? = null
+            var clientB: TestWsClient? = null
+            var clientDup: TestWsClient? = null
+            try {
+                clientA = TestWsClient(clientGroup, wsPort).connectAndHandshake()
+                clientB = TestWsClient(clientGroup, wsPort).connectAndHandshake()
 
-            val oldKick = AccountLogoutPush.parseFrom(clientA.awaitMsg(MsgId.MsgAccountLogoutPush).body)
-            assertEquals(LogoutReason.LogoutDuplicateConflict, oldKick.reason)
-        } finally {
-            clientA?.close()
-            clientB?.close()
-            clientDup?.close()
-            clientGroup.shutdownGracefully().syncUninterruptibly()
-            wsServer.stop()
-            gameRpcServer.shutdownNow()
-            chatServer.shutdownNow()
-            centerServer.shutdownNow()
+                // 心跳测试（SessionActor -> MsgHeartBeatHandler 直接响应）
+                clientA.send(MsgId.MsgHeartBeatReq, HeartBeatReq.newBuilder().setClientTime(12345L).build().toByteArray())
+                val hbResp = HeartBeatResp.parseFrom(clientA.awaitMsg(MsgId.MsgHeartBeatResp).body)
+                assertEquals(12345L, hbResp.clientTime)
+                assertTrue(hbResp.serverTime > 0L)
+
+                // LoginType + loginName 三级 Actor 登录
+                clientA.send(
+                    MsgId.MsgLoginReq,
+                    LoginReq.newBuilder().setLoginType(LoginType.LoginDebug).setLoginName("Alice").build().toByteArray(),
+                )
+                val loginA = LoginResp.parseFrom(clientA.awaitMsg(MsgId.MsgLoginResp).body)
+                assertEquals(ErrorCode.ErrOk, loginA.code)
+                assertEquals("LoginDebug_Alice", loginA.accountId)
+
+                clientB.send(
+                    MsgId.MsgLoginReq,
+                    LoginReq.newBuilder().setLoginType(LoginType.LoginDebug).setLoginName("Bob").build().toByteArray(),
+                )
+                val loginB = LoginResp.parseFrom(clientB.awaitMsg(MsgId.MsgLoginResp).body)
+                assertEquals(ErrorCode.ErrOk, loginB.code)
+
+                // Alice 在公共大厅发言 -> PlayerActor -> MsgChatSendHandler -> Center -> ChatRoomActor -> Bob 收到实时推送
+                clientA.send(
+                    MsgId.MsgChatSendReq,
+                    ChatSendReq.newBuilder()
+                        .setChannel(ChatChannel.ChatChannelRoom)
+                        .setRoomId(1L)
+                        .setContent("大家好，三级 Actor + Center + Chat 广播测试！")
+                        .build()
+                        .toByteArray(),
+                )
+                val sendResp = ChatSendResp.parseFrom(clientA.awaitMsg(MsgId.MsgChatSendResp).body)
+                assertEquals(ErrorCode.ErrOk, sendResp.code)
+
+                val bobPush = ChatMessagePush.parseFrom(clientB.awaitMsg(MsgId.MsgChatMessagePush).body)
+                assertEquals("Alice", bobPush.chatMessage.senderName)
+                assertEquals("大家好，三级 Actor + Center + Chat 广播测试！", bobPush.chatMessage.content)
+
+                // 同名 Alice 再次登录 -> 顶号双踢
+                clientDup = TestWsClient(clientGroup, wsPort).connectAndHandshake()
+                clientDup.send(
+                    MsgId.MsgLoginReq,
+                    LoginReq.newBuilder().setLoginType(LoginType.LoginDebug).setLoginName("Alice").build().toByteArray(),
+                )
+                val dupResp = LoginResp.parseFrom(clientDup.awaitMsg(MsgId.MsgLoginResp).body)
+                assertEquals(ErrorCode.ErrDuplicateLoginConflict, dupResp.code)
+
+                val oldKick = AccountLogoutPush.parseFrom(clientA.awaitMsg(MsgId.MsgAccountLogoutPush).body)
+                assertEquals(LogoutReason.LogoutDuplicateConflict, oldKick.reason)
+            } finally {
+                clientA?.close()
+                clientB?.close()
+                clientDup?.close()
+                clientGroup.shutdownGracefully().syncUninterruptibly()
+                wsServer.stop()
+                gameRpcServer.shutdownNow()
+                chatServer.shutdownNow()
+                centerServer.shutdownNow()
+            }
         }
     }
 
@@ -183,7 +223,7 @@ class GameChatIntegrationTest {
         private val group: NioEventLoopGroup,
         private val port: Int,
     ) {
-        private val keyPair = KeyPairGenerator.getInstance("RSA").apply { initialize(1024) }.generateKeyPair()
+        private val keyPair = createRsaKeyPair()
         private val handshakeReady = CompletableFuture<Unit>()
         private val received = LinkedBlockingQueue<ClientMsg>()
         private var channel: Channel? = null
@@ -228,15 +268,20 @@ class GameChatIntegrationTest {
                         p.addLast(ProtobufVarint32LengthFieldPrepender())
                         p.addLast(object : SimpleChannelInboundHandler<ByteBuf>() {
                             override fun channelRead0(ctx: ChannelHandlerContext, msg: ByteBuf) {
-                                val bytes = ByteArray(msg.readableBytes()).also { msg.readBytes(it) }
+                                val bytes = ByteArray(msg.readableBytes())
+                                msg.readBytes(bytes)
                                 val dec = aesDec
                                 if (dec == null) {
                                     val rsa = Cipher.getInstance("RSA/ECB/PKCS1Padding")
                                     rsa.init(Cipher.DECRYPT_MODE, keyPair.private)
                                     val rawKey = rsa.doFinal(bytes)
                                     val spec = SecretKeySpec(rawKey, "AES")
-                                    aesEnc = Cipher.getInstance("AES/ECB/PKCS5Padding").apply { init(Cipher.ENCRYPT_MODE, spec) }
-                                    aesDec = Cipher.getInstance("AES/ECB/PKCS5Padding").apply { init(Cipher.DECRYPT_MODE, spec) }
+                                    val encCipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
+                                    encCipher.init(Cipher.ENCRYPT_MODE, spec)
+                                    aesEnc = encCipher
+                                    val decCipher = Cipher.getInstance("AES/ECB/PKCS5Padding")
+                                    decCipher.init(Cipher.DECRYPT_MODE, spec)
+                                    aesDec = decCipher
                                     handshakeReady.complete(Unit)
                                 } else {
                                     val plain = dec.doFinal(bytes)
@@ -264,7 +309,10 @@ class GameChatIntegrationTest {
         fun awaitMsg(expected: MsgId): ClientMsg {
             val deadline = System.currentTimeMillis() + 5_000L
             while (System.currentTimeMillis() < deadline) {
-                val msg = received.poll(200, TimeUnit.MILLISECONDS) ?: continue
+                val msg = received.poll(200, TimeUnit.MILLISECONDS)
+                if (msg == null) {
+                    continue
+                }
                 if (msg.msgId == expected) {
                     return msg
                 }
@@ -274,6 +322,12 @@ class GameChatIntegrationTest {
 
         fun close() {
             channel?.close()?.syncUninterruptibly()
+        }
+
+        private fun createRsaKeyPair(): KeyPair {
+            val generator = KeyPairGenerator.getInstance("RSA")
+            generator.initialize(1024)
+            return generator.generateKeyPair()
         }
 
         private fun wrapVarint32(body: ByteArray): ByteBuf {
@@ -289,6 +343,22 @@ class GameChatIntegrationTest {
             }
             buf.writeBytes(body)
             return buf
+        }
+    }
+
+    private fun isMongoReachable(uri: String): Boolean {
+        val hostPort = ConnectionString(uri).hosts.firstOrNull()
+        if (hostPort == null) {
+            return false
+        }
+        val parts = hostPort.split(":")
+        val host = parts[0]
+        val port = parts.getOrNull(1)?.toIntOrNull() ?: 27017
+        try {
+            Socket().use { it.connect(InetSocketAddress(host, port), 800) }
+            return true
+        } catch (_: Exception) {
+            return false
         }
     }
 }

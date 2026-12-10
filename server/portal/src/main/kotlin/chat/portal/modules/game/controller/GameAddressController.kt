@@ -22,6 +22,7 @@ object GameAddressController : IResourceHandler<GameAddressController.Path, Unit
     @Resource("/game")
     class Path
 
-    override suspend fun handlerCall(ctx: RoutingContext, path: Path, req: Unit): GameAddressResponse =
-        gameRouteService.selectGameAddress()
+    override suspend fun handlerCall(ctx: RoutingContext, path: Path, req: Unit): GameAddressResponse {
+        return gameRouteService.selectGameAddress()
+    }
 }

@@ -27,12 +27,15 @@ abstract class AbsPlayerRequestHandler<Owner : Any, Request : Message> : IServic
 
     @Suppress("UNCHECKED_CAST")
     suspend fun dispatchPlayerRequest(owner: Owner, body: ByteString): Boolean {
+        // 1. 使用泛型推导的 Protobuf Parser 反序列化请求体，格式异常时直接拦截
         val request = try {
             requestParser.parseFrom(body) as Request
         } catch (ex: InvalidProtocolBufferException) {
             logger.warn(ex) { "客户端请求反序列化失败: msgId=$msgId, bytes=${body.size()}" }
             return false
         }
+
+        // 2. 在目标 Actor 邮箱上下文内派发至子类业务处理方法
         handlePlayerRequest(owner, request)
         return true
     }
