@@ -5,79 +5,79 @@ package proto;
 option java_package = "chat.proto";
 option java_multiple_files = true;
 
-// 客户端与服务端通信消息 ID（Req 为奇数，Resp 和 Push 为偶数）
+// 客户端与服务端通信消息 ID（本文件仅包含 enum MsgId；Req 为奇数，Resp 和 Push 为偶数）
 enum MsgId {
-  MsgNone = 0;
+  MsgNone = 0; // 无效消息占位
 
   // ==================== 登录与会话 (100~199) ====================
-  MsgHeartBeatReq = 101;
-  MsgHeartBeatResp = 102;
-  MsgLoginReq = 103;
-  MsgLoginResp = 104;
-  MsgLogoutReq = 105;
-  MsgLogoutResp = 106;
+  MsgHeartBeatReq = 101;  // 心跳请求
+  MsgHeartBeatResp = 102; // 心跳响应
+  MsgLoginReq = 103;      // 账号登录请求
+  MsgLoginResp = 104;     // 账号登录响应
+  MsgLogoutReq = 105;     // 主动退出登录请求
+  MsgLogoutResp = 106;    // 主动退出登录响应
 
-  MsgAccountLogoutPush = 150;
-  MsgUserOnlinePush = 152;
+  MsgAccountLogoutPush = 150; // 服务端强制下线或顶号互踢推送
+  MsgUserOnlinePush = 152;    // 全服用户上线或下线状态广播推送
 
   // ==================== 群聊与群管理 (200~299) ====================
-  MsgRoomListReq = 201;
-  MsgRoomListResp = 202;
-  MsgRoomCreateReq = 203;
-  MsgRoomCreateResp = 204;
-  MsgRoomJoinReq = 205;
-  MsgRoomJoinResp = 206;
-  MsgRoomLeaveReq = 207;
-  MsgRoomLeaveResp = 208;
-  MsgRoomMembersReq = 209;
-  MsgRoomMembersResp = 210;
-  MsgRoomSetRoleReq = 211;
-  MsgRoomSetRoleResp = 212;
-  MsgRoomKickReq = 213;
-  MsgRoomKickResp = 214;
-  MsgRoomUpdateNoticeReq = 215;
-  MsgRoomUpdateNoticeResp = 216;
+  MsgRoomListReq = 201;          // 获取全部群聊列表请求
+  MsgRoomListResp = 202;         // 获取全部群聊列表响应
+  MsgRoomCreateReq = 203;        // 创建自定义群聊请求
+  MsgRoomCreateResp = 204;       // 创建自定义群聊响应
+  MsgRoomJoinReq = 205;          // 加入群聊请求
+  MsgRoomJoinResp = 206;         // 加入群聊响应
+  MsgRoomLeaveReq = 207;         // 退出自定义群聊请求
+  MsgRoomLeaveResp = 208;        // 退出自定义群聊响应
+  MsgRoomMembersReq = 209;       // 查询群成员与群公告请求
+  MsgRoomMembersResp = 210;      // 查询群成员与群公告响应
+  MsgRoomSetRoleReq = 211;       // 设置或取消群管理员请求
+  MsgRoomSetRoleResp = 212;      // 设置或取消群管理员响应
+  MsgRoomKickReq = 213;          // 移出群成员请求
+  MsgRoomKickResp = 214;         // 移出群成员响应
+  MsgRoomUpdateNoticeReq = 215;  // 更新群公告请求
+  MsgRoomUpdateNoticeResp = 216; // 更新群公告响应
 
-  MsgRoomUpdatePush = 250;
-  MsgRoomMemberEventPush = 252;
-  MsgRoomNoticePush = 254;
+  MsgRoomUpdatePush = 250;      // 群聊新增或信息变更同步推送
+  MsgRoomMemberEventPush = 252; // 群成员进群或退群事件推送
+  MsgRoomNoticePush = 254;      // 群公告、职级变更或被踢出群推送
 
   // ==================== 聊天与历史 (300~399) ====================
-  MsgChatSendReq = 301;
-  MsgChatSendResp = 302;
-  MsgChatHistoryReq = 303;
-  MsgChatHistoryResp = 304;
+  MsgChatSendReq = 301;     // 发送群聊或私聊消息请求
+  MsgChatSendResp = 302;    // 发送群聊或私聊消息响应
+  MsgChatHistoryReq = 303;  // 拉取聊天历史记录请求
+  MsgChatHistoryResp = 304; // 拉取聊天历史记录响应
 
-  MsgChatMessagePush = 350;
+  MsgChatMessagePush = 350; // 实时新聊天消息推送
 
-  // ==================== 好友与分组 (400~499) ====================
-  MsgFriendDataReq = 401;
-  MsgFriendDataResp = 402;
-  MsgFriendApplyReq = 403;
-  MsgFriendApplyResp = 404;
-  MsgFriendHandleApplyReq = 405;
-  MsgFriendHandleApplyResp = 406;
-  MsgFriendDeleteReq = 407;
-  MsgFriendDeleteResp = 408;
-  MsgFriendGroupCreateReq = 409;
-  MsgFriendGroupCreateResp = 410;
-  MsgFriendGroupRenameReq = 411;
-  MsgFriendGroupRenameResp = 412;
-  MsgFriendGroupDeleteReq = 413;
-  MsgFriendGroupDeleteResp = 414;
-  MsgFriendMoveGroupReq = 415;
-  MsgFriendMoveGroupResp = 416;
-  MsgMomentFeedReq = 417;
-  MsgMomentFeedResp = 418;
-  MsgMomentPublishReq = 419;
-  MsgMomentPublishResp = 420;
-  MsgMomentLikeReq = 421;
-  MsgMomentLikeResp = 422;
-  MsgMomentCommentReq = 423;
-  MsgMomentCommentResp = 424;
-  MsgMomentDeleteReq = 425;
-  MsgMomentDeleteResp = 426;
+  // ==================== 好友与朋友圈 (400~499) ====================
+  MsgFriendDataReq = 401;         // 获取好友列表、分组与申请数据请求
+  MsgFriendDataResp = 402;        // 获取好友列表、分组与申请数据响应
+  MsgFriendApplyReq = 403;        // 发起好友申请请求
+  MsgFriendApplyResp = 404;       // 发起好友申请响应
+  MsgFriendHandleApplyReq = 405;  // 审批好友申请请求
+  MsgFriendHandleApplyResp = 406; // 审批好友申请响应
+  MsgFriendDeleteReq = 407;       // 删除好友请求
+  MsgFriendDeleteResp = 408;      // 删除好友响应
+  MsgFriendGroupCreateReq = 409;  // 创建好友分组请求
+  MsgFriendGroupCreateResp = 410; // 创建好友分组响应
+  MsgFriendGroupRenameReq = 411;  // 重命名好友分组请求
+  MsgFriendGroupRenameResp = 412; // 重命名好友分组响应
+  MsgFriendGroupDeleteReq = 413;  // 删除好友分组请求
+  MsgFriendGroupDeleteResp = 414; // 删除好友分组响应
+  MsgFriendMoveGroupReq = 415;    // 移动好友分组请求
+  MsgFriendMoveGroupResp = 416;   // 移动好友分组响应
+  MsgMomentFeedReq = 417;         // 拉取好友朋友圈动态列表请求
+  MsgMomentFeedResp = 418;        // 拉取好友朋友圈动态列表响应
+  MsgMomentPublishReq = 419;      // 发布纯文字朋友圈动态请求
+  MsgMomentPublishResp = 420;     // 发布纯文字朋友圈动态响应
+  MsgMomentLikeReq = 421;         // 点赞或取消点赞朋友圈请求
+  MsgMomentLikeResp = 422;        // 点赞或取消点赞朋友圈响应
+  MsgMomentCommentReq = 423;      // 评论朋友圈动态请求
+  MsgMomentCommentResp = 424;     // 评论朋友圈动态响应
+  MsgMomentDeleteReq = 425;       // 删除本人朋友圈动态请求
+  MsgMomentDeleteResp = 426;      // 删除本人朋友圈动态响应
 
-  MsgFriendSyncPush = 450;
-  MsgMomentPush = 452;
+  MsgFriendSyncPush = 450; // 好友关系、申请与分组变更全量推送
+  MsgMomentPush = 452;     // 朋友圈新增、点赞、评论或删除推送
 }

@@ -12,128 +12,145 @@ import "login.proto";
 
 // ==================== 通用 Actor 生命周期消息 ====================
 
+// Actor 内部通用确认回执
 message ActorAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否处理成功
 }
 
+// 通知目标 Actor 安全停止并释放资源
 message ActorShutdownAsk {
 }
 
 // ==================== CenterActor 内部消息 ====================
 
+// Nacos 监听到 Game 节点下线，通知 CenterActor 清理该节点在线会话
 message CenterGameOfflineAsk {
-  string gameId = 1;
+  string gameId = 1; // 下线的 Game 节点标识
 }
 
+// Nacos 监听到 Chat 分片节点下线，通知 CenterActor 处理该节点房间路由
 message CenterChatNodeOfflineAsk {
-  int32 chatNodeId = 1;
+  int32 chatNodeId = 1; // 下线的 Chat 节点编号
 }
 
+// 查询 CenterActor 当前在线用户与群聊内存快照（测试与运维诊断）
 message CenterSnapshotAsk {
 }
 message CenterSnapshotAnswer {
-  repeated string onlineUsernames = 1;
-  repeated string roomNames = 2;
+  repeated string onlineUsernames = 1; // 当前全部在线用户名列表
+  repeated string roomNames = 2;       // 当前全部群聊名称列表
 }
 
 // ==================== Game SessionActor 内部消息 ====================
 
+// WebSocket 加密握手完成，通知 SessionActor 绑定连接上下文
 message SessionConnectedAsk {
-  int64 sessionId = 1;
+  int64 sessionId = 1; // 新建立连接的会话 ID
 }
 
+// 客户端上行业务消息投递至 SessionActor
 message SessionClientMsgAsk {
-  proto.MsgId msgId = 1;
-  bytes body = 2;
+  proto.MsgId msgId = 1; // 客户端消息 ID
+  bytes body = 2;        // 客户端消息体序列化字节
 }
 
+// 向 SessionActor 下发待发送给客户端的下行消息
 message SessionPushAsk {
-  proto.MsgId msgId = 1;
-  bytes body = 2;
+  proto.MsgId msgId = 1; // 推送消息 ID
+  bytes body = 2;        // 推送消息体序列化字节
 }
 message SessionPushAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否成功投递到 SessionActor
 }
 
+// 踢出指定客户端会话并在发送通知后关闭连接
 message SessionKickAsk {
-  proto.MsgId msgId = 1;
-  bytes body = 2;
-  string reason = 3;
+  proto.MsgId msgId = 1; // 踢出前下发的通知消息 ID
+  bytes body = 2;        // 通知消息体序列化字节
+  string reason = 3;     // 踢出原因说明
 }
 message SessionKickAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否成功触发踢出操作
 }
 
+// WebSocket 连接断开通知 SessionActor
 message SessionDisconnectedAsk {
-  string reason = 1;
+  string reason = 1; // 连接断开原因说明
 }
 
+// Game 节点停服时广播关闭全部 SessionActor
 message SessionShutdownAsk {
-  string reason = 1;
+  string reason = 1; // 停服关闭原因说明
 }
 
 // ==================== Game AccountActor 内部消息 ====================
 
+// SessionActor 请求 AccountActor 校验并加载账号
 message GameAccountLoginAsk {
-  string accountId = 1;
-  proto.LoginType loginType = 2;
-  string loginName = 3;
-  int64 sessionId = 4;
+  string accountId = 1;          // 账号唯一 ID（格式：{loginType}_{loginName}）
+  proto.LoginType loginType = 2; // 登录方式枚举
+  string loginName = 3;          // 登录账号名
+  int64 sessionId = 4;           // 来源 SessionActor 会话 ID
 }
 message GameAccountLoginAnswer {
-  bool ok = 1;
-  proto.ErrorCode errorCode = 2;
-  string message = 3;
-  int64 playerId = 4;
-  bool kickConnection = 5;
+  bool ok = 1;                   // 账号登录是否成功
+  proto.ErrorCode errorCode = 2; // 失败时的业务错误码
+  string message = 3;            // 失败或状态提示说明
+  int64 playerId = 4;            // 加载或创建的玩家唯一 ID
+  bool kickConnection = 5;       // 返回后是否需要断开客户端连接
 }
 
+// SessionActor 通知 AccountActor 会话登出或断线
 message GameAccountLogoutAsk {
-  string accountId = 1;
-  int64 sessionId = 2;
-  string reason = 3;
-  bool reportToCenter = 4;
+  string accountId = 1;    // 账号唯一 ID
+  int64 sessionId = 2;     // 来源 SessionActor 会话 ID
+  string reason = 3;       // 登出或断线原因说明
+  bool reportToCenter = 4; // 是否需要同步通知 Center 清理在线态
 }
 message GameAccountLogoutAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否已受理登出通知
 }
 
+// SessionActor 将已登录客户端业务消息经 AccountActor 路由至 PlayerActor
 message GameClientMsgAsk {
-  string accountId = 1;
-  int64 sessionId = 2;
-  proto.MsgId msgId = 3;
-  bytes body = 4;
+  string accountId = 1;  // 来源账号唯一 ID
+  int64 sessionId = 2;   // 来源 SessionActor 会话 ID
+  proto.MsgId msgId = 3; // 客户端消息 ID
+  bytes body = 4;        // 客户端消息体序列化字节
 }
 message GameClientMsgAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否成功转发至 PlayerActor
 }
 
 // ==================== Game PlayerActor 内部消息 ====================
 
+// AccountActor 触发 PlayerActor 登录并向 Center 完成上线登记
 message GamePlayerLoginAsk {
-  string accountId = 1;
-  int64 playerId = 2;
-  proto.LoginType loginType = 3;
-  string loginName = 4;
-  int64 sessionId = 5;
+  string accountId = 1;          // 账号唯一 ID
+  int64 playerId = 2;            // 玩家唯一 ID
+  proto.LoginType loginType = 3; // 登录方式枚举
+  string loginName = 4;          // 登录账号名
+  int64 sessionId = 5;           // 来源 SessionActor 会话 ID
 }
 message GamePlayerLoginAnswer {
-  bool ok = 1;
-  proto.LoginResp response = 2;
-  bool kickConnection = 3;
+  bool ok = 1;                  // 玩家上线流程是否成功
+  proto.LoginResp response = 2; // 返回给客户端的登录响应体
+  bool kickConnection = 3;      // 响应下发后是否需要断开客户端连接
 }
 
+// AccountActor 将客户端上行业务消息投递至 PlayerActor
 message PlayerClientMsgAsk {
-  proto.MsgId msgId = 1;
-  bytes body = 2;
+  proto.MsgId msgId = 1; // 客户端消息 ID
+  bytes body = 2;        // 客户端消息体序列化字节
 }
 
+// AccountActor 通知 PlayerActor 玩家下线清理
 message GamePlayerOfflineAsk {
-  int64 playerId = 1;
-  int64 sessionId = 2;
-  string reason = 3;
-  bool reportToCenter = 4;
+  int64 playerId = 1;      // 下线玩家 ID
+  int64 sessionId = 2;     // 关联 SessionActor 会话 ID
+  string reason = 3;       // 下线原因说明
+  bool reportToCenter = 4; // 是否需要同步通知 Center 清理在线态
 }
 message GamePlayerOfflineAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否已受理下线通知
 }

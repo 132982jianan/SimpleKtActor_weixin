@@ -8,119 +8,120 @@ option java_multiple_files = true;
 import "common.proto";
 import "error.proto";
 
-// 获取当前全部群聊列表请求
-message RoomListReq {}
+// 获取全部群聊列表
+message RoomListReq {
+}
 message RoomListResp {
-  ErrorCode code = 1;
-  string message = 2;
-  repeated RoomBrief rooms = 3;
+  ErrorCode code = 1;           // 错误码（ErrOk 表示查询成功）
+  string message = 2;           // 错误提示信息
+  repeated RoomBrief rooms = 3; // 全服群聊简要信息列表
 }
 
-// 创建自定义群聊请求（创建者为群主并自动加入）
+// 创建自定义群聊（创建者为群主并自动加入）
 message RoomCreateReq {
-  string roomName = 1;
+  string roomName = 1; // 新建群聊名称
 }
 message RoomCreateResp {
-  ErrorCode code = 1;
-  string message = 2;
-  RoomBrief room = 3;
-  repeated UserBrief members = 4;
-  repeated ChatMessage history = 5;
-  repeated RoomMemberBrief detailedMembers = 6;
+  ErrorCode code = 1;                           // 错误码（ErrOk 表示创建成功）
+  string message = 2;                           // 错误提示信息
+  RoomBrief room = 3;                           // 新建成功的群聊简要信息
+  repeated UserBrief members = 4;               // 群成员基础信息列表
+  repeated ChatMessage history = 5;             // 群聊历史消息列表
+  repeated RoomMemberBrief detailedMembers = 6; // 含职级与在线态的群成员列表
 }
 
-// 加入群聊请求
+// 加入群聊
 message RoomJoinReq {
-  int64 roomId = 1;
+  int64 roomId = 1; // 目标群聊 ID
 }
 message RoomJoinResp {
-  ErrorCode code = 1;
-  string message = 2;
-  RoomBrief room = 3;
-  repeated UserBrief members = 4;
-  repeated ChatMessage history = 5;
-  repeated RoomMemberBrief detailedMembers = 6;
+  ErrorCode code = 1;                           // 错误码（ErrOk 表示加入成功）
+  string message = 2;                           // 错误提示信息
+  RoomBrief room = 3;                           // 加入后的群聊简要信息
+  repeated UserBrief members = 4;               // 群成员基础信息列表
+  repeated ChatMessage history = 5;             // 群聊最近历史消息列表
+  repeated RoomMemberBrief detailedMembers = 6; // 含职级与在线态的群成员列表
 }
 
-// 退出自定义群聊请求
+// 退出自定义群聊
 message RoomLeaveReq {
-  int64 roomId = 1;
+  int64 roomId = 1; // 目标群聊 ID
 }
 message RoomLeaveResp {
-  ErrorCode code = 1;
-  string message = 2;
-  int64 roomId = 3;
+  ErrorCode code = 1; // 错误码（ErrOk 表示退出成功）
+  string message = 2; // 错误提示信息
+  int64 roomId = 3;   // 已退出的群聊 ID
 }
 
 // 查询指定群聊成员列表与群公告
 message RoomMembersReq {
-  int64 roomId = 1;
+  int64 roomId = 1; // 目标群聊 ID
 }
 message RoomMembersResp {
-  ErrorCode code = 1;
-  string message = 2;
-  RoomBrief room = 3;
-  repeated RoomMemberBrief members = 4;
+  ErrorCode code = 1;                   // 错误码（ErrOk 表示查询成功）
+  string message = 2;                   // 错误提示信息
+  RoomBrief room = 3;                   // 群聊简要信息（含最新群公告）
+  repeated RoomMemberBrief members = 4; // 含职级与在线态的群成员列表
 }
 
 // 群主设置或取消管理员
 message RoomSetRoleReq {
-  int64 roomId = 1;
-  int64 targetUserId = 2;
-  RoomRole role = 3; // RoomRoleAdmin 或 RoomRoleMember
+  int64 roomId = 1;       // 目标群聊 ID
+  int64 targetUserId = 2; // 目标群成员用户 ID
+  RoomRole role = 3;      // 目标职级（RoomRoleAdmin 或 RoomRoleMember）
 }
 message RoomSetRoleResp {
-  ErrorCode code = 1;
-  string message = 2;
-  int64 roomId = 3;
-  repeated RoomMemberBrief members = 4;
+  ErrorCode code = 1;                   // 错误码（ErrOk 表示设置成功）
+  string message = 2;                   // 错误提示信息
+  int64 roomId = 3;                     // 目标群聊 ID
+  repeated RoomMemberBrief members = 4; // 变更后的最新群成员列表
 }
 
-// 群主/管理员踢出群成员
+// 群主或管理员移出群成员
 message RoomKickReq {
-  int64 roomId = 1;
-  int64 targetUserId = 2;
+  int64 roomId = 1;       // 目标群聊 ID
+  int64 targetUserId = 2; // 被移出的目标群成员用户 ID
 }
 message RoomKickResp {
-  ErrorCode code = 1;
-  string message = 2;
-  int64 roomId = 3;
-  repeated RoomMemberBrief members = 4;
+  ErrorCode code = 1;                   // 错误码（ErrOk 表示移出成功）
+  string message = 2;                   // 错误提示信息
+  int64 roomId = 3;                     // 目标群聊 ID
+  repeated RoomMemberBrief members = 4; // 移出后的最新群成员列表
 }
 
-// 群主/管理员更新群公告
+// 群主或管理员更新群公告
 message RoomUpdateNoticeReq {
-  int64 roomId = 1;
-  string notice = 2;
+  int64 roomId = 1;  // 目标群聊 ID
+  string notice = 2; // 新的群公告文本内容
 }
 message RoomUpdateNoticeResp {
-  ErrorCode code = 1;
-  string message = 2;
-  RoomBrief room = 3;
+  ErrorCode code = 1; // 错误码（ErrOk 表示更新成功）
+  string message = 2; // 错误提示信息
+  RoomBrief room = 3; // 更新后的群聊简要信息
 }
 
-// 群聊新增、成员数/公告变化同步推送
+// 群聊新增、成员数或公告变化同步推送
 message RoomUpdatePush {
-  RoomBrief room = 1;
-  bool deleted = 2;
+  RoomBrief room = 1; // 发生变更的群聊简要信息
+  bool deleted = 2;   // 该群聊是否已被删除销毁
 }
 
-// 群成员进入/离开事件推送
+// 群成员进入或离开事件推送
 message RoomMemberEventPush {
-  int64 roomId = 1;
-  string roomName = 2;
-  UserBrief user = 3;
-  bool joined = 4;
-  int32 memberCount = 5;
-  ChatMessage systemMessage = 6;
+  int64 roomId = 1;              // 发生事件的群聊 ID
+  string roomName = 2;           // 发生事件的群聊名称
+  UserBrief user = 3;            // 进群或退群的用户简要信息
+  bool joined = 4;               // 事件类型（true=进入群聊 false=离开群聊）
+  int32 memberCount = 5;         // 变更后的当前群成员总数
+  ChatMessage systemMessage = 6; // 对应的群内系统提示消息
 }
 
-// 群公告/群角色变更/被踢出群聊同步推送
+// 群公告、群角色变更或被移出群聊同步推送
 message RoomNoticePush {
-  int64 roomId = 1;
-  string notice = 2;
-  string operatorName = 3;
-  bool kickedSelf = 4; // true 表示当前收包用户被移出该群
-  repeated RoomMemberBrief members = 5;
-  ChatMessage systemMessage = 6;
+  int64 roomId = 1;                     // 目标群聊 ID
+  string notice = 2;                    // 最新群公告内容
+  string operatorName = 3;              // 执行本次管理操作的用户名
+  bool kickedSelf = 4;                  // 当前收包用户是否被移出该群
+  repeated RoomMemberBrief members = 5; // 最新群成员与职级列表
+  ChatMessage systemMessage = 6;        // 对应的群内系统提示消息
 }

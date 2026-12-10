@@ -5,28 +5,34 @@ package proto;
 option java_package = "chat.proto";
 option java_multiple_files = true;
 
+//////////下面是一些结构//////////
+
 // 统一业务错误码
 enum ErrorCode {
-  ErrOk = 0;
+  ErrOk = 0; // 成功
 
-  ErrInvalidParam = 1001;           // 参数非法
-  ErrNotLoggedIn = 1002;            // 未登录
-  ErrDuplicateLoginConflict = 1003; // 顶号冲突：同名玩家已在线，双方均已强制下线
+  // ==================== 通用与登录 (1000~1999) ====================
+  ErrInvalidParam = 1001;           // 请求参数非法
+  ErrNotLoggedIn = 1002;            // 用户尚未登录
+  ErrDuplicateLoginConflict = 1003; // 顶号冲突：同名账号已在线，双方均已强制下线
   ErrServerUnavailable = 1004;      // 服务暂不可用
 
-  ErrRoomNotFound = 2001;           // 群聊不存在
-  ErrRoomNameExists = 2002;         // 群聊名已存在
-  ErrRoomCannotLeaveLobby = 2003;   // 不能退出常驻公共大厅
-  ErrNotInRoom = 2004;              // 未加入目标群聊
-  ErrNoPermission = 2005;           // 无权执行群管理操作
+  // ==================== 群聊与群管理 (2000~2999) ====================
+  ErrRoomNotFound = 2001;         // 目标群聊不存在
+  ErrRoomNameExists = 2002;       // 群聊名称已存在
+  ErrRoomCannotLeaveLobby = 2003; // 不能退出常驻公共大厅
+  ErrNotInRoom = 2004;            // 当前未加入目标群聊
+  ErrNoPermission = 2005;         // 无权执行该群管理操作
 
-  ErrTargetUserOffline = 3001;      // 私聊目标不在线或不存在
-  ErrCannotPrivateSelf = 3002;      // 不能给自己发私聊
+  // ==================== 聊天与私聊 (3000~3999) ====================
+  ErrTargetUserOffline = 3001; // 私聊目标用户不在线或不存在
+  ErrCannotPrivateSelf = 3002; // 不能给自己发送私聊消息
 
+  // ==================== 好友与分组 (4000~4999) ====================
   ErrFriendNotFound = 4001;                 // 目标用户不存在或不是好友
   ErrFriendAlready = 4002;                  // 对方已经是您的好友
   ErrFriendCannotSelf = 4003;               // 不能添加自己为好友
   ErrFriendApplyNotFound = 4004;            // 好友申请不存在或已处理
-  ErrFriendGroupExists = 4005;              // 好友分组名已存在
+  ErrFriendGroupExists = 4005;              // 好友分组名称已存在
   ErrFriendGroupCannotDeleteDefault = 4006; // 默认分组不能删除或重命名
 }

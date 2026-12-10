@@ -7,7 +7,7 @@ option java_multiple_files = true;
 
 import "msgId.proto";
 
-// Game 节点内部 gRPC 服务（供 Chat 向指定 Game 推送下行消息与执行踢人，参考 SimpleKtActor GameRpcService）
+// Game 节点内部 gRPC 服务（供 Center/Chat 向指定 Game 推送下行消息与执行踢人）
 service GameRpcService {
   // 向指定会话推送下行客户端消息
   rpc PushToSession(GamePushSessionAsk) returns (GamePushSessionAnswer);
@@ -19,6 +19,7 @@ service GameRpcService {
   rpc KickSession(GameKickSessionAsk) returns (GameKickSessionAnswer);
 }
 
+// 向指定会话推送下行客户端消息
 message GamePushSessionAsk {
   int64 sessionId = 1;   // 目标会话 ID
   proto.MsgId msgId = 2; // 推送消息 ID
@@ -28,6 +29,7 @@ message GamePushSessionAnswer {
   bool ok = 1; // 是否投递成功
 }
 
+// 按 Game 节点聚合向多个会话批量推送下行客户端消息
 message GameBatchPushAsk {
   repeated int64 sessionIds = 1; // 目标会话 ID 列表
   proto.MsgId msgId = 2;         // 推送消息 ID
@@ -37,6 +39,7 @@ message GameBatchPushAnswer {
   int32 deliveredCount = 1; // 成功投递的会话数量
 }
 
+// 向本 Game 全部已登录会话广播下行客户端消息
 message GameBroadcastAllAsk {
   proto.MsgId msgId = 1; // 广播消息 ID
   bytes body = 2;        // 广播消息体序列化字节
@@ -45,11 +48,12 @@ message GameBroadcastAllAnswer {
   int32 deliveredCount = 1; // 成功投递的已登录会话数量
 }
 
+// 向指定会话推送通知包并强制关闭其 WebSocket 连接
 message GameKickSessionAsk {
   int64 sessionId = 1;   // 目标会话 ID
   proto.MsgId msgId = 2; // 踢出前下发的通知消息 ID
   bytes body = 3;        // 通知消息体序列化字节
-  string reason = 4;     // 踢出原因
+  string reason = 4;     // 踢出原因说明
 }
 message GameKickSessionAnswer {
   bool ok = 1; // 是否已触发踢出并关闭连接

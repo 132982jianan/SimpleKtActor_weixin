@@ -7,190 +7,193 @@ option java_multiple_files = true;
 
 import "error.proto";
 
-// 单个好友条目
-message FriendItem {
-  int64 userId = 1;
-  string username = 2;
-  string groupName = 3;
-  bool online = 4;
-  string gameId = 5;
-  int64 addedAt = 6;
-}
-
-// 好友申请条目
-message FriendApplyItem {
-  string applyId = 1;
-  int64 fromUserId = 2;
-  string fromUsername = 3;
-  int64 toUserId = 4;
-  string toUsername = 5;
-  string remark = 6;
-  int64 createdAt = 7;
-}
-
 // 获取好友列表、分组与待处理申请
-message FriendDataReq {}
+message FriendDataReq {
+}
 message FriendDataResp {
-  ErrorCode code = 1;
-  string message = 2;
-  repeated string groups = 3;
-  repeated FriendItem friends = 4;
-  repeated FriendApplyItem incomingApplies = 5;
-  repeated FriendApplyItem outgoingApplies = 6;
+  ErrorCode code = 1;                           // 错误码（ErrOk 表示查询成功）
+  string message = 2;                           // 错误提示信息
+  repeated string groups = 3;                   // 好友分组名称列表（含默认分组）
+  repeated FriendItem friends = 4;              // 好友条目列表
+  repeated FriendApplyItem incomingApplies = 5; // 收到的待审批好友申请列表
+  repeated FriendApplyItem outgoingApplies = 6; // 发出的待审批好友申请列表
 }
 
 // 发起添加好友申请
 message FriendApplyReq {
-  string targetUsername = 1;
-  string groupName = 2;
-  string remark = 3;
+  string targetUsername = 1; // 目标用户名
+  string groupName = 2;      // 期望归入的好友分组名（为空则归入默认分组）
+  string remark = 3;         // 申请附带验证留言
 }
 message FriendApplyResp {
-  ErrorCode code = 1;
-  string message = 2;
+  ErrorCode code = 1; // 错误码（ErrOk 表示申请成功）
+  string message = 2; // 错误提示信息
 }
 
-// 审批好友申请（同意/拒绝）
+// 审批好友申请（同意或拒绝）
 message FriendHandleApplyReq {
-  string applyId = 1;
-  bool accept = 2;
-  string groupName = 3;
+  string applyId = 1;   // 待审批的好友申请唯一 ID
+  bool accept = 2;      // 是否同意（true=同意成为好友 false=拒绝）
+  string groupName = 3; // 同意后归入的好友分组名（为空则归入默认分组）
 }
 message FriendHandleApplyResp {
-  ErrorCode code = 1;
-  string message = 2;
+  ErrorCode code = 1; // 错误码（ErrOk 表示审批成功）
+  string message = 2; // 错误提示信息
 }
 
 // 删除好友（双向解除）
 message FriendDeleteReq {
-  int64 targetUserId = 1;
+  int64 targetUserId = 1; // 要删除的好友用户 ID
 }
 message FriendDeleteResp {
-  ErrorCode code = 1;
-  string message = 2;
+  ErrorCode code = 1; // 错误码（ErrOk 表示删除成功）
+  string message = 2; // 错误提示信息
 }
 
 // 创建好友分组
 message FriendGroupCreateReq {
-  string groupName = 1;
+  string groupName = 1; // 新建分组名称
 }
 message FriendGroupCreateResp {
-  ErrorCode code = 1;
-  string message = 2;
+  ErrorCode code = 1; // 错误码（ErrOk 表示创建成功）
+  string message = 2; // 错误提示信息
 }
 
 // 重命名好友分组
 message FriendGroupRenameReq {
-  string oldName = 1;
-  string newName = 2;
+  string oldName = 1; // 原分组名称
+  string newName = 2; // 新分组名称
 }
 message FriendGroupRenameResp {
-  ErrorCode code = 1;
-  string message = 2;
+  ErrorCode code = 1; // 错误码（ErrOk 表示重命名成功）
+  string message = 2; // 错误提示信息
 }
 
 // 删除自定义好友分组（组内好友自动移回默认分组）
 message FriendGroupDeleteReq {
-  string groupName = 1;
+  string groupName = 1; // 待删除的自定义分组名称
 }
 message FriendGroupDeleteResp {
-  ErrorCode code = 1;
-  string message = 2;
+  ErrorCode code = 1; // 错误码（ErrOk 表示删除成功）
+  string message = 2; // 错误提示信息
 }
 
 // 移动好友到指定分组
 message FriendMoveGroupReq {
-  int64 targetUserId = 1;
-  string targetGroupName = 2;
+  int64 targetUserId = 1;     // 目标好友用户 ID
+  string targetGroupName = 2; // 移入的目标分组名称
 }
 message FriendMoveGroupResp {
-  ErrorCode code = 1;
-  string message = 2;
-}
-
-// 好友关系/申请/分组变更实时全量同步推送
-message FriendSyncPush {
-  repeated string groups = 1;
-  repeated FriendItem friends = 2;
-  repeated FriendApplyItem incomingApplies = 3;
-  repeated FriendApplyItem outgoingApplies = 4;
-  string notice = 5;
-}
-
-// ==================== 好友朋友圈（纯文字） ====================
-
-message MomentComment {
-  string commentId = 1;
-  int64 userId = 2;
-  string username = 3;
-  string content = 4;
-  int64 createdAt = 5;
-}
-
-message MomentPost {
-  int64 postId = 1;
-  int64 authorUserId = 2;
-  string authorUsername = 3;
-  string content = 4;
-  int64 createdAt = 5;
-  repeated string likedUsernames = 6;
-  repeated MomentComment comments = 7;
+  ErrorCode code = 1; // 错误码（ErrOk 表示移动成功）
+  string message = 2; // 错误提示信息
 }
 
 // 拉取好友朋友圈动态列表（含自己与全部好友的动态，按时间倒序）
 message MomentFeedReq {
-  int32 limit = 1;
+  int32 limit = 1; // 请求拉取的最大动态条数（0 表示采用服务端默认上限）
 }
 message MomentFeedResp {
-  ErrorCode code = 1;
-  string message = 2;
-  repeated MomentPost posts = 3;
+  ErrorCode code = 1;            // 错误码（ErrOk 表示拉取成功）
+  string message = 2;            // 错误提示信息
+  repeated MomentPost posts = 3; // 朋友圈动态列表（按发布时间倒序）
 }
 
-// 发布纯文字朋友圈
+// 发布纯文字朋友圈动态
 message MomentPublishReq {
-  string content = 1;
+  string content = 1; // 动态正文文本内容
 }
 message MomentPublishResp {
-  ErrorCode code = 1;
-  string message = 2;
-  MomentPost post = 3;
+  ErrorCode code = 1;  // 错误码（ErrOk 表示发布成功）
+  string message = 2;  // 错误提示信息
+  MomentPost post = 3; // 发布成功后的朋友圈动态实体
 }
 
-// 点赞或取消点赞朋友圈
+// 点赞或取消点赞朋友圈动态
 message MomentLikeReq {
-  int64 postId = 1;
+  int64 postId = 1; // 目标朋友圈动态 ID
 }
 message MomentLikeResp {
-  ErrorCode code = 1;
-  string message = 2;
-  MomentPost post = 3;
+  ErrorCode code = 1;  // 错误码（ErrOk 表示操作成功）
+  string message = 2;  // 错误提示信息
+  MomentPost post = 3; // 更新点赞状态后的朋友圈动态实体
 }
 
-// 评论朋友圈
+// 评论朋友圈动态
 message MomentCommentReq {
-  int64 postId = 1;
-  string content = 2;
+  int64 postId = 1;   // 目标朋友圈动态 ID
+  string content = 2; // 评论文本内容
 }
 message MomentCommentResp {
-  ErrorCode code = 1;
-  string message = 2;
-  MomentPost post = 3;
+  ErrorCode code = 1;  // 错误码（ErrOk 表示评论成功）
+  string message = 2;  // 错误提示信息
+  MomentPost post = 3; // 追加评论后的朋友圈动态实体
 }
 
-// 删除自己发布的朋友圈
+// 删除自己发布的朋友圈动态
 message MomentDeleteReq {
-  int64 postId = 1;
+  int64 postId = 1; // 待删除的朋友圈动态 ID
 }
 message MomentDeleteResp {
-  ErrorCode code = 1;
-  string message = 2;
-  int64 postId = 3;
+  ErrorCode code = 1; // 错误码（ErrOk 表示删除成功）
+  string message = 2; // 错误提示信息
+  int64 postId = 3;   // 已删除的朋友圈动态 ID
+}
+
+// 好友关系、申请与分组变更实时全量同步推送
+message FriendSyncPush {
+  repeated string groups = 1;                   // 最新好友分组名称列表
+  repeated FriendItem friends = 2;              // 最新好友条目列表
+  repeated FriendApplyItem incomingApplies = 3; // 最新收到的待审批申请列表
+  repeated FriendApplyItem outgoingApplies = 4; // 最新发出的待审批申请列表
+  string notice = 5;                            // 本次变更的简要提示说明
 }
 
 // 朋友圈新增、点赞、评论或删除实时推送
 message MomentPush {
-  MomentPost post = 1;
-  bool deleted = 2;
-  int64 deletedPostId = 3;
+  MomentPost post = 1;     // 变更后的朋友圈动态实体（删除事件时可为空）
+  bool deleted = 2;        // 是否为动态删除事件
+  int64 deletedPostId = 3; // 被删除的动态 ID（deleted=true 时有效）
+}
+
+//////////下面是一些结构//////////
+
+// 单个好友条目
+message FriendItem {
+  int64 userId = 1;     // 好友用户唯一 ID
+  string username = 2;  // 好友用户名
+  string groupName = 3; // 所属好友分组名称
+  bool online = 4;      // 好友当前是否在线
+  string gameId = 5;    // 好友当前所在 Game 节点标识
+  int64 addedAt = 6;    // 成为好友的时间戳（毫秒）
+}
+
+// 好友申请条目
+message FriendApplyItem {
+  string applyId = 1;      // 好友申请唯一 ID
+  int64 fromUserId = 2;    // 申请人用户 ID
+  string fromUsername = 3; // 申请人用户名
+  int64 toUserId = 4;      // 被申请人用户 ID
+  string toUsername = 5;   // 被申请人用户名
+  string remark = 6;       // 申请附带验证留言
+  int64 createdAt = 7;     // 申请发起时间戳（毫秒）
+}
+
+// 朋友圈评论条目
+message MomentComment {
+  string commentId = 1; // 评论唯一 ID
+  int64 userId = 2;     // 评论人用户 ID
+  string username = 3;  // 评论人用户名
+  string content = 4;   // 评论正文内容
+  int64 createdAt = 5;  // 评论发布时间戳（毫秒）
+}
+
+// 朋友圈动态条目
+message MomentPost {
+  int64 postId = 1;                    // 动态唯一 ID
+  int64 authorUserId = 2;              // 发布者用户 ID
+  string authorUsername = 3;           // 发布者用户名
+  string content = 4;                  // 动态正文内容
+  int64 createdAt = 5;                 // 动态发布时间戳（毫秒）
+  repeated string likedUsernames = 6;  // 点赞该动态的用户名列表
+  repeated MomentComment comments = 7; // 该动态下的评论列表
 }

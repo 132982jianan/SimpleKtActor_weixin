@@ -8,62 +8,59 @@ option java_multiple_files = true;
 import "common.proto";
 import "error.proto";
 
-// 心跳请求（Gate 直接响应）
+// 心跳保活（Game 节点直接响应）
 message HeartBeatReq {
-  int64 clientTime = 1;
+  int64 clientTime = 1; // 客户端当前时间戳（毫秒）
 }
-
-// 心跳响应
 message HeartBeatResp {
-  int64 clientTime = 1;
-  int64 serverTime = 2;
+  int64 clientTime = 1; // 原样回传的客户端时间戳（毫秒）
+  int64 serverTime = 2; // 服务端当前时间戳（毫秒）
 }
 
-// 账号登录请求（对齐 SimpleKtActor：LoginType + loginName）
+// 账号登录（LoginType + loginName）
 message LoginReq {
   LoginType loginType = 1; // 登录类型（默认 LoginDebug）
   string loginName = 2;    // 登录账号名
   string token = 3;        // 鉴权凭证（调试模式可为空）
 }
-
-// 账号登录响应
 message LoginResp {
-  ErrorCode code = 1;
-  string message = 2;
-  UserBrief self = 3;
-  repeated RoomBrief rooms = 4;
-  repeated UserBrief onlineUsers = 5;
-  repeated ChatMessage lobbyHistory = 6;
-  repeated UserBrief lobbyMembers = 7;
-  string accountId = 8;
-  repeated string recentPrivatePeers = 9;
+  ErrorCode code = 1;                     // 错误码（ErrOk 表示登录成功）
+  string message = 2;                     // 错误或状态提示信息
+  UserBrief self = 3;                     // 当前登录用户的简要信息
+  repeated RoomBrief rooms = 4;           // 全服群聊目录列表
+  repeated UserBrief onlineUsers = 5;     // 当前全服在线用户列表
+  repeated ChatMessage lobbyHistory = 6;  // 常驻大厅最近历史消息列表
+  repeated UserBrief lobbyMembers = 7;    // 常驻大厅当前成员列表
+  string accountId = 8;                   // 服务端生成的账号唯一 ID
+  repeated string recentPrivatePeers = 9; // 最近有私聊记录的对方用户名列表
 }
 
-// 主动退出登录请求
-message LogoutReq {}
-
-// 主动退出登录响应
+// 主动退出登录
+message LogoutReq {
+}
 message LogoutResp {
-  ErrorCode code = 1;
-  string message = 2;
-}
-
-// 强制下线原因
-enum LogoutReason {
-  LogoutUnknown = 0;
-  LogoutDuplicateConflict = 1; // 同名顶号双踢冲突
-  LogoutServerUnavailable = 2; // 聊天服不可用/断流
-  LogoutSystemKick = 3;        // 系统踢出
+  ErrorCode code = 1; // 错误码（ErrOk 表示退出成功）
+  string message = 2; // 退出结果提示说明
 }
 
 // 服务端强制下线推送
 message AccountLogoutPush {
-  LogoutReason reason = 1;
-  string message = 2;
+  LogoutReason reason = 1; // 强制下线原因枚举
+  string message = 2;      // 强制下线提示文案
 }
 
-// 全服玩家上线/下线广播推送
+// 全服用户上线或下线状态广播推送
 message UserOnlinePush {
-  UserBrief user = 1;
-  bool online = 2;
+  UserBrief user = 1; // 状态变更的用户简要信息
+  bool online = 2;    // 是否在线（true=上线 false=下线）
+}
+
+//////////下面是一些结构//////////
+
+// 强制下线原因枚举
+enum LogoutReason {
+  LogoutUnknown = 0;           // 未知原因
+  LogoutDuplicateConflict = 1; // 同名顶号双踢冲突
+  LogoutServerUnavailable = 2; // 服务端不可用或断流
+  LogoutSystemKick = 3;        // 系统强制踢出
 }

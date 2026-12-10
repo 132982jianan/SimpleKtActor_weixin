@@ -8,90 +8,98 @@ option java_multiple_files = true;
 import "common.proto";
 import "error.proto";
 
-// Chat 房间服内部 gRPC 服务（可水平扩展，每间房对应独立 ChatRoomActor，对齐 SimpleKtActor Room 分层）
+// Chat 房间服内部 gRPC 服务（可水平扩展，每间群聊对应独立 ChatRoomActor）
 service ChatRoomRpcService {
-  // 初始化或确保常驻大厅存在
+  // 初始化或确保常驻大厅房间存在
   rpc EnsureRoom(ChatCreateRoomAsk) returns (ChatCreateRoomAnswer);
-  // 创建新房间并加入房主
+  // 创建新群聊房间并加入群主
   rpc CreateRoom(ChatCreateRoomAsk) returns (ChatCreateRoomAnswer);
-  // 玩家加入房间并返回当前成员与历史
+  // 玩家加入群聊房间并返回当前成员与历史消息
   rpc JoinRoom(ChatJoinRoomAsk) returns (ChatJoinRoomAnswer);
-  // 玩家离开房间（空自定义房自动销毁）
+  // 玩家离开群聊房间（自定义空房按规则处理）
   rpc LeaveRoom(ChatLeaveRoomAsk) returns (ChatLeaveRoomAnswer);
-  // 在房间内发送群聊消息并广播给房间成员
+  // 在群聊房间内发送群消息并广播给房间成员
   rpc SendMessage(ChatRoomSendAsk) returns (ChatRoomSendAnswer);
-  // 拉取房间最近历史消息
+  // 拉取群聊房间最近历史消息
   rpc GetHistory(ChatRoomHistoryAsk) returns (ChatRoomHistoryAnswer);
 }
 
-message ChatMemberRef {
-  int64 userId = 1;
-  string username = 2;
-  string gameId = 3;
-  int64 sessionId = 4;
-  int64 loginTime = 5;
-}
-
+// 初始化或创建群聊房间
 message ChatCreateRoomAsk {
-  int64 roomId = 1;
-  string roomName = 2;
-  bool isLobby = 3;
-  ChatMemberRef creator = 4; // 常驻大厅初始化时可为空
+  int64 roomId = 1;          // 群聊房间唯一 ID
+  string roomName = 2;       // 群聊房间名称
+  bool isLobby = 3;          // 是否为常驻公共大厅
+  ChatMemberRef creator = 4; // 创建者成员路由信息（常驻大厅初始化时可为空）
 }
 message ChatCreateRoomAnswer {
-  proto.ErrorCode code = 1;
-  string message = 2;
-  proto.RoomBrief room = 3;
-  repeated proto.UserBrief members = 4;
-  repeated proto.ChatMessage history = 5;
+  proto.ErrorCode code = 1;               // 错误码（ErrOk 表示创建或确保成功）
+  string message = 2;                     // 错误提示信息
+  proto.RoomBrief room = 3;               // 群聊简要信息
+  repeated proto.UserBrief members = 4;   // 当前群成员简要信息列表
+  repeated proto.ChatMessage history = 5; // 群聊最近历史消息列表
 }
 
+// 玩家加入群聊房间
 message ChatJoinRoomAsk {
-  int64 roomId = 1;
-  ChatMemberRef member = 2;
+  int64 roomId = 1;         // 目标群聊房间 ID
+  ChatMemberRef member = 2; // 加入者的成员路由信息
 }
 message ChatJoinRoomAnswer {
-  proto.ErrorCode code = 1;
-  string message = 2;
-  proto.RoomBrief room = 3;
-  repeated proto.UserBrief members = 4;
-  repeated proto.ChatMessage history = 5;
-  bool newlyJoined = 6;
+  proto.ErrorCode code = 1;               // 错误码（ErrOk 表示加入成功）
+  string message = 2;                     // 错误提示信息
+  proto.RoomBrief room = 3;               // 群聊简要信息
+  repeated proto.UserBrief members = 4;   // 加入后的当前群成员列表
+  repeated proto.ChatMessage history = 5; // 群聊最近历史消息列表
+  bool newlyJoined = 6;                   // 是否为首次新加入该群（用于区分重复进入）
 }
 
+// 玩家离开群聊房间
 message ChatLeaveRoomAsk {
-  int64 roomId = 1;
-  int64 userId = 2;
-  string username = 3;
-  bool userStillOnline = 4;
+  int64 roomId = 1;         // 目标群聊房间 ID
+  int64 userId = 2;         // 离开的用户 ID
+  string username = 3;      // 离开的用户名
+  bool userStillOnline = 4; // 离开时该用户是否仍在线（区分主动退群与断线）
 }
 message ChatLeaveRoomAnswer {
-  proto.ErrorCode code = 1;
-  string message = 2;
-  bool destroyed = 3;
-  int32 remainingMemberCount = 4;
-  proto.RoomBrief room = 5;
+  proto.ErrorCode code = 1;       // 错误码（ErrOk 表示离开成功）
+  string message = 2;             // 错误提示信息
+  bool destroyed = 3;             // 离开后房间是否已被销毁
+  int32 remainingMemberCount = 4; // 房间当前剩余成员总数
+  proto.RoomBrief room = 5;       // 离开后的群聊简要信息
 }
 
+// 群聊房间内发送消息
 message ChatRoomSendAsk {
-  int64 roomId = 1;
-  int64 senderId = 2;
-  string senderName = 3;
-  string content = 4;
+  int64 roomId = 1;      // 目标群聊房间 ID
+  int64 senderId = 2;    // 发送方用户 ID
+  string senderName = 3; // 发送方用户名
+  string content = 4;    // 聊天文本内容
 }
 message ChatRoomSendAnswer {
-  proto.ErrorCode code = 1;
-  string message = 2;
-  proto.ChatMessage chatMessage = 3;
+  proto.ErrorCode code = 1;          // 错误码（ErrOk 表示发送成功）
+  string message = 2;                // 错误提示信息
+  proto.ChatMessage chatMessage = 3; // 落库并广播后的聊天消息实体
 }
 
+// 拉取群聊房间历史消息
 message ChatRoomHistoryAsk {
-  int64 roomId = 1;
-  int64 requesterUserId = 2;
-  int32 limit = 3;
+  int64 roomId = 1;          // 目标群聊房间 ID
+  int64 requesterUserId = 2; // 发起查询的用户 ID
+  int32 limit = 3;           // 最大拉取条数（0 表示采用默认上限）
 }
 message ChatRoomHistoryAnswer {
-  proto.ErrorCode code = 1;
-  string message = 2;
-  repeated proto.ChatMessage messages = 3;
+  proto.ErrorCode code = 1;                // 错误码（ErrOk 表示查询成功）
+  string message = 2;                      // 错误提示信息
+  repeated proto.ChatMessage messages = 3; // 历史聊天消息列表（按时间升序）
+}
+
+//////////下面是一些结构//////////
+
+// 群成员在集群中的会话路由引用信息
+message ChatMemberRef {
+  int64 userId = 1;    // 用户唯一 ID
+  string username = 2; // 用户名
+  string gameId = 3;   // 当前接入的 Game 节点标识
+  int64 sessionId = 4; // 当前所在的 SessionActor 会话 ID
+  int64 loginTime = 5; // 最近登录时间戳（毫秒）
 }

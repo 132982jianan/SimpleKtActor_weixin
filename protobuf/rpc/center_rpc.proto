@@ -10,314 +10,366 @@ import "room.proto";
 import "chat.proto";
 import "friend.proto";
 
-// Center 节点内部 gRPC 服务（全局单点：在线表、顶号双踢、群聊路由与管理、私聊与好友分组）
+// Center 节点内部 gRPC 服务（全局单点：在线表、顶号双踢、群聊路由与管理、私聊、好友分组与朋友圈）
 service CenterRpcService {
   // ==================== 登录与会话 ====================
+  // 玩家登录登记与顶号双踢仲裁
   rpc Login(CenterLoginAsk) returns (CenterLoginAnswer);
+  // 玩家主动退出登录
   rpc Logout(CenterLogoutAsk) returns (CenterLogoutAnswer);
+  // Game 通知会话连接异常断开，清理在线态与群成员在线态
   rpc SessionDisconnected(CenterSessionDisconnectedAsk) returns (CenterSessionDisconnectedAnswer);
 
   // ==================== 群聊目录、路由与群管理 ====================
+  // 查询全服群聊目录列表
   rpc RoomList(CenterRoomListAsk) returns (CenterRoomListAnswer);
+  // 创建自定义群聊并分配 Chat 分片节点
   rpc RoomCreate(CenterRoomCreateAsk) returns (CenterRoomCreateAnswer);
+  // 玩家加入指定群聊
   rpc RoomJoin(CenterRoomJoinAsk) returns (CenterRoomJoinAnswer);
+  // 玩家退出指定自定义群聊
   rpc RoomLeave(CenterRoomLeaveAsk) returns (CenterRoomLeaveAnswer);
+  // 查询指定群聊的成员列表与群公告
   rpc RoomMembers(CenterRoomMembersAsk) returns (CenterRoomMembersAnswer);
+  // 群主设置或取消管理员
   rpc RoomSetRole(CenterRoomSetRoleAsk) returns (CenterRoomSetRoleAnswer);
+  // 群主或管理员移出群成员
   rpc RoomKick(CenterRoomKickAsk) returns (CenterRoomKickAnswer);
+  // 群主或管理员更新群公告
   rpc RoomUpdateNotice(CenterRoomUpdateNoticeAsk) returns (CenterRoomUpdateNoticeAnswer);
 
-  // ==================== 聊天（群聊路由 / 1对1私聊） ====================
+  // ==================== 聊天（群聊路由 / 一对一私聊） ====================
+  // 发送群聊或一对一私聊消息
   rpc ChatSend(CenterChatSendAsk) returns (CenterChatSendAnswer);
+  // 拉取群聊或一对一私聊历史消息
   rpc ChatHistory(CenterChatHistoryAsk) returns (CenterChatHistoryAnswer);
 
   // ==================== 好友与分组 ====================
+  // 获取好友列表、分组与待审批申请数据
   rpc FriendData(CenterFriendDataAsk) returns (CenterFriendDataAnswer);
+  // 发起好友申请
   rpc FriendApply(CenterFriendApplyAsk) returns (CenterFriendApplyAnswer);
+  // 审批好友申请（同意或拒绝）
   rpc FriendHandleApply(CenterFriendHandleApplyAsk) returns (CenterFriendHandleApplyAnswer);
+  // 删除好友（双向解除）
   rpc FriendDelete(CenterFriendDeleteAsk) returns (CenterFriendDeleteAnswer);
+  // 创建自定义好友分组
   rpc FriendGroupCreate(CenterFriendGroupCreateAsk) returns (CenterFriendGroupCreateAnswer);
+  // 重命名自定义好友分组
   rpc FriendGroupRename(CenterFriendGroupRenameAsk) returns (CenterFriendGroupRenameAnswer);
+  // 删除自定义好友分组（好友自动移回默认分组）
   rpc FriendGroupDelete(CenterFriendGroupDeleteAsk) returns (CenterFriendGroupDeleteAnswer);
+  // 移动好友至指定分组
   rpc FriendMoveGroup(CenterFriendMoveGroupAsk) returns (CenterFriendMoveGroupAnswer);
 
   // ==================== 好友朋友圈（纯文字） ====================
+  // 拉取好友朋友圈动态时间线
   rpc MomentFeed(CenterMomentFeedAsk) returns (CenterMomentFeedAnswer);
+  // 发布纯文字朋友圈动态
   rpc MomentPublish(CenterMomentPublishAsk) returns (CenterMomentPublishAnswer);
+  // 点赞或取消点赞朋友圈动态
   rpc MomentLike(CenterMomentLikeAsk) returns (CenterMomentLikeAnswer);
+  // 评论朋友圈动态
   rpc MomentComment(CenterMomentCommentAsk) returns (CenterMomentCommentAnswer);
+  // 删除自己发布的朋友圈动态
   rpc MomentDelete(CenterMomentDeleteAsk) returns (CenterMomentDeleteAnswer);
 }
 
 // ==================== 登录与会话 ====================
 
+// 玩家登录登记与顶号仲裁
 message CenterLoginAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  string accountId = 3;
-  int64 playerId = 4;
-  proto.LoginReq request = 5;
+  string gameId = 1;          // 来源 Game 节点标识
+  int64 sessionId = 2;        // 来源 SessionActor 会话 ID
+  string accountId = 3;       // 账号唯一 ID
+  int64 playerId = 4;         // 玩家唯一 ID
+  proto.LoginReq request = 5; // 客户端登录请求体
 }
 message CenterLoginAnswer {
-  proto.LoginResp response = 1;
-  bool bindSession = 2;
-  int64 userId = 3;
-  string username = 4;
-  bool kickConnection = 5;
+  proto.LoginResp response = 1; // 返回给客户端的登录响应体
+  bool bindSession = 2;         // 是否需要 Game 绑定会话与玩家映射
+  int64 userId = 3;             // 登录确认后的用户 ID
+  string username = 4;          // 登录确认后的用户名
+  bool kickConnection = 5;      // 响应发送后是否强制断开连接（如顶号冲突）
 }
 
+// 玩家主动退出登录
 message CenterLogoutAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
+  string gameId = 1;   // 来源 Game 节点标识
+  int64 sessionId = 2; // 来源 SessionActor 会话 ID
+  int64 playerId = 3;  // 退出的玩家 ID
 }
 message CenterLogoutAnswer {
-  proto.LogoutResp response = 1;
-  bool kickConnection = 2;
+  proto.LogoutResp response = 1; // 返回给客户端的退出登录响应体
+  bool kickConnection = 2;       // 响应发送后是否关闭连接
 }
 
+// 会话连接断开通知
 message CenterSessionDisconnectedAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  string reason = 4;
+  string gameId = 1;   // 来源 Game 节点标识
+  int64 sessionId = 2; // 断开连接的 SessionActor 会话 ID
+  int64 playerId = 3;  // 关联玩家 ID
+  string reason = 4;   // 断线原因说明
 }
 message CenterSessionDisconnectedAnswer {
-  bool ok = 1;
+  bool ok = 1; // 是否已受理断线清理
 }
 
 // ==================== 群聊目录与群管理 ====================
 
+// 获取全服群聊列表
 message CenterRoomListAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
+  string gameId = 1;   // 来源 Game 节点标识
+  int64 sessionId = 2; // 来源 SessionActor 会话 ID
+  int64 playerId = 3;  // 请求玩家 ID
 }
 message CenterRoomListAnswer {
-  proto.RoomListResp response = 1;
+  proto.RoomListResp response = 1; // 返回给客户端的群聊列表响应体
 }
 
+// 创建自定义群聊
 message CenterRoomCreateAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomCreateReq request = 4;
+  string gameId = 1;               // 来源 Game 节点标识
+  int64 sessionId = 2;             // 来源 SessionActor 会话 ID
+  int64 playerId = 3;              // 请求玩家 ID
+  proto.RoomCreateReq request = 4; // 客户端创建群聊请求体
 }
 message CenterRoomCreateAnswer {
-  proto.RoomCreateResp response = 1;
+  proto.RoomCreateResp response = 1; // 返回给客户端的创建群聊响应体
 }
 
+// 加入群聊
 message CenterRoomJoinAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomJoinReq request = 4;
+  string gameId = 1;             // 来源 Game 节点标识
+  int64 sessionId = 2;           // 来源 SessionActor 会话 ID
+  int64 playerId = 3;            // 请求玩家 ID
+  proto.RoomJoinReq request = 4; // 客户端加入群聊请求体
 }
 message CenterRoomJoinAnswer {
-  proto.RoomJoinResp response = 1;
+  proto.RoomJoinResp response = 1; // 返回给客户端的加入群聊响应体
 }
 
+// 退出自定义群聊
 message CenterRoomLeaveAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomLeaveReq request = 4;
+  string gameId = 1;              // 来源 Game 节点标识
+  int64 sessionId = 2;            // 来源 SessionActor 会话 ID
+  int64 playerId = 3;             // 请求玩家 ID
+  proto.RoomLeaveReq request = 4; // 客户端退出群聊请求体
 }
 message CenterRoomLeaveAnswer {
-  proto.RoomLeaveResp response = 1;
+  proto.RoomLeaveResp response = 1; // 返回给客户端的退出群聊响应体
 }
 
+// 查询群成员与群公告
 message CenterRoomMembersAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomMembersReq request = 4;
+  string gameId = 1;                // 来源 Game 节点标识
+  int64 sessionId = 2;              // 来源 SessionActor 会话 ID
+  int64 playerId = 3;               // 请求玩家 ID
+  proto.RoomMembersReq request = 4; // 客户端查询群成员请求体
 }
 message CenterRoomMembersAnswer {
-  proto.RoomMembersResp response = 1;
+  proto.RoomMembersResp response = 1; // 返回给客户端的群成员列表响应体
 }
 
+// 设置或取消群管理员
 message CenterRoomSetRoleAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomSetRoleReq request = 4;
+  string gameId = 1;                // 来源 Game 节点标识
+  int64 sessionId = 2;              // 来源 SessionActor 会话 ID
+  int64 playerId = 3;               // 请求玩家 ID
+  proto.RoomSetRoleReq request = 4; // 客户端设置群职级请求体
 }
 message CenterRoomSetRoleAnswer {
-  proto.RoomSetRoleResp response = 1;
+  proto.RoomSetRoleResp response = 1; // 返回给客户端的设置群职级响应体
 }
 
+// 移出群成员
 message CenterRoomKickAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomKickReq request = 4;
+  string gameId = 1;             // 来源 Game 节点标识
+  int64 sessionId = 2;           // 来源 SessionActor 会话 ID
+  int64 playerId = 3;            // 请求玩家 ID
+  proto.RoomKickReq request = 4; // 客户端移出群成员请求体
 }
 message CenterRoomKickAnswer {
-  proto.RoomKickResp response = 1;
+  proto.RoomKickResp response = 1; // 返回给客户端的移出群成员响应体
 }
 
+// 更新群公告
 message CenterRoomUpdateNoticeAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.RoomUpdateNoticeReq request = 4;
+  string gameId = 1;                     // 来源 Game 节点标识
+  int64 sessionId = 2;                   // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                    // 请求玩家 ID
+  proto.RoomUpdateNoticeReq request = 4; // 客户端更新群公告请求体
 }
 message CenterRoomUpdateNoticeAnswer {
-  proto.RoomUpdateNoticeResp response = 1;
+  proto.RoomUpdateNoticeResp response = 1; // 返回给客户端的更新群公告响应体
 }
 
 // ==================== 聊天与历史 ====================
 
+// 发送群聊或私聊消息
 message CenterChatSendAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.ChatSendReq request = 4;
+  string gameId = 1;             // 来源 Game 节点标识
+  int64 sessionId = 2;           // 来源 SessionActor 会话 ID
+  int64 playerId = 3;            // 请求玩家 ID
+  proto.ChatSendReq request = 4; // 客户端发送消息请求体
 }
 message CenterChatSendAnswer {
-  proto.ChatSendResp response = 1;
+  proto.ChatSendResp response = 1; // 返回给客户端的发送消息响应体
 }
 
+// 拉取群聊或私聊历史记录
 message CenterChatHistoryAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.ChatHistoryReq request = 4;
+  string gameId = 1;                // 来源 Game 节点标识
+  int64 sessionId = 2;              // 来源 SessionActor 会话 ID
+  int64 playerId = 3;               // 请求玩家 ID
+  proto.ChatHistoryReq request = 4; // 客户端拉取历史记录请求体
 }
 message CenterChatHistoryAnswer {
-  proto.ChatHistoryResp response = 1;
+  proto.ChatHistoryResp response = 1; // 返回给客户端的历史记录响应体
 }
 
 // ==================== 好友与分组 ====================
 
+// 获取好友数据与分组
 message CenterFriendDataAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
+  string gameId = 1;   // 来源 Game 节点标识
+  int64 sessionId = 2; // 来源 SessionActor 会话 ID
+  int64 playerId = 3;  // 请求玩家 ID
 }
 message CenterFriendDataAnswer {
-  proto.FriendDataResp response = 1;
+  proto.FriendDataResp response = 1; // 返回给客户端的好友数据响应体
 }
 
+// 发起好友申请
 message CenterFriendApplyAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendApplyReq request = 4;
+  string gameId = 1;                // 来源 Game 节点标识
+  int64 sessionId = 2;              // 来源 SessionActor 会话 ID
+  int64 playerId = 3;               // 请求玩家 ID
+  proto.FriendApplyReq request = 4; // 客户端好友申请请求体
 }
 message CenterFriendApplyAnswer {
-  proto.FriendApplyResp response = 1;
+  proto.FriendApplyResp response = 1; // 返回给客户端的好友申请响应体
 }
 
+// 审批好友申请
 message CenterFriendHandleApplyAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendHandleApplyReq request = 4;
+  string gameId = 1;                      // 来源 Game 节点标识
+  int64 sessionId = 2;                    // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                     // 请求玩家 ID
+  proto.FriendHandleApplyReq request = 4; // 客户端审批好友申请请求体
 }
 message CenterFriendHandleApplyAnswer {
-  proto.FriendHandleApplyResp response = 1;
+  proto.FriendHandleApplyResp response = 1; // 返回给客户端的审批结果响应体
 }
 
+// 删除好友
 message CenterFriendDeleteAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendDeleteReq request = 4;
+  string gameId = 1;                 // 来源 Game 节点标识
+  int64 sessionId = 2;               // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                // 请求玩家 ID
+  proto.FriendDeleteReq request = 4; // 客户端删除好友请求体
 }
 message CenterFriendDeleteAnswer {
-  proto.FriendDeleteResp response = 1;
+  proto.FriendDeleteResp response = 1; // 返回给客户端的删除好友响应体
 }
 
+// 创建好友分组
 message CenterFriendGroupCreateAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendGroupCreateReq request = 4;
+  string gameId = 1;                      // 来源 Game 节点标识
+  int64 sessionId = 2;                    // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                     // 请求玩家 ID
+  proto.FriendGroupCreateReq request = 4; // 客户端创建好友分组请求体
 }
 message CenterFriendGroupCreateAnswer {
-  proto.FriendGroupCreateResp response = 1;
+  proto.FriendGroupCreateResp response = 1; // 返回给客户端的创建分组响应体
 }
 
+// 重命名好友分组
 message CenterFriendGroupRenameAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendGroupRenameReq request = 4;
+  string gameId = 1;                      // 来源 Game 节点标识
+  int64 sessionId = 2;                    // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                     // 请求玩家 ID
+  proto.FriendGroupRenameReq request = 4; // 客户端重命名好友分组请求体
 }
 message CenterFriendGroupRenameAnswer {
-  proto.FriendGroupRenameResp response = 1;
+  proto.FriendGroupRenameResp response = 1; // 返回给客户端的重命名分组响应体
 }
 
+// 删除自定义好友分组
 message CenterFriendGroupDeleteAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendGroupDeleteReq request = 4;
+  string gameId = 1;                      // 来源 Game 节点标识
+  int64 sessionId = 2;                    // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                     // 请求玩家 ID
+  proto.FriendGroupDeleteReq request = 4; // 客户端删除好友分组请求体
 }
 message CenterFriendGroupDeleteAnswer {
-  proto.FriendGroupDeleteResp response = 1;
+  proto.FriendGroupDeleteResp response = 1; // 返回给客户端的删除分组响应体
 }
 
+// 移动好友至指定分组
 message CenterFriendMoveGroupAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.FriendMoveGroupReq request = 4;
+  string gameId = 1;                    // 来源 Game 节点标识
+  int64 sessionId = 2;                  // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                   // 请求玩家 ID
+  proto.FriendMoveGroupReq request = 4; // 客户端移动好友分组请求体
 }
 message CenterFriendMoveGroupAnswer {
-  proto.FriendMoveGroupResp response = 1;
+  proto.FriendMoveGroupResp response = 1; // 返回给客户端的移动分组响应体
 }
 
 // ==================== 好友朋友圈 ====================
 
+// 拉取好友朋友圈动态列表
 message CenterMomentFeedAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.MomentFeedReq request = 4;
+  string gameId = 1;               // 来源 Game 节点标识
+  int64 sessionId = 2;             // 来源 SessionActor 会话 ID
+  int64 playerId = 3;              // 请求玩家 ID
+  proto.MomentFeedReq request = 4; // 客户端拉取朋友圈请求体
 }
 message CenterMomentFeedAnswer {
-  proto.MomentFeedResp response = 1;
+  proto.MomentFeedResp response = 1; // 返回给客户端的朋友圈动态列表响应体
 }
 
+// 发布纯文字朋友圈动态
 message CenterMomentPublishAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.MomentPublishReq request = 4;
+  string gameId = 1;                  // 来源 Game 节点标识
+  int64 sessionId = 2;                // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                 // 请求玩家 ID
+  proto.MomentPublishReq request = 4; // 客户端发布朋友圈请求体
 }
 message CenterMomentPublishAnswer {
-  proto.MomentPublishResp response = 1;
+  proto.MomentPublishResp response = 1; // 返回给客户端的发布朋友圈响应体
 }
 
+// 点赞或取消点赞朋友圈动态
 message CenterMomentLikeAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.MomentLikeReq request = 4;
+  string gameId = 1;               // 来源 Game 节点标识
+  int64 sessionId = 2;             // 来源 SessionActor 会话 ID
+  int64 playerId = 3;              // 请求玩家 ID
+  proto.MomentLikeReq request = 4; // 客户端点赞朋友圈请求体
 }
 message CenterMomentLikeAnswer {
-  proto.MomentLikeResp response = 1;
+  proto.MomentLikeResp response = 1; // 返回给客户端的点赞朋友圈响应体
 }
 
+// 评论朋友圈动态
 message CenterMomentCommentAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.MomentCommentReq request = 4;
+  string gameId = 1;                  // 来源 Game 节点标识
+  int64 sessionId = 2;                // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                 // 请求玩家 ID
+  proto.MomentCommentReq request = 4; // 客户端评论朋友圈请求体
 }
 message CenterMomentCommentAnswer {
-  proto.MomentCommentResp response = 1;
+  proto.MomentCommentResp response = 1; // 返回给客户端的评论朋友圈响应体
 }
 
+// 删除本人朋友圈动态
 message CenterMomentDeleteAsk {
-  string gameId = 1;
-  int64 sessionId = 2;
-  int64 playerId = 3;
-  proto.MomentDeleteReq request = 4;
+  string gameId = 1;                 // 来源 Game 节点标识
+  int64 sessionId = 2;               // 来源 SessionActor 会话 ID
+  int64 playerId = 3;                // 请求玩家 ID
+  proto.MomentDeleteReq request = 4; // 客户端删除朋友圈请求体
 }
 message CenterMomentDeleteAnswer {
-  proto.MomentDeleteResp response = 1;
+  proto.MomentDeleteResp response = 1; // 返回给客户端的删除朋友圈响应体
 }
