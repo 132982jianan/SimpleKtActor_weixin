@@ -6,6 +6,7 @@ import com.alibaba.nacos.api.PropertyKeyConst
 import com.alibaba.nacos.api.exception.NacosException
 import com.alibaba.nacos.api.naming.NamingService
 import io.github.oshai.kotlinlogging.KotlinLogging
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runInterruptible
@@ -88,6 +89,8 @@ object NacosClient {
                 if (result != null) {
                     return result
                 }
+            } catch (ex: CancellationException) {
+                throw ex
             } catch (ex: NacosException) {
                 // 2. 捕获启动期异常，非断连/500/503 错误时输出告警日志
                 if (ex.errCode != NacosException.CLIENT_DISCONNECT && ex.errCode != 500 && ex.errCode != 503) {
