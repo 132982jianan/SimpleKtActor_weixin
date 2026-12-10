@@ -22,10 +22,10 @@ data class DbChatRoom(
     val createdAt: Long = 0L,
     // 群置顶公告内容
     val notice: String = "",
-    // 群管理员玩家 ID 列表
-    val adminPlayerIds: List<Long> = emptyList(),
-    // 已加入该群的全体成员玩家 ID 列表
-    val memberPlayerIds: List<Long> = emptyList(),
-    // 群成员玩家 ID 字符串到用户名的冗余展示映射
-    val memberNames: Map<String, String> = emptyMap(),
+    // 群管理员玩家 ID 集合
+    val adminPlayerIdSet: Set<Long> = emptySet(),
+    // 已加入该群的全体成员玩家 ID 集合
+    val memberPlayerIdSet: Set<Long> = emptySet(),
+    // 群成员玩家 ID 到用户名的冗余展示映射
+    val playerId2MemberNameMap: Map<Long, String> = emptyMap(),
 ) : DbDocument<Long>

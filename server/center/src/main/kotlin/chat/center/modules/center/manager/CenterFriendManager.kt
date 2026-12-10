@@ -113,7 +113,7 @@ object CenterFriendManager : IService {
 
         val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
         val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
-        if (myFriendProfile.friends.containsKey(targetPlayerId.toString())) {
+        if (myFriendProfile.playerId2FriendEntryMap.containsKey(targetPlayerId)) {
             return CenterFriendApplyAnswer.newBuilder()
                 .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendAlready).setMessage("「$targetUsername」已经是您的好友"))
                 .build()
@@ -201,27 +201,27 @@ object CenterFriendManager : IService {
         // 3. 按审批结果执行双向加好友或拒绝清理，持久化落库并向双方推送同步通知
         if (ask.request.accept) {
             val now = System.currentTimeMillis()
-            val myFriends = myFriendProfile.friends.toMutableMap()
-            myFriends[friendApply.fromPlayerId.toString()] = DbFriendEntry(
+            val playerId2MyFriendEntryMap = myFriendProfile.playerId2FriendEntryMap.toMutableMap()
+            playerId2MyFriendEntryMap[friendApply.fromPlayerId] = DbFriendEntry(
                 friendPlayerId = friendApply.fromPlayerId,
                 friendUsername = friendApply.fromUsername,
                 groupName = myGroup,
                 addedAt = now,
             )
-            val senderFriends = senderFriendProfile.friends.toMutableMap()
-            senderFriends[onlinePlayer.playerId.toString()] = DbFriendEntry(
+            val playerId2SenderFriendEntryMap = senderFriendProfile.playerId2FriendEntryMap.toMutableMap()
+            playerId2SenderFriendEntryMap[onlinePlayer.playerId] = DbFriendEntry(
                 friendPlayerId = onlinePlayer.playerId,
                 friendUsername = onlinePlayer.username,
                 groupName = senderGroup,
                 addedAt = now,
             )
             val updatedMyFriendProfile = myFriendProfile.copy(
-                friends = myFriends,
+                playerId2FriendEntryMap = playerId2MyFriendEntryMap,
                 incomingApplies = myRemainingIncoming,
                 outgoingApplies = myFriendProfile.outgoingApplies.filterNot { it.toPlayerId == friendApply.fromPlayerId },
             )
             val updatedSenderFriendProfile = senderFriendProfile.copy(
-                friends = senderFriends,
+                playerId2FriendEntryMap = playerId2SenderFriendEntryMap,
                 outgoingApplies = senderRemainingOutgoing,
                 incomingApplies = senderFriendProfile.incomingApplies.filterNot { it.fromPlayerId == onlinePlayer.playerId },
             )
@@ -263,7 +263,7 @@ object CenterFriendManager : IService {
 
         val targetPlayerId = ask.request.targetPlayerId
         val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
-        val existingFriendEntry = myFriendProfile.friends[targetPlayerId.toString()]
+        val existingFriendEntry = myFriendProfile.playerId2FriendEntryMap[targetPlayerId]
         if (existingFriendEntry == null) {
             return CenterFriendDeleteAnswer.newBuilder()
                 .setResponse(FriendDeleteResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("对方不在您的好友列表中"))
@@ -271,9 +271,9 @@ object CenterFriendManager : IService {
         }
 
         // 2. 双向从双方好友档案中移除关系并持久化至 MongoDB
-        val updatedMyFriendProfile = myFriendProfile.copy(friends = myFriendProfile.friends - targetPlayerId.toString())
+        val updatedMyFriendProfile = myFriendProfile.copy(playerId2FriendEntryMap = myFriendProfile.playerId2FriendEntryMap - targetPlayerId)
         val targetFriendProfile = state.loadFriendProfile(targetPlayerId, existingFriendEntry.friendUsername)
-        val updatedTargetFriendProfile = targetFriendProfile.copy(friends = targetFriendProfile.friends - onlinePlayer.playerId.toString())
+        val updatedTargetFriendProfile = targetFriendProfile.copy(playerId2FriendEntryMap = targetFriendProfile.playerId2FriendEntryMap - onlinePlayer.playerId)
         state.saveFriendProfile(updatedMyFriendProfile)
         state.saveFriendProfile(updatedTargetFriendProfile)
 
@@ -387,14 +387,14 @@ object CenterFriendManager : IService {
                 it
             }
         }
-        val newFriends = myFriendProfile.friends.mapValues { (_, friendEntry) ->
+        val updatedPlayerId2FriendEntryMap = myFriendProfile.playerId2FriendEntryMap.mapValues { (_, friendEntry) ->
             if (friendEntry.groupName == oldName) {
                 friendEntry.copy(groupName = newName)
             } else {
                 friendEntry
             }
         }
-        val updatedFriendProfile = myFriendProfile.copy(groups = newGroups, friends = newFriends)
+        val updatedFriendProfile = myFriendProfile.copy(groups = newGroups, playerId2FriendEntryMap = updatedPlayerId2FriendEntryMap)
         state.saveFriendProfile(updatedFriendProfile)
         pushProfile(state, updatedFriendProfile, "")
 
@@ -439,14 +439,14 @@ object CenterFriendManager : IService {
 
         // 2. 移除目标分组并将原组内好友归入默认分组，落库后推送最新档案
         val newGroups = myFriendProfile.groups.filterNot { it == groupName }
-        val newFriends = myFriendProfile.friends.mapValues { (_, friendEntry) ->
+        val updatedPlayerId2FriendEntryMap = myFriendProfile.playerId2FriendEntryMap.mapValues { (_, friendEntry) ->
             if (friendEntry.groupName == groupName) {
                 friendEntry.copy(groupName = globalConfig.defaultFriendGroupName)
             } else {
                 friendEntry
             }
         }
-        val updatedFriendProfile = myFriendProfile.copy(groups = newGroups, friends = newFriends)
+        val updatedFriendProfile = myFriendProfile.copy(groups = newGroups, playerId2FriendEntryMap = updatedPlayerId2FriendEntryMap)
         state.saveFriendProfile(updatedFriendProfile)
         pushProfile(state, updatedFriendProfile, "")
 
@@ -472,8 +472,8 @@ object CenterFriendManager : IService {
 
         val targetGroupName = ask.request.targetGroupName.trim()
         val myFriendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
-        val friendKey = ask.request.targetPlayerId.toString()
-        val existingFriendEntry = myFriendProfile.friends[friendKey]
+        val targetPlayerId = ask.request.targetPlayerId
+        val existingFriendEntry = myFriendProfile.playerId2FriendEntryMap[targetPlayerId]
         if (existingFriendEntry == null) {
             return CenterFriendMoveGroupAnswer.newBuilder()
                 .setResponse(FriendMoveGroupResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("对方不是您的好友"))
@@ -487,9 +487,9 @@ object CenterFriendManager : IService {
         }
 
         // 2. 更新该好友的分组标签，落库持久化并向客户端推送最新好友数据
-        val newFriends = myFriendProfile.friends.toMutableMap()
-        newFriends[friendKey] = existingFriendEntry.copy(groupName = targetGroupName)
-        val updatedFriendProfile = myFriendProfile.copy(friends = newFriends)
+        val updatedPlayerId2FriendEntryMap = myFriendProfile.playerId2FriendEntryMap.toMutableMap()
+        updatedPlayerId2FriendEntryMap[targetPlayerId] = existingFriendEntry.copy(groupName = targetGroupName)
+        val updatedFriendProfile = myFriendProfile.copy(playerId2FriendEntryMap = updatedPlayerId2FriendEntryMap)
         state.saveFriendProfile(updatedFriendProfile)
         pushProfile(state, updatedFriendProfile, "")
 
@@ -514,7 +514,7 @@ object CenterFriendManager : IService {
      */
     private fun buildSyncPush(state: CenterActorState, friendProfile: DbFriendProfile, notice: String): FriendSyncPush {
         // 1. 按添加时间排序并结合全服在线表填充每位好友的实时在线态与所在 Game 节点
-        val friendItems = friendProfile.friends.values
+        val friendItems = friendProfile.playerId2FriendEntryMap.values
             .sortedBy { it.addedAt }
             .map { friendEntry ->
                 val onlinePlayer = state.playerId2OnlinePlayerMap[friendEntry.friendPlayerId]

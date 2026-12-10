@@ -14,8 +14,8 @@ data class DbFriendProfile(
     val username: String = "",
     // 好友分组名称列表（含默认分组）
     val groups: List<String> = emptyList(),
-    // 好友玩家 ID 字符串到好友条目的映射
-    val friends: Map<String, DbFriendEntry> = emptyMap(),
+    // 好友玩家 ID 到好友条目的映射
+    val playerId2FriendEntryMap: Map<Long, DbFriendEntry> = emptyMap(),
     // 收到的待审批好友申请列表
     val incomingApplies: List<DbFriendApply> = emptyList(),
     // 发出的待审批好友申请列表

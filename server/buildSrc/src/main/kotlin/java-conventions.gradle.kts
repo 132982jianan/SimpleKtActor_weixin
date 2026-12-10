@@ -48,3 +48,9 @@ tasks.withType(Javadoc::class.java) {
 tasks.test {
     useJUnitPlatform()
 }
+
+configurations.configureEach {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("org.mongodb:bson-kotlinx")).using(project(":bson-kotlinx"))
+    }
+}

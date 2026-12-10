@@ -126,9 +126,9 @@ class RoomRoute(
             creatorName = creatorName,
             createdAt = createdAt,
             notice = notice,
-            adminPlayerIds = adminPlayerIdSet.toList(),
-            memberPlayerIds = persistedMemberIdSet.toList(),
-            memberNames = playerId2MemberNameMap.mapKeys { it.key.toString() },
+            adminPlayerIdSet = LinkedHashSet(adminPlayerIdSet),
+            memberPlayerIdSet = LinkedHashSet(persistedMemberIdSet),
+            playerId2MemberNameMap = LinkedHashMap(playerId2MemberNameMap),
         )
     }
 }

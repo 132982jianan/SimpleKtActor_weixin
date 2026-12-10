@@ -21,6 +21,7 @@ dependencyResolutionManagement {
     }
 }
 
+include(":bson-kotlinx")
 include(":common")
 include(":portal")
 include(":game")

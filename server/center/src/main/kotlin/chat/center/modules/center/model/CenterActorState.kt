@@ -96,13 +96,7 @@ class CenterActorState : ActorStateBase<CenterActorId> {
             }
 
             // 4. 还原成员名称缓存并构建 RoomRoute 写入内存目录索引
-            val playerId2MemberNameMap = linkedMapOf<Long, String>()
-            for ((k, v) in doc.memberNames) {
-                val pid = k.toLongOrNull()
-                if (pid != null) {
-                    playerId2MemberNameMap[pid] = v
-                }
-            }
+            val playerId2MemberNameMap = LinkedHashMap(doc.playerId2MemberNameMap)
             if (doc.creatorPlayerId > 0L && doc.creatorName.isNotBlank()) {
                 playerId2MemberNameMap.putIfAbsent(doc.creatorPlayerId, doc.creatorName)
             }
@@ -115,14 +109,14 @@ class CenterActorState : ActorStateBase<CenterActorId> {
                 creatorName = doc.creatorName,
                 createdAt = doc.createdAt,
                 notice = doc.notice,
-                adminPlayerIdSet = LinkedHashSet(doc.adminPlayerIds),
-                persistedMemberIdSet = LinkedHashSet(doc.memberPlayerIds),
+                adminPlayerIdSet = LinkedHashSet(doc.adminPlayerIdSet),
+                persistedMemberIdSet = LinkedHashSet(doc.memberPlayerIdSet),
                 playerId2MemberNameMap = playerId2MemberNameMap,
             )
             roomId2RoomRouteMap[doc._id] = roomRoute
             roomName2RoomIdMap[doc.roomName] = doc._id
             logger.info {
-                "从 MongoDB 恢复群聊: roomId=${doc._id}, name=${doc.roomName}, members=${doc.memberPlayerIds.size}, chatNode=${chatNode.processName}"
+                "从 MongoDB 恢复群聊: roomId=${doc._id}, name=${doc.roomName}, members=${doc.memberPlayerIdSet.size}, chatNode=${chatNode.processName}"
             }
         }
 

@@ -20,6 +20,7 @@ dependencies {
     api(kotlin("reflect"))
     api(libs.kotlinx.coroutines.core)
     api(libs.kotlinx.serialization.json)
+    api(libs.kotlinx.datetime)
     api(libs.kaml)
     api(libs.reflections)
     api("com.google.code.gson:gson:2.11.0")
@@ -35,7 +36,7 @@ dependencies {
     api(libs.mongodb.driver.kotlin.coroutine)
     api(libs.mongodb.driver.core)
     api(libs.bson)
-    api(libs.bson.kotlinx)
+    api(project(":bson-kotlinx"))
 
     // Nacos 3.1.0（pure 分类器，对齐 SimpleKtActor）
     api(libs.nacos.client) {

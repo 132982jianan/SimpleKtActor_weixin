@@ -8,6 +8,7 @@ grpc = "1.68.1"
 grpc-kotlin = "1.4.1"
 kotlinx-coroutines-core = "1.10.2"
 kotlinx-serialization = "1.9.0"
+kotlinx-datetime = "0.7.1"
 kotlinx-cli = "0.3.6"
 kaml = "0.61.0"
 io-github-oshai-kotlin-logging-jvm = "7.0.3"
@@ -25,6 +26,7 @@ nacos-api = { module = "com.alibaba.nacos:nacos-api", version.ref = "nacos" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines-core" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines-core" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-cli = { module = "org.jetbrains.kotlinx:kotlinx-cli", version.ref = "kotlinx-cli" }
 kaml = { module = "com.charleskorn.kaml:kaml", version.ref = "kaml" }
 io-github-oshai-kotlin-logging-jvm = { module = "io.github.oshai:kotlin-logging-jvm", version.ref = "io-github-oshai-kotlin-logging-jvm" }

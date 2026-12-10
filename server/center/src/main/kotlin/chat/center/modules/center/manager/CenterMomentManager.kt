@@ -293,7 +293,7 @@ object CenterMomentManager : IService {
         val friendProfile = state.loadFriendProfile(onlinePlayer.playerId, onlinePlayer.username)
         val authorPlayerIdSet = LinkedHashSet<Long>()
         authorPlayerIdSet.add(onlinePlayer.playerId)
-        for (friendEntry in friendProfile.friends.values) {
+        for (friendEntry in friendProfile.playerId2FriendEntryMap.values) {
             authorPlayerIdSet.add(friendEntry.friendPlayerId)
         }
         return authorPlayerIdSet
@@ -343,7 +343,7 @@ object CenterMomentManager : IService {
         val authorFriendProfile = state.loadFriendProfile(authorPlayerId, authorUsername)
         val recipientPlayerIdSet = LinkedHashSet<Long>()
         recipientPlayerIdSet.add(authorPlayerId)
-        for (friendEntry in authorFriendProfile.friends.values) {
+        for (friendEntry in authorFriendProfile.playerId2FriendEntryMap.values) {
             recipientPlayerIdSet.add(friendEntry.friendPlayerId)
         }
 
