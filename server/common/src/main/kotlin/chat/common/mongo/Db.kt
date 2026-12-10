@@ -37,7 +37,12 @@ object Db {
     }
 
     suspend fun start(database: MongoDatabase) {
-        // 1. 创建并绑定全量业务集合（Global/Account/Player/ChatRoom/ChatMessage/FriendProfile/MomentPost）
+        initDbCollection(database)
+        initDbIndex()
+    }
+
+    private suspend fun initDbCollection(database: MongoDatabase) {
+        // 创建并绑定全量业务集合（Global/Account/Player/ChatRoom/ChatMessage/FriendProfile/MomentPost）
         dbGlobal = DbCollection.create(database)
         dbAccount = DbCollection.create(database)
         dbPlayer = DbCollection.create(database)
@@ -45,8 +50,10 @@ object Db {
         dbChatMessage = DbCollection.create(database)
         dbFriendProfile = DbCollection.create(database)
         dbMomentPost = DbCollection.create(database)
+    }
 
-        // 2. 为各集合创建查询与时间线排序所需的单字段及复合索引
+    private suspend fun initDbIndex() {
+        // 为各集合创建查询与时间线排序所需的单字段及复合索引
         dbAccount.createIndex(DbAccount::loginName)
         dbPlayer.createIndex(DbPlayer::accountId)
         dbPlayer.createIndex(DbPlayer::username)
@@ -67,4 +74,5 @@ object Db {
             "MongoDB 集合与索引初始化完成: [Global, Account, Player, ChatRoom, ChatMessage, FriendProfile, MomentPost]"
         }
     }
+
 }
