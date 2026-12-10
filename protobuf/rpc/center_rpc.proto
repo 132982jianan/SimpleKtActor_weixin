@@ -1,0 +1,323 @@
+syntax = "proto3";
+
+package rpc;
+
+option java_package = "chat.rpc.proto";
+option java_multiple_files = true;
+
+import "login.proto";
+import "room.proto";
+import "chat.proto";
+import "friend.proto";
+
+// Center 节点内部 gRPC 服务（全局单点：在线表、顶号双踢、群聊路由与管理、私聊与好友分组）
+service CenterRpcService {
+  // ==================== 登录与会话 ====================
+  rpc Login(CenterLoginAsk) returns (CenterLoginAnswer);
+  rpc Logout(CenterLogoutAsk) returns (CenterLogoutAnswer);
+  rpc SessionDisconnected(CenterSessionDisconnectedAsk) returns (CenterSessionDisconnectedAnswer);
+
+  // ==================== 群聊目录、路由与群管理 ====================
+  rpc RoomList(CenterRoomListAsk) returns (CenterRoomListAnswer);
+  rpc RoomCreate(CenterRoomCreateAsk) returns (CenterRoomCreateAnswer);
+  rpc RoomJoin(CenterRoomJoinAsk) returns (CenterRoomJoinAnswer);
+  rpc RoomLeave(CenterRoomLeaveAsk) returns (CenterRoomLeaveAnswer);
+  rpc RoomMembers(CenterRoomMembersAsk) returns (CenterRoomMembersAnswer);
+  rpc RoomSetRole(CenterRoomSetRoleAsk) returns (CenterRoomSetRoleAnswer);
+  rpc RoomKick(CenterRoomKickAsk) returns (CenterRoomKickAnswer);
+  rpc RoomUpdateNotice(CenterRoomUpdateNoticeAsk) returns (CenterRoomUpdateNoticeAnswer);
+
+  // ==================== 聊天（群聊路由 / 1对1私聊） ====================
+  rpc ChatSend(CenterChatSendAsk) returns (CenterChatSendAnswer);
+  rpc ChatHistory(CenterChatHistoryAsk) returns (CenterChatHistoryAnswer);
+
+  // ==================== 好友与分组 ====================
+  rpc FriendData(CenterFriendDataAsk) returns (CenterFriendDataAnswer);
+  rpc FriendApply(CenterFriendApplyAsk) returns (CenterFriendApplyAnswer);
+  rpc FriendHandleApply(CenterFriendHandleApplyAsk) returns (CenterFriendHandleApplyAnswer);
+  rpc FriendDelete(CenterFriendDeleteAsk) returns (CenterFriendDeleteAnswer);
+  rpc FriendGroupCreate(CenterFriendGroupCreateAsk) returns (CenterFriendGroupCreateAnswer);
+  rpc FriendGroupRename(CenterFriendGroupRenameAsk) returns (CenterFriendGroupRenameAnswer);
+  rpc FriendGroupDelete(CenterFriendGroupDeleteAsk) returns (CenterFriendGroupDeleteAnswer);
+  rpc FriendMoveGroup(CenterFriendMoveGroupAsk) returns (CenterFriendMoveGroupAnswer);
+
+  // ==================== 好友朋友圈（纯文字） ====================
+  rpc MomentFeed(CenterMomentFeedAsk) returns (CenterMomentFeedAnswer);
+  rpc MomentPublish(CenterMomentPublishAsk) returns (CenterMomentPublishAnswer);
+  rpc MomentLike(CenterMomentLikeAsk) returns (CenterMomentLikeAnswer);
+  rpc MomentComment(CenterMomentCommentAsk) returns (CenterMomentCommentAnswer);
+  rpc MomentDelete(CenterMomentDeleteAsk) returns (CenterMomentDeleteAnswer);
+}
+
+// ==================== 登录与会话 ====================
+
+message CenterLoginAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  string accountId = 3;
+  int64 playerId = 4;
+  proto.LoginReq request = 5;
+}
+message CenterLoginAnswer {
+  proto.LoginResp response = 1;
+  bool bindSession = 2;
+  int64 userId = 3;
+  string username = 4;
+  bool kickConnection = 5;
+}
+
+message CenterLogoutAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+}
+message CenterLogoutAnswer {
+  proto.LogoutResp response = 1;
+  bool kickConnection = 2;
+}
+
+message CenterSessionDisconnectedAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  string reason = 4;
+}
+message CenterSessionDisconnectedAnswer {
+  bool ok = 1;
+}
+
+// ==================== 群聊目录与群管理 ====================
+
+message CenterRoomListAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+}
+message CenterRoomListAnswer {
+  proto.RoomListResp response = 1;
+}
+
+message CenterRoomCreateAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomCreateReq request = 4;
+}
+message CenterRoomCreateAnswer {
+  proto.RoomCreateResp response = 1;
+}
+
+message CenterRoomJoinAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomJoinReq request = 4;
+}
+message CenterRoomJoinAnswer {
+  proto.RoomJoinResp response = 1;
+}
+
+message CenterRoomLeaveAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomLeaveReq request = 4;
+}
+message CenterRoomLeaveAnswer {
+  proto.RoomLeaveResp response = 1;
+}
+
+message CenterRoomMembersAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomMembersReq request = 4;
+}
+message CenterRoomMembersAnswer {
+  proto.RoomMembersResp response = 1;
+}
+
+message CenterRoomSetRoleAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomSetRoleReq request = 4;
+}
+message CenterRoomSetRoleAnswer {
+  proto.RoomSetRoleResp response = 1;
+}
+
+message CenterRoomKickAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomKickReq request = 4;
+}
+message CenterRoomKickAnswer {
+  proto.RoomKickResp response = 1;
+}
+
+message CenterRoomUpdateNoticeAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.RoomUpdateNoticeReq request = 4;
+}
+message CenterRoomUpdateNoticeAnswer {
+  proto.RoomUpdateNoticeResp response = 1;
+}
+
+// ==================== 聊天与历史 ====================
+
+message CenterChatSendAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.ChatSendReq request = 4;
+}
+message CenterChatSendAnswer {
+  proto.ChatSendResp response = 1;
+}
+
+message CenterChatHistoryAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.ChatHistoryReq request = 4;
+}
+message CenterChatHistoryAnswer {
+  proto.ChatHistoryResp response = 1;
+}
+
+// ==================== 好友与分组 ====================
+
+message CenterFriendDataAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+}
+message CenterFriendDataAnswer {
+  proto.FriendDataResp response = 1;
+}
+
+message CenterFriendApplyAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendApplyReq request = 4;
+}
+message CenterFriendApplyAnswer {
+  proto.FriendApplyResp response = 1;
+}
+
+message CenterFriendHandleApplyAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendHandleApplyReq request = 4;
+}
+message CenterFriendHandleApplyAnswer {
+  proto.FriendHandleApplyResp response = 1;
+}
+
+message CenterFriendDeleteAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendDeleteReq request = 4;
+}
+message CenterFriendDeleteAnswer {
+  proto.FriendDeleteResp response = 1;
+}
+
+message CenterFriendGroupCreateAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendGroupCreateReq request = 4;
+}
+message CenterFriendGroupCreateAnswer {
+  proto.FriendGroupCreateResp response = 1;
+}
+
+message CenterFriendGroupRenameAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendGroupRenameReq request = 4;
+}
+message CenterFriendGroupRenameAnswer {
+  proto.FriendGroupRenameResp response = 1;
+}
+
+message CenterFriendGroupDeleteAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendGroupDeleteReq request = 4;
+}
+message CenterFriendGroupDeleteAnswer {
+  proto.FriendGroupDeleteResp response = 1;
+}
+
+message CenterFriendMoveGroupAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.FriendMoveGroupReq request = 4;
+}
+message CenterFriendMoveGroupAnswer {
+  proto.FriendMoveGroupResp response = 1;
+}
+
+// ==================== 好友朋友圈 ====================
+
+message CenterMomentFeedAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.MomentFeedReq request = 4;
+}
+message CenterMomentFeedAnswer {
+  proto.MomentFeedResp response = 1;
+}
+
+message CenterMomentPublishAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.MomentPublishReq request = 4;
+}
+message CenterMomentPublishAnswer {
+  proto.MomentPublishResp response = 1;
+}
+
+message CenterMomentLikeAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.MomentLikeReq request = 4;
+}
+message CenterMomentLikeAnswer {
+  proto.MomentLikeResp response = 1;
+}
+
+message CenterMomentCommentAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.MomentCommentReq request = 4;
+}
+message CenterMomentCommentAnswer {
+  proto.MomentCommentResp response = 1;
+}
+
+message CenterMomentDeleteAsk {
+  string gameId = 1;
+  int64 sessionId = 2;
+  int64 playerId = 3;
+  proto.MomentDeleteReq request = 4;
+}
+message CenterMomentDeleteAnswer {
+  proto.MomentDeleteResp response = 1;
+}

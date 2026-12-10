@@ -1,0 +1,14 @@
+[
+  {
+    "lobbyRoomId": 1,
+    "lobbyRoomName": "公共大厅",
+    "maxHistorySize": 200,
+    "maxUsernameLen": 24,
+    "maxRoomNameLen": 32,
+    "maxMessageLen": 500,
+    "maxNoticeLen": 200,
+    "defaultFriendGroupName": "我的好友",
+    "maxFriendGroupNameLen": 16,
+    "heartbeatIntervalMs": 10000
+  }
+]

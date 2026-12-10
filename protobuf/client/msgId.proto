@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package proto;
+
+option java_package = "chat.proto";
+option java_multiple_files = true;
+
+// 客户端与服务端通信消息 ID（Req 为奇数，Resp 和 Push 为偶数）
+enum MsgId {
+  MsgNone = 0;
+
+  // ==================== 登录与会话 (100~199) ====================
+  MsgHeartBeatReq = 101;
+  MsgHeartBeatResp = 102;
+  MsgLoginReq = 103;
+  MsgLoginResp = 104;
+  MsgLogoutReq = 105;
+  MsgLogoutResp = 106;
+
+  MsgAccountLogoutPush = 150;
+  MsgUserOnlinePush = 152;
+
+  // ==================== 群聊与群管理 (200~299) ====================
+  MsgRoomListReq = 201;
+  MsgRoomListResp = 202;
+  MsgRoomCreateReq = 203;
+  MsgRoomCreateResp = 204;
+  MsgRoomJoinReq = 205;
+  MsgRoomJoinResp = 206;
+  MsgRoomLeaveReq = 207;
+  MsgRoomLeaveResp = 208;
+  MsgRoomMembersReq = 209;
+  MsgRoomMembersResp = 210;
+  MsgRoomSetRoleReq = 211;
+  MsgRoomSetRoleResp = 212;
+  MsgRoomKickReq = 213;
+  MsgRoomKickResp = 214;
+  MsgRoomUpdateNoticeReq = 215;
+  MsgRoomUpdateNoticeResp = 216;
+
+  MsgRoomUpdatePush = 250;
+  MsgRoomMemberEventPush = 252;
+  MsgRoomNoticePush = 254;
+
+  // ==================== 聊天与历史 (300~399) ====================
+  MsgChatSendReq = 301;
+  MsgChatSendResp = 302;
+  MsgChatHistoryReq = 303;
+  MsgChatHistoryResp = 304;
+
+  MsgChatMessagePush = 350;
+
+  // ==================== 好友与分组 (400~499) ====================
+  MsgFriendDataReq = 401;
+  MsgFriendDataResp = 402;
+  MsgFriendApplyReq = 403;
+  MsgFriendApplyResp = 404;
+  MsgFriendHandleApplyReq = 405;
+  MsgFriendHandleApplyResp = 406;
+  MsgFriendDeleteReq = 407;
+  MsgFriendDeleteResp = 408;
+  MsgFriendGroupCreateReq = 409;
+  MsgFriendGroupCreateResp = 410;
+  MsgFriendGroupRenameReq = 411;
+  MsgFriendGroupRenameResp = 412;
+  MsgFriendGroupDeleteReq = 413;
+  MsgFriendGroupDeleteResp = 414;
+  MsgFriendMoveGroupReq = 415;
+  MsgFriendMoveGroupResp = 416;
+  MsgMomentFeedReq = 417;
+  MsgMomentFeedResp = 418;
+  MsgMomentPublishReq = 419;
+  MsgMomentPublishResp = 420;
+  MsgMomentLikeReq = 421;
+  MsgMomentLikeResp = 422;
+  MsgMomentCommentReq = 423;
+  MsgMomentCommentResp = 424;
+  MsgMomentDeleteReq = 425;
+  MsgMomentDeleteResp = 426;
+
+  MsgFriendSyncPush = 450;
+  MsgMomentPush = 452;
+}

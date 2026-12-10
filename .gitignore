@@ -1,0 +1,66 @@
+# ===========================
+# Kotlin / Java / Gradle
+# ===========================
+.gradle/
+.kotlin/
+**/build/
+out/
+*.class
+*.war
+*.ear
+*.hprof
+hs_err_pid*.log
+replay_pid*.log
+
+# Keep Gradle Wrapper JAR
+!server/gradle/wrapper/gradle-wrapper.jar
+
+# ===========================
+# Node / Vue / Vite / pnpm
+# ===========================
+node_modules/
+dist/
+.vite/
+.pnpm-store/
+*.tsbuildinfo
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ===========================
+# Docker Deploy & Environment
+# ===========================
+deploy/data/
+deploy/logs/
+.env.local
+.env.*.local
+
+# ===========================
+# Logs & Temp Files
+# ===========================
+logs/
+*.log
+*.tmp
+~$*.xlsx
+~$*.xls
+
+# ===========================
+# IDE & Editors
+# ===========================
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+*~
+
+# ===========================
+# OS Generated Files
+# ===========================
+.DS_Store
+Thumbs.db
+Desktop.ini

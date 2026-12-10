@@ -1,0 +1,69 @@
+syntax = "proto3";
+
+package proto;
+
+option java_package = "chat.proto";
+option java_multiple_files = true;
+
+import "common.proto";
+import "error.proto";
+
+// 心跳请求（Gate 直接响应）
+message HeartBeatReq {
+  int64 clientTime = 1;
+}
+
+// 心跳响应
+message HeartBeatResp {
+  int64 clientTime = 1;
+  int64 serverTime = 2;
+}
+
+// 账号登录请求（对齐 SimpleKtActor：LoginType + loginName）
+message LoginReq {
+  LoginType loginType = 1; // 登录类型（默认 LoginDebug）
+  string loginName = 2;    // 登录账号名
+  string token = 3;        // 鉴权凭证（调试模式可为空）
+}
+
+// 账号登录响应
+message LoginResp {
+  ErrorCode code = 1;
+  string message = 2;
+  UserBrief self = 3;
+  repeated RoomBrief rooms = 4;
+  repeated UserBrief onlineUsers = 5;
+  repeated ChatMessage lobbyHistory = 6;
+  repeated UserBrief lobbyMembers = 7;
+  string accountId = 8;
+  repeated string recentPrivatePeers = 9;
+}
+
+// 主动退出登录请求
+message LogoutReq {}
+
+// 主动退出登录响应
+message LogoutResp {
+  ErrorCode code = 1;
+  string message = 2;
+}
+
+// 强制下线原因
+enum LogoutReason {
+  LogoutUnknown = 0;
+  LogoutDuplicateConflict = 1; // 同名顶号双踢冲突
+  LogoutServerUnavailable = 2; // 聊天服不可用/断流
+  LogoutSystemKick = 3;        // 系统踢出
+}
+
+// 服务端强制下线推送
+message AccountLogoutPush {
+  LogoutReason reason = 1;
+  string message = 2;
+}
+
+// 全服玩家上线/下线广播推送
+message UserOnlinePush {
+  UserBrief user = 1;
+  bool online = 2;
+}

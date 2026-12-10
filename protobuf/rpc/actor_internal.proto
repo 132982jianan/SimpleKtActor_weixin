@@ -1,0 +1,139 @@
+syntax = "proto3";
+
+package rpc;
+
+option java_package = "chat.rpc.proto";
+option java_multiple_files = true;
+
+import "msgId.proto";
+import "error.proto";
+import "common.proto";
+import "login.proto";
+
+// ==================== 通用 Actor 生命周期消息 ====================
+
+message ActorAnswer {
+  bool ok = 1;
+}
+
+message ActorShutdownAsk {
+}
+
+// ==================== CenterActor 内部消息 ====================
+
+message CenterGameOfflineAsk {
+  string gameId = 1;
+}
+
+message CenterChatNodeOfflineAsk {
+  int32 chatNodeId = 1;
+}
+
+message CenterSnapshotAsk {
+}
+message CenterSnapshotAnswer {
+  repeated string onlineUsernames = 1;
+  repeated string roomNames = 2;
+}
+
+// ==================== Game SessionActor 内部消息 ====================
+
+message SessionConnectedAsk {
+  int64 sessionId = 1;
+}
+
+message SessionClientMsgAsk {
+  proto.MsgId msgId = 1;
+  bytes body = 2;
+}
+
+message SessionPushAsk {
+  proto.MsgId msgId = 1;
+  bytes body = 2;
+}
+message SessionPushAnswer {
+  bool ok = 1;
+}
+
+message SessionKickAsk {
+  proto.MsgId msgId = 1;
+  bytes body = 2;
+  string reason = 3;
+}
+message SessionKickAnswer {
+  bool ok = 1;
+}
+
+message SessionDisconnectedAsk {
+  string reason = 1;
+}
+
+message SessionShutdownAsk {
+  string reason = 1;
+}
+
+// ==================== Game AccountActor 内部消息 ====================
+
+message GameAccountLoginAsk {
+  string accountId = 1;
+  proto.LoginType loginType = 2;
+  string loginName = 3;
+  int64 sessionId = 4;
+}
+message GameAccountLoginAnswer {
+  bool ok = 1;
+  proto.ErrorCode errorCode = 2;
+  string message = 3;
+  int64 playerId = 4;
+  bool kickConnection = 5;
+}
+
+message GameAccountLogoutAsk {
+  string accountId = 1;
+  int64 sessionId = 2;
+  string reason = 3;
+  bool reportToCenter = 4;
+}
+message GameAccountLogoutAnswer {
+  bool ok = 1;
+}
+
+message GameClientMsgAsk {
+  string accountId = 1;
+  int64 sessionId = 2;
+  proto.MsgId msgId = 3;
+  bytes body = 4;
+}
+message GameClientMsgAnswer {
+  bool ok = 1;
+}
+
+// ==================== Game PlayerActor 内部消息 ====================
+
+message GamePlayerLoginAsk {
+  string accountId = 1;
+  int64 playerId = 2;
+  proto.LoginType loginType = 3;
+  string loginName = 4;
+  int64 sessionId = 5;
+}
+message GamePlayerLoginAnswer {
+  bool ok = 1;
+  proto.LoginResp response = 2;
+  bool kickConnection = 3;
+}
+
+message PlayerClientMsgAsk {
+  proto.MsgId msgId = 1;
+  bytes body = 2;
+}
+
+message GamePlayerOfflineAsk {
+  int64 playerId = 1;
+  int64 sessionId = 2;
+  string reason = 3;
+  bool reportToCenter = 4;
+}
+message GamePlayerOfflineAnswer {
+  bool ok = 1;
+}

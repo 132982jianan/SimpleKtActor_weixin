@@ -1,0 +1,49 @@
+syntax = "proto3";
+
+package proto;
+
+option java_package = "chat.proto";
+option java_multiple_files = true;
+
+import "common.proto";
+import "error.proto";
+
+// 发送聊天消息请求（支持房间群聊与 1 对 1 私聊）
+message ChatSendReq {
+  ChatChannel channel = 1;
+  int64 roomId = 2;
+  int64 targetUserId = 3;
+  string targetUsername = 4;
+  string content = 5;
+}
+
+// 发送聊天消息响应
+message ChatSendResp {
+  ErrorCode code = 1;
+  string message = 2;
+  ChatMessage chatMessage = 3;
+}
+
+// 拉取历史聊天记录请求（最多 100 条，按时间升序）
+message ChatHistoryReq {
+  ChatChannel channel = 1;
+  int64 roomId = 2;
+  int64 targetUserId = 3;
+  string targetUsername = 4;
+  int32 limit = 5;
+}
+
+// 拉取历史聊天记录响应
+message ChatHistoryResp {
+  ErrorCode code = 1;
+  string message = 2;
+  ChatChannel channel = 3;
+  int64 roomId = 4;
+  string targetUsername = 5;
+  repeated ChatMessage messages = 6;
+}
+
+// 实时新消息推送
+message ChatMessagePush {
+  ChatMessage chatMessage = 1;
+}

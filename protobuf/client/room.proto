@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package proto;
+
+option java_package = "chat.proto";
+option java_multiple_files = true;
+
+import "common.proto";
+import "error.proto";
+
+// 获取当前全部群聊列表请求
+message RoomListReq {}
+message RoomListResp {
+  ErrorCode code = 1;
+  string message = 2;
+  repeated RoomBrief rooms = 3;
+}
+
+// 创建自定义群聊请求（创建者为群主并自动加入）
+message RoomCreateReq {
+  string roomName = 1;
+}
+message RoomCreateResp {
+  ErrorCode code = 1;
+  string message = 2;
+  RoomBrief room = 3;
+  repeated UserBrief members = 4;
+  repeated ChatMessage history = 5;
+  repeated RoomMemberBrief detailedMembers = 6;
+}
+
+// 加入群聊请求
+message RoomJoinReq {
+  int64 roomId = 1;
+}
+message RoomJoinResp {
+  ErrorCode code = 1;
+  string message = 2;
+  RoomBrief room = 3;
+  repeated UserBrief members = 4;
+  repeated ChatMessage history = 5;
+  repeated RoomMemberBrief detailedMembers = 6;
+}
+
+// 退出自定义群聊请求
+message RoomLeaveReq {
+  int64 roomId = 1;
+}
+message RoomLeaveResp {
+  ErrorCode code = 1;
+  string message = 2;
+  int64 roomId = 3;
+}
+
+// 查询指定群聊成员列表与群公告
+message RoomMembersReq {
+  int64 roomId = 1;
+}
+message RoomMembersResp {
+  ErrorCode code = 1;
+  string message = 2;
+  RoomBrief room = 3;
+  repeated RoomMemberBrief members = 4;
+}
+
+// 群主设置或取消管理员
+message RoomSetRoleReq {
+  int64 roomId = 1;
+  int64 targetUserId = 2;
+  RoomRole role = 3; // RoomRoleAdmin 或 RoomRoleMember
+}
+message RoomSetRoleResp {
+  ErrorCode code = 1;
+  string message = 2;
+  int64 roomId = 3;
+  repeated RoomMemberBrief members = 4;
+}
+
+// 群主/管理员踢出群成员
+message RoomKickReq {
+  int64 roomId = 1;
+  int64 targetUserId = 2;
+}
+message RoomKickResp {
+  ErrorCode code = 1;
+  string message = 2;
+  int64 roomId = 3;
+  repeated RoomMemberBrief members = 4;
+}
+
+// 群主/管理员更新群公告
+message RoomUpdateNoticeReq {
+  int64 roomId = 1;
+  string notice = 2;
+}
+message RoomUpdateNoticeResp {
+  ErrorCode code = 1;
+  string message = 2;
+  RoomBrief room = 3;
+}
+
+// 群聊新增、成员数/公告变化同步推送
+message RoomUpdatePush {
+  RoomBrief room = 1;
+  bool deleted = 2;
+}
+
+// 群成员进入/离开事件推送
+message RoomMemberEventPush {
+  int64 roomId = 1;
+  string roomName = 2;
+  UserBrief user = 3;
+  bool joined = 4;
+  int32 memberCount = 5;
+  ChatMessage systemMessage = 6;
+}
+
+// 群公告/群角色变更/被踢出群聊同步推送
+message RoomNoticePush {
+  int64 roomId = 1;
+  string notice = 2;
+  string operatorName = 3;
+  bool kickedSelf = 4; // true 表示当前收包用户被移出该群
+  repeated RoomMemberBrief members = 5;
+  ChatMessage systemMessage = 6;
+}

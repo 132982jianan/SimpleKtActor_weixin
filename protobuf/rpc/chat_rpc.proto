@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package rpc;
+
+option java_package = "chat.rpc.proto";
+option java_multiple_files = true;
+
+import "common.proto";
+import "error.proto";
+
+// Chat 房间服内部 gRPC 服务（可水平扩展，每间房对应独立 ChatRoomActor，对齐 SimpleKtActor Room 分层）
+service ChatRoomRpcService {
+  // 初始化或确保常驻大厅存在
+  rpc EnsureRoom(ChatCreateRoomAsk) returns (ChatCreateRoomAnswer);
+  // 创建新房间并加入房主
+  rpc CreateRoom(ChatCreateRoomAsk) returns (ChatCreateRoomAnswer);
+  // 玩家加入房间并返回当前成员与历史
+  rpc JoinRoom(ChatJoinRoomAsk) returns (ChatJoinRoomAnswer);
+  // 玩家离开房间（空自定义房自动销毁）
+  rpc LeaveRoom(ChatLeaveRoomAsk) returns (ChatLeaveRoomAnswer);
+  // 在房间内发送群聊消息并广播给房间成员
+  rpc SendMessage(ChatRoomSendAsk) returns (ChatRoomSendAnswer);
+  // 拉取房间最近历史消息
+  rpc GetHistory(ChatRoomHistoryAsk) returns (ChatRoomHistoryAnswer);
+}
+
+message ChatMemberRef {
+  int64 userId = 1;
+  string username = 2;
+  string gameId = 3;
+  int64 sessionId = 4;
+  int64 loginTime = 5;
+}
+
+message ChatCreateRoomAsk {
+  int64 roomId = 1;
+  string roomName = 2;
+  bool isLobby = 3;
+  ChatMemberRef creator = 4; // 常驻大厅初始化时可为空
+}
+message ChatCreateRoomAnswer {
+  proto.ErrorCode code = 1;
+  string message = 2;
+  proto.RoomBrief room = 3;
+  repeated proto.UserBrief members = 4;
+  repeated proto.ChatMessage history = 5;
+}
+
+message ChatJoinRoomAsk {
+  int64 roomId = 1;
+  ChatMemberRef member = 2;
+}
+message ChatJoinRoomAnswer {
+  proto.ErrorCode code = 1;
+  string message = 2;
+  proto.RoomBrief room = 3;
+  repeated proto.UserBrief members = 4;
+  repeated proto.ChatMessage history = 5;
+  bool newlyJoined = 6;
+}
+
+message ChatLeaveRoomAsk {
+  int64 roomId = 1;
+  int64 userId = 2;
+  string username = 3;
+  bool userStillOnline = 4;
+}
+message ChatLeaveRoomAnswer {
+  proto.ErrorCode code = 1;
+  string message = 2;
+  bool destroyed = 3;
+  int32 remainingMemberCount = 4;
+  proto.RoomBrief room = 5;
+}
+
+message ChatRoomSendAsk {
+  int64 roomId = 1;
+  int64 senderId = 2;
+  string senderName = 3;
+  string content = 4;
+}
+message ChatRoomSendAnswer {
+  proto.ErrorCode code = 1;
+  string message = 2;
+  proto.ChatMessage chatMessage = 3;
+}
+
+message ChatRoomHistoryAsk {
+  int64 roomId = 1;
+  int64 requesterUserId = 2;
+  int32 limit = 3;
+}
+message ChatRoomHistoryAnswer {
+  proto.ErrorCode code = 1;
+  string message = 2;
+  repeated proto.ChatMessage messages = 3;
+}

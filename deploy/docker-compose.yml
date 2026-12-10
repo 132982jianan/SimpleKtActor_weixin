@@ -1,0 +1,172 @@
+services:
+  nacos:
+    image: "${NACOS_IMAGE}"
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - NACOS_APPLICATION_PORT=38848
+      - PREFER_HOST_MODE=hostname
+      - MODE=standalone
+      - NACOS_AUTH_IDENTITY_KEY=nacos
+      - NACOS_AUTH_IDENTITY_VALUE=nacos123abc#
+      - NACOS_AUTH_TOKEN=VGhpc0lzTXlDdXN0b21TZWNyZXRLZXkwMTIzNDU2Nzg=
+    volumes:
+      - ./logs/nacos:/home/nacos/logs
+      - ./data/nacos:/home/nacos/data
+    ports:
+      - "${HOST_PORT_NACOS:-38080}:8080"
+      - "${HOST_PORT_NACOS_HTTP:-38848}:38848"
+      - "${HOST_PORT_NACOS_GRPC:-39848}:39848"
+    restart: on-failure
+
+  mongodb:
+    user: "${MONGODB_CONTAINER_USER}"
+    image: "${MONGODB_IMAGE}"
+    command: mongod --port 37017
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+    volumes:
+      - ./data/mongodb/db:/data/db
+      - ./data/mongodb/configdb:/data/configdb
+      - ./logs/mongodb:/var/log/mongodb
+    ports:
+      - "${HOST_PORT_MONGODB:-37017}:37017"
+    restart: on-failure
+
+  portal1:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=portal --id=1
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=portal1
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_PORTAL:-8080}:8080"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  center1:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=center --id=1
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=center1
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_CENTER1:-9201}:9201"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  chat1:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=chat --id=1
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=chat1
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_CHAT1:-9001}:9001"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  chat2:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=chat --id=2
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=chat2
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_CHAT2:-9002}:9002"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  chat3:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=chat --id=3
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=chat3
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_CHAT3:-9003}:9003"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  game1:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=game --id=1
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=game1
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_GAME1:-8081}:8081"
+      - "9101:9101"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  game2:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=game --id=2
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=game2
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_GAME2:-8082}:8082"
+      - "9102:9102"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure
+
+  game3:
+    image: "${SERVER_IMAGE}"
+    working_dir: /data/chatserver/bin
+    command: java -Dlog.console.level=INFO -jar ../lib/server.jar --kind=game --id=3
+    environment:
+      - TZ=${CONTAINER_TIMEZONE}
+      - RPC_CONFIG_PRIVATE_IP=game3
+    env_file: .env
+    volumes:
+      - ./data/chatserver:/data/chatserver
+    ports:
+      - "${HOST_PORT_GAME3:-8083}:8083"
+      - "9103:9103"
+    depends_on:
+      - nacos
+      - mongodb
+    restart: on-failure

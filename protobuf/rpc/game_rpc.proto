@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package rpc;
+
+option java_package = "chat.rpc.proto";
+option java_multiple_files = true;
+
+import "msgId.proto";
+
+// Game 节点内部 gRPC 服务（供 Chat 向指定 Game 推送下行消息与执行踢人，参考 SimpleKtActor GameRpcService）
+service GameRpcService {
+  // 向指定会话推送下行客户端消息
+  rpc PushToSession(GamePushSessionAsk) returns (GamePushSessionAnswer);
+  // 按 Game 节点聚合向多个会话批量推送下行客户端消息
+  rpc BatchPush(GameBatchPushAsk) returns (GameBatchPushAnswer);
+  // 向本 Game 全部已登录会话广播下行客户端消息
+  rpc BroadcastAll(GameBroadcastAllAsk) returns (GameBroadcastAllAnswer);
+  // 向指定会话推送通知包并强制关闭其 WebSocket 连接（如顶号双踢）
+  rpc KickSession(GameKickSessionAsk) returns (GameKickSessionAnswer);
+}
+
+message GamePushSessionAsk {
+  int64 sessionId = 1;   // 目标会话 ID
+  proto.MsgId msgId = 2; // 推送消息 ID
+  bytes body = 3;        // 推送消息体序列化字节
+}
+message GamePushSessionAnswer {
+  bool ok = 1; // 是否投递成功
+}
+
+message GameBatchPushAsk {
+  repeated int64 sessionIds = 1; // 目标会话 ID 列表
+  proto.MsgId msgId = 2;         // 推送消息 ID
+  bytes body = 3;                // 推送消息体序列化字节
+}
+message GameBatchPushAnswer {
+  int32 deliveredCount = 1; // 成功投递的会话数量
+}
+
+message GameBroadcastAllAsk {
+  proto.MsgId msgId = 1; // 广播消息 ID
+  bytes body = 2;        // 广播消息体序列化字节
+}
+message GameBroadcastAllAnswer {
+  int32 deliveredCount = 1; // 成功投递的已登录会话数量
+}
+
+message GameKickSessionAsk {
+  int64 sessionId = 1;   // 目标会话 ID
+  proto.MsgId msgId = 2; // 踢出前下发的通知消息 ID
+  bytes body = 3;        // 通知消息体序列化字节
+  string reason = 4;     // 踢出原因
+}
+message GameKickSessionAnswer {
+  bool ok = 1; // 是否已触发踢出并关闭连接
+}

@@ -1,0 +1,82 @@
+syntax = "proto3";
+
+package proto;
+
+option java_package = "chat.proto";
+option java_multiple_files = true;
+
+import "msgId.proto";
+
+// 顶层客户端通信包体
+message ClientMsg {
+  MsgId msgId = 1; // 消息 ID（Req 为奇数，Resp / Push 为偶数）
+  bytes body = 2;  // 业务 Protobuf 消息序列化字节
+}
+
+// 登录类型（对齐 SimpleKtActor）
+enum LoginType {
+  LoginUnknown = 0; // 未知登录方式
+  LoginDebug = 1;   // 调试登录（LoginType + loginName 生成账号并持久化至 MongoDB）
+}
+
+// 群成员职级
+enum RoomRole {
+  RoomRoleMember = 0; // 普通成员
+  RoomRoleAdmin = 1;  // 群管理员
+  RoomRoleOwner = 2;  // 群主
+}
+
+// 在线用户简要信息
+message UserBrief {
+  int64 userId = 1;
+  string username = 2;
+  string gameId = 3;
+  bool online = 4;
+  int64 loginTime = 5;
+}
+
+// 群成员信息（含职级与在线态）
+message RoomMemberBrief {
+  UserBrief user = 1;
+  RoomRole role = 2;
+}
+
+// 房间/群聊简要信息
+message RoomBrief {
+  int64 roomId = 1;
+  string roomName = 2;
+  bool isLobby = 3;
+  int32 memberCount = 4;
+  bool joined = 5;
+  int64 creatorUserId = 6;
+  string creatorName = 7;
+  int64 createdAt = 8;
+  string notice = 9;
+}
+
+// 聊天频道类型
+enum ChatChannel {
+  ChatChannelUnknown = 0;
+  ChatChannelRoom = 1;
+  ChatChannelPrivate = 2;
+}
+
+// 聊天消息类型
+enum ChatMessageType {
+  ChatMessageText = 0;
+  ChatMessageSystem = 1;
+}
+
+// 聊天消息结构
+message ChatMessage {
+  int64 messageId = 1;
+  ChatChannel channel = 2;
+  ChatMessageType messageType = 3;
+  int64 roomId = 4;
+  int64 senderId = 5;
+  string senderName = 6;
+  int64 targetUserId = 7;
+  string targetUsername = 8;
+  string content = 9;
+  int64 timestamp = 10;
+}
