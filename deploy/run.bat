@@ -43,9 +43,9 @@ if exist "%ROOT_DIR%\server\common\src\main\resources\config\json" (
     xcopy /E /I /Y "%ROOT_DIR%\server\common\src\main\resources\config\json\*" "%TARGET_DIR%\config\json\" >nul
 )
 
-if exist "%ROOT_DIR%\server\common\src\main\resources\application.yml" (
-    if not exist "%TARGET_DIR%\config" mkdir "%TARGET_DIR%\config"
-    copy /Y "%ROOT_DIR%\server\common\src\main\resources\application.yml" "%TARGET_DIR%\config\application.yml" >nul
+if exist "%ROOT_DIR%\server\common\src\main\resources\conf" (
+    if not exist "%TARGET_DIR%\conf" mkdir "%TARGET_DIR%\conf"
+    xcopy /E /I /Y "%ROOT_DIR%\server\common\src\main\resources\conf\*" "%TARGET_DIR%\conf\" >nul
 )
 
 echo [4/4] 正在启动 Docker Compose 全集群（nacos/mongodb/portal1/center1/chat1-3/game1-3）...

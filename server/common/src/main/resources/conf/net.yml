@@ -1,0 +1,9 @@
+privateIpEnv: "RPC_CONFIG_PRIVATE_IP"
+publicIpEnv: "RPC_CONFIG_PUBLIC_IP"
+portOffsetEnv: "RPC_CONFIG_PORT_OFFSET"
+portalHttpBasePort: 8080
+gameWsBasePort: 8081
+gameGrpcBasePort: 9101
+centerGrpcBasePort: 9201
+chatGrpcBasePort: 9001
+wsPath: "/ws"

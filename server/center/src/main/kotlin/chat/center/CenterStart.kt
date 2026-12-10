@@ -5,7 +5,7 @@ import chat.center.modules.center.rpc.CenterRpcServiceImpl
 import chat.common.CommonStart
 import chat.common.actor.ActorManagerService
 import chat.common.config.NodeKind
-import chat.common.config.RuntimeNodeConfig
+import chat.common.config.NodeLaunchArgs
 import chat.common.constant.ChatConstants
 import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
@@ -33,9 +33,10 @@ object CenterStart : IServerStart {
     // 已感知在线的 Chat 房间服节点 ID 集合
     private val knownChatNodeIdSet: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
-    override suspend fun start(config: RuntimeNodeConfig) {
+    override suspend fun start(launchArgs: NodeLaunchArgs) {
         // 1. 启动公共基础设施并获取 Actor 与 gRPC 核心服务实例
-        val nodeInfo = CommonStart.start(config, PackageConstant.CENTER_SERVICES)
+        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.CENTER_SERVICES)
+        val runtimeNodeConfig = CommonStart.runtimeNodeConfig
         val actorManagerService = SingletonFactory.getInst(ActorManagerService::class.java)
         val centerRpcServiceImpl = SingletonFactory.getInst(CenterRpcServiceImpl::class.java)
 
@@ -72,7 +73,7 @@ object CenterStart : IServerStart {
         }
 
         // 4. 启动 Center gRPC 服务并监听配置端口
-        val server = NettyServerBuilder.forPort(config.grpcPort)
+        val server = NettyServerBuilder.forPort(runtimeNodeConfig.grpcPort)
             .addService(centerRpcServiceImpl)
             .keepAliveTime(ChatConstants.GRPC_KEEP_ALIVE_TIME_SEC, TimeUnit.SECONDS)
             .keepAliveTimeout(ChatConstants.GRPC_KEEP_ALIVE_TIMEOUT_SEC, TimeUnit.SECONDS)
@@ -84,7 +85,7 @@ object CenterStart : IServerStart {
         // 5. 将当前 Center 节点注册到 Nacos 对外提供服务
         NacosClient.registerCurrentNode(nodeInfo)
         logger.info {
-            "Center 全局节点启动完成: process=${nodeInfo.processName}, grpcPort=${config.grpcPort}, privateIp=${config.privateIp}"
+            "Center 全局节点启动完成: process=${nodeInfo.processName}, grpcPort=${runtimeNodeConfig.grpcPort}, privateIp=${runtimeNodeConfig.privateIp}"
         }
     }
 

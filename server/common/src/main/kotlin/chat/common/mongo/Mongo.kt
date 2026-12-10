@@ -1,6 +1,6 @@
 package chat.common.mongo
 
-import chat.common.config.MongoYamlConfig
+import chat.common.config.MongoConfig
 import com.mongodb.ConnectionString
 import com.mongodb.MongoClientSettings
 import com.mongodb.kotlin.client.coroutine.MongoClient
@@ -51,7 +51,7 @@ object Mongo {
     /*
      功能：等待 MongoDB 端口监听与 ping 校验通过后再完成协程客户端初始化，避免基础设施未就绪时直接失败。
      */
-    suspend fun init(config: MongoYamlConfig) {
+    suspend fun init(config: MongoConfig) {
         // 1. 解析连接串中的节点地址并循环探测 TCP 端口，直到至少一个节点接受连接
         val connectionString = ConnectionString(config.uri)
         val seedEndpointList = parseSeedEndpoints(connectionString)

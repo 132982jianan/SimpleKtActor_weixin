@@ -1,7 +1,7 @@
 package chat.server
 
 import chat.common.CommonStart
-import chat.common.config.RuntimeNodeConfig
+import chat.common.config.NodeLaunchArgs
 import chat.common.constant.ChatConstants
 import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
@@ -21,13 +21,14 @@ private val logger = KotlinLogging.logger {}
 object ChatStart : IServerStart {
     private var grpcServer: Server? = null
 
-    override suspend fun start(config: RuntimeNodeConfig) {
+    override suspend fun start(launchArgs: NodeLaunchArgs) {
         // 1. 初始化公共基础设施并扫描注册 Chat 服务与 Actor 处理器
-        val nodeInfo = CommonStart.start(config, PackageConstant.CHAT_SERVICES)
+        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.CHAT_SERVICES)
+        val runtimeNodeConfig = CommonStart.runtimeNodeConfig
         val chatRoomRpcServiceImpl = SingletonFactory.getInst(ChatRoomRpcServiceImpl::class.java)
 
         // 2. 启动内部 gRPC 服务监听（挂载 ChatRoomRpcServiceImpl）
-        val server = NettyServerBuilder.forPort(config.grpcPort)
+        val server = NettyServerBuilder.forPort(runtimeNodeConfig.grpcPort)
             .addService(chatRoomRpcServiceImpl)
             .keepAliveTime(ChatConstants.GRPC_KEEP_ALIVE_TIME_SEC, TimeUnit.SECONDS)
             .keepAliveTimeout(ChatConstants.GRPC_KEEP_ALIVE_TIMEOUT_SEC, TimeUnit.SECONDS)
@@ -39,7 +40,7 @@ object ChatStart : IServerStart {
         // 3. 将当前 Chat 节点注册至 Nacos 服务发现
         NacosClient.registerCurrentNode(nodeInfo)
         logger.info {
-            "Chat 房间服启动完成: process=${nodeInfo.processName}, grpcPort=${config.grpcPort}, privateIp=${config.privateIp}"
+            "Chat 房间服启动完成: process=${nodeInfo.processName}, grpcPort=${runtimeNodeConfig.grpcPort}, privateIp=${runtimeNodeConfig.privateIp}"
         }
     }
 

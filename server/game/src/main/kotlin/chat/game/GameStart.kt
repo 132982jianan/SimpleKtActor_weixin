@@ -2,7 +2,7 @@ package chat.game
 
 import chat.common.CommonStart
 import chat.common.config.NodeKind
-import chat.common.config.RuntimeNodeConfig
+import chat.common.config.NodeLaunchArgs
 import chat.common.constant.ChatConstants
 import chat.common.constant.PackageConstant
 import chat.common.lifecycle.IServerStart
@@ -26,13 +26,14 @@ object GameStart : IServerStart {
     private var grpcServer: Server? = null
     private var gameWsServer: GameWsServer? = null
 
-    override suspend fun start(config: RuntimeNodeConfig) {
+    override suspend fun start(launchArgs: NodeLaunchArgs) {
         // 1. 初始化公共基础设施，扫描注册 Game 服务并配置当前节点标识
-        val nodeInfo = CommonStart.start(config, PackageConstant.GAME_SERVICES)
+        val nodeInfo = CommonStart.start(launchArgs, PackageConstant.GAME_SERVICES)
+        val runtimeNodeConfig = CommonStart.runtimeNodeConfig
 
         val sessionService = SingletonFactory.getInst(SessionService::class.java)
         val gameRpcServiceImpl = SingletonFactory.getInst(GameRpcServiceImpl::class.java)
-        sessionService.configureGameId(config.nodeName)
+        sessionService.configureGameId(runtimeNodeConfig.nodeName)
 
         // 2. 订阅 Nacos Center 节点变更，中心服不可用时主动断开本节点全部客户端连接
         NacosServiceDiscovery.subscribe(NodeKind.center) {
@@ -42,7 +43,7 @@ object GameStart : IServerStart {
         }
 
         // 3. 启动内部 gRPC 服务接收 Center/Chat 下发的推送与踢人指令
-        val server = NettyServerBuilder.forPort(config.grpcPort)
+        val server = NettyServerBuilder.forPort(runtimeNodeConfig.grpcPort)
             .addService(gameRpcServiceImpl)
             .keepAliveTime(ChatConstants.GRPC_KEEP_ALIVE_TIME_SEC, TimeUnit.SECONDS)
             .keepAliveTimeout(ChatConstants.GRPC_KEEP_ALIVE_TIMEOUT_SEC, TimeUnit.SECONDS)
@@ -52,15 +53,15 @@ object GameStart : IServerStart {
         grpcServer = server
 
         // 4. 启动 Netty WebSocket 服务端接收客户端加密连接
-        val wsServer = GameWsServer(port = config.wsPort, wsPath = config.wsPath)
+        val wsServer = GameWsServer(port = runtimeNodeConfig.wsPort, wsPath = runtimeNodeConfig.wsPath)
         wsServer.start()
         gameWsServer = wsServer
 
         // 5. 将当前 Game 节点注册至 Nacos 服务发现对外提供接入
         NacosClient.registerCurrentNode(nodeInfo)
         logger.info {
-            "Game 节点启动完成: process=${nodeInfo.processName}, wsPort=${config.wsPort}, grpcPort=${config.grpcPort}, " +
-                "public=${config.publicIp}:${config.wsPort}"
+            "Game 节点启动完成: process=${nodeInfo.processName}, wsPort=${runtimeNodeConfig.wsPort}, grpcPort=${runtimeNodeConfig.grpcPort}, " +
+                "public=${runtimeNodeConfig.publicIp}:${runtimeNodeConfig.wsPort}"
         }
     }
 

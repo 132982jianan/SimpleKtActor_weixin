@@ -2,7 +2,7 @@ package chat.center
 
 import chat.center.modules.center.model.CenterActorId
 import chat.common.actor.ActorManagerService
-import chat.common.config.MongoYamlConfig
+import chat.common.config.MongoConfig
 import chat.common.config.NodeKind
 import chat.common.constant.PackageConstant
 import chat.common.modules.config.module.GlobalConfigModule
@@ -167,7 +167,7 @@ class CenterAndChatClusterTest {
             }
             Assumptions.assumeTrue(isMongoReachable(mongoUri), "跳过集群测试：MongoDB 不可达 ($mongoUri)")
 
-            Mongo.init(MongoYamlConfig(uri = mongoUri, database = "chat_center_test_${UUID.randomUUID().toString().replace("-", "").take(12)}"))
+            Mongo.init(MongoConfig(uri = mongoUri, database = "chat_center_test_${UUID.randomUUID().toString().replace("-", "").take(12)}"))
             val database = Mongo.getDatabase()
             testDatabase = database
             Db.start(database)

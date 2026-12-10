@@ -1,8 +1,8 @@
 package chat
 
 import chat.center.CenterStart
-import chat.common.config.ConfigLoader
 import chat.common.config.NodeKind
+import chat.common.config.NodeLaunchArgs
 import chat.common.lifecycle.IServerStart
 import chat.game.GameStart
 import chat.portal.PortalStart
@@ -38,10 +38,10 @@ fun main(args: Array<String>) {
             fullName = "id",
             description = "同类型节点编号（从 1 开始自增）",
         ).default(1)
-        val configArg by parser.option(
+        val confDirArg by parser.option(
             ArgType.String,
-            fullName = "config",
-            description = "外部 YAML 配置文件路径",
+            fullName = "conf-dir",
+            description = "外部 conf 配置目录路径（含 nacos.yml / mongo.yml / net.yml）",
         )
         val httpPortArg by parser.option(
             ArgType.Int,
@@ -66,17 +66,17 @@ fun main(args: Array<String>) {
 
         parser.parse(args)
 
-        // 2. 初始化默认日志文件名并合并加载运行时节点配置
+        // 2. 初始化默认日志文件名并组装节点启动参数
         val processName = "${kind.name}$idArg"
         if (System.getProperty("logFile").isNullOrBlank()) {
             System.setProperty("logFile", processName)
         }
 
         val logger = KotlinLogging.logger {}
-        val runtimeConfig = ConfigLoader.load(
+        val launchArgs = NodeLaunchArgs(
             kind = kind,
             id = idArg,
-            configPath = configArg,
+            confDir = confDirArg,
             cliHttpPort = httpPortArg,
             cliWsPort = wsPortArg,
             cliGrpcPort = grpcPortArg,
@@ -112,7 +112,7 @@ fun main(args: Array<String>) {
 
         // 5. 启动目标节点并阻塞等待停机信号，启动失败时以非零退出码终止进程
         try {
-            starter.start(runtimeConfig)
+            starter.start(launchArgs)
             logger.info {
                 "\n\n============================================================\n" +
                     "================ $processName 启动成功!!! ================\n" +
