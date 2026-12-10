@@ -1,6 +1,6 @@
-# SimpleKtActor_QQ（NexusChat）
+# SimpleKtActor_weixin
 
-基于 **Kotlin Actor 并发模型** + **Nacos** + **gRPC** + **Netty 加密 WebSocket** + **MongoDB** + **Luban 配置管理** + **Vue 3** 打造的分布式仿 NT QQ 风格聊天室。
+基于 **Kotlin Actor 并发模型** + **Nacos（注册中心 + 配置中心）** + **gRPC** + **Netty 加密 WebSocket** + **MongoDB** + **Luban 配置管理** + **Vue 3** 打造的分布式高仿微信聊天室。
 
 服务端架构参考自 [SimpleKtActor](https://github.com/Luo-Xing/SimpleKtActor) 的 Actor 与微服务实践，通过 **10 容器 Docker Compose 集群**（`1 Portal + 3 Game + 1 Center + 3 Chat + Nacos + MongoDB`）完整落地分布式接入、跨节点路由、房间水平分片、持久化存储与端到端加密通信。
 
@@ -22,12 +22,12 @@
 
 ```mermaid
 flowchart LR
-    Client["Vue 3 客户端<br/>NT QQ 暗色桌面风"]
+    Client["Vue 3 客户端<br/>桌面即时通讯暗色风格"]
     Portal["portal1 :8080<br/>Ktor HTTP 节点分配"]
     Game["game1~3 :8081-8083<br/>Netty WS (RSA+AES)<br/>Session / Account / Player Actor"]
     Center["center1 :9201<br/>CenterActor<br/>在线表 / 顶号 / 私聊 / 好友 / 朋友圈"]
     Chat["chat1~3 :9001-9003<br/>ChatRoomActor (每群独立)<br/>群消息广播与分片持久化"]
-    Nacos["Nacos 3.1.0<br/>服务注册与发现"]
+    Nacos["Nacos 3.1.0<br/>服务注册与配置中心"]
     Mongo["MongoDB 5.0.14<br/>账号 / 群聊 / 200条消息 / 好友 / 朋友圈"]
 
     Client -->|HTTP /game /health| Portal
@@ -108,7 +108,7 @@ flowchart LR
 ## 目录结构
 
 ```text
-SimpleKtActor_QQ/
+SimpleKtActor_weixin/
 ├── AGENTS.md                  # 完整架构设计与开发规范
 ├── README.md                  # 项目说明与功能效果图
 ├── imgs/                      # 功能效果图截图目录
@@ -126,7 +126,7 @@ SimpleKtActor_QQ/
 │   ├── center/                # 全局中心仲裁服 x1
 │   ├── chat/                  # 群聊分片服 x3
 │   └── server/                # 统一启动入口（--kind=portal|game|center|chat --id=N）
-├── client/                    # Vue 3 + Vite + TS 客户端（NT QQ 暗色风格）
+├── client/                    # Vue 3 + Vite + TS 桌面即时通讯客户端
 └── deploy/                    # Docker Desktop 10 容器编排与一键启动脚本
     ├── .env                   # 容器镜像与端口环境变量
     ├── docker-compose.yml     # 全集群编排配置
