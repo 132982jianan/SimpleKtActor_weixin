@@ -8,11 +8,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DbFriendEntry(
     // 好友玩家唯一 ID
-    val friendPlayerId: Long,
+    val friendPlayerId: Long = 0L,
     // 好友用户名
-    val friendUsername: String,
+    val friendUsername: String = "",
     // 所属好友分组名称
-    val groupName: String,
+    val groupName: String = "",
     // 成为好友的时间戳（毫秒）
-    val addedAt: Long,
+    val addedAt: Long = 0L,
 )

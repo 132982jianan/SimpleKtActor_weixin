@@ -14,25 +14,25 @@ data class DbChatMessage(
     // 消息唯一 ID
     override val _id: Long,
     // 会话分区键（群聊：room:{roomId}，私聊：pm:{userA}#{userB}）
-    val conversationKey: String,
+    val conversationKey: String = "",
     // 所属聊天频道枚举值
-    val channel: Int,
+    val channel: Int = 0,
     // 消息类型枚举值（文本或系统通知）
-    val messageType: Int,
+    val messageType: Int = 0,
     // 目标群聊 ID（私聊为 0）
-    val roomId: Long,
+    val roomId: Long = 0L,
     // 发送方玩家 ID（系统消息为 0）
-    val senderPlayerId: Long,
+    val senderPlayerId: Long = 0L,
     // 发送方用户名
-    val senderName: String,
+    val senderName: String = "",
     // 私聊目标玩家 ID（群聊为 0）
-    val targetPlayerId: Long,
+    val targetPlayerId: Long = 0L,
     // 私聊目标用户名（群聊为空）
-    val targetUsername: String,
+    val targetUsername: String = "",
     // 聊天文本内容
-    val content: String,
+    val content: String = "",
     // 发送时间戳（毫秒）
-    val timestamp: Long,
+    val timestamp: Long = 0L,
 ) : DbDocument<Long> {
     /*
      功能：将持久化消息文档转换为客户端协议结构 ChatMessage。

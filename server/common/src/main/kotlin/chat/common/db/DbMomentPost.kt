@@ -12,13 +12,13 @@ data class DbMomentPost(
     // 动态唯一 ID
     override val _id: Long,
     // 发布者玩家 ID
-    val authorPlayerId: Long,
+    val authorPlayerId: Long = 0L,
     // 发布者用户名
-    val authorUsername: String,
+    val authorUsername: String = "",
     // 动态正文内容
-    val content: String,
+    val content: String = "",
     // 动态发布时间戳（毫秒）
-    val createdAt: Long,
+    val createdAt: Long = 0L,
     // 点赞该动态的用户名列表
     val likedUsernames: List<String> = emptyList(),
     // 点赞该动态的玩家 ID 列表

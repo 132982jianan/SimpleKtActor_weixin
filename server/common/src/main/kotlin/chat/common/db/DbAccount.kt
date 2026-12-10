@@ -11,15 +11,15 @@ data class DbAccount(
     // 账号唯一主键（{loginType}_{loginName}）
     override val _id: String,
     // 登录方式名称
-    val loginType: String,
+    val loginType: String = "",
     // 玩家原始登录名
-    val loginName: String,
+    val loginName: String = "",
     // 关联的玩家唯一 ID
-    val playerId: Long,
+    val playerId: Long = 0L,
     // 当前在线所在的 Game 节点标识（离线为 null）
     val onlineGameId: String? = null,
     // 最近一次登录时间戳（毫秒）
     val loginAt: Long? = null,
     // 账号创建时间戳（毫秒）
-    val createdAt: Long,
+    val createdAt: Long = 0L,
 ) : DbDocument<String>
