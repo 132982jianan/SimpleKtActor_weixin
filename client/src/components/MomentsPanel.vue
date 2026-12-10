@@ -86,7 +86,7 @@ function submitComment(postId: number) {
               <time class="moment-time">{{ formatDateTime(post.createdAt) }}</time>
             </div>
             <button
-              v-if="post.authorUserId === store.selfUser?.userId"
+              v-if="post.authorPlayerId === store.selfUser?.playerId"
               type="button"
               class="text-danger-btn"
               @click="store.deleteMoment(post.postId)"

@@ -40,12 +40,12 @@ object ChatRoomManager : IService {
         ask: ChatCreateRoomAsk,
     ): ChatCreateRoomAnswer {
         if (!actor.hasState()) {
-            val hasCreator = ask.hasCreator() && ask.creator.userId > 0L
+            val hasCreator = ask.hasCreator() && ask.creator.playerId > 0L
             val state = ChatRoomActorState(
                 roomId = ask.roomId,
                 roomName = ask.roomName,
                 isLobby = ask.isLobby,
-                creatorUserId = if (hasCreator) ask.creator.userId else 0L,
+                creatorPlayerId = if (hasCreator) ask.creator.playerId else 0L,
                 creatorName = if (hasCreator) ask.creator.username else "系统",
                 createdAt = System.currentTimeMillis(),
             )
@@ -53,7 +53,7 @@ object ChatRoomManager : IService {
             actor.state = state
             if (hasCreator) {
                 val creator = ask.creator.toMember()
-                state.members[creator.userId] = creator
+                state.members[creator.playerId] = creator
                 if (state.history.isEmpty()) {
                     state.appendSystemMessage("${creator.username} 创建了群聊「${state.roomName}」")
                 }
@@ -67,7 +67,7 @@ object ChatRoomManager : IService {
         return ChatCreateRoomAnswer.newBuilder()
             .setCode(ErrorCode.ErrOk)
             .setMessage("群聊就绪")
-            .setRoom(state.toBrief(joined = ask.hasCreator() && state.members.containsKey(ask.creator.userId)))
+            .setRoom(state.toBrief(joined = ask.hasCreator() && state.members.containsKey(ask.creator.playerId)))
             .addAllMembers(members)
             .addAllHistory(state.history)
             .build()
@@ -85,20 +85,20 @@ object ChatRoomManager : IService {
         }
         val state = actor.state
         val member = ask.member.toMember()
-        val existed = state.members.containsKey(member.userId)
-        state.members[member.userId] = member
+        val existed = state.members.containsKey(member.playerId)
+        state.members[member.playerId] = member
 
         if (!existed) {
             val joinSysMsg = state.appendSystemMessage("${member.username} 进入了${state.roomName}")
             val eventPush = RoomMemberEventPush.newBuilder()
                 .setRoomId(state.roomId)
                 .setRoomName(state.roomName)
-                .setUser(member.toBrief(online = true))
+                .setPlayer(member.toBrief(online = true))
                 .setJoined(true)
                 .setMemberCount(state.members.size)
                 .setSystemMessage(joinSysMsg)
                 .build()
-            val others = state.members.values.filter { it.userId != member.userId }
+            val others = state.members.values.filter { it.playerId != member.playerId }
             pushToMembers(others, MsgId.MsgRoomMemberEventPush, eventPush)
         }
 
@@ -123,7 +123,7 @@ object ChatRoomManager : IService {
                 .build()
         }
         val state = actor.state
-        val removed = state.members.remove(ask.userId)
+        val removed = state.members.remove(ask.playerId)
         if (removed == null) {
             return ChatLeaveRoomAnswer.newBuilder()
                 .setCode(ErrorCode.ErrNotInRoom)
@@ -133,12 +133,12 @@ object ChatRoomManager : IService {
                 .build()
         }
 
-        val leaveText = if (ask.userStillOnline) "${removed.username} 退出了${state.roomName}" else "${removed.username} 离线了"
+        val leaveText = if (ask.playerStillOnline) "${removed.username} 退出了${state.roomName}" else "${removed.username} 离线了"
         val leaveSysMsg = state.appendSystemMessage(leaveText)
         val eventPush = RoomMemberEventPush.newBuilder()
             .setRoomId(state.roomId)
             .setRoomName(state.roomName)
-            .setUser(removed.toBrief(online = ask.userStillOnline))
+            .setPlayer(removed.toBrief(online = ask.playerStillOnline))
             .setJoined(false)
             .setMemberCount(state.members.size)
             .setSystemMessage(leaveSysMsg)
@@ -166,13 +166,13 @@ object ChatRoomManager : IService {
                 .build()
         }
         val state = actor.state
-        if (!state.members.containsKey(ask.senderId)) {
+        if (!state.members.containsKey(ask.senderPlayerId)) {
             return ChatRoomSendAnswer.newBuilder()
                 .setCode(ErrorCode.ErrNotInRoom)
                 .setMessage("请先加入群聊后再发言")
                 .build()
         }
-        val chatMsg = state.appendTextMessage(ask.senderId, ask.senderName, ask.content)
+        val chatMsg = state.appendTextMessage(ask.senderPlayerId, ask.senderName, ask.content)
         val push = ChatMessagePush.newBuilder().setChatMessage(chatMsg).build()
         pushToMembers(state.members.values, MsgId.MsgChatMessagePush, push)
 
@@ -193,7 +193,7 @@ object ChatRoomManager : IService {
                 .build()
         }
         val state = actor.state
-        if (!state.members.containsKey(ask.requesterUserId)) {
+        if (!state.members.containsKey(ask.requesterPlayerId)) {
             return ChatRoomHistoryAnswer.newBuilder()
                 .setCode(ErrorCode.ErrNotInRoom)
                 .setMessage("请先加入该群聊")
@@ -238,7 +238,7 @@ object ChatRoomManager : IService {
 
     private fun ChatMemberRef.toMember(): RoomMember =
         RoomMember(
-            userId = userId,
+            playerId = playerId,
             username = username,
             gameId = gameId,
             sessionId = sessionId,

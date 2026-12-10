@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class DbMomentComment(
     val commentId: String,
-    val userId: Long,
+    val playerId: Long,
     val username: String,
     val content: String,
     val createdAt: Long,
@@ -14,7 +14,7 @@ data class DbMomentComment(
     fun toProto(): MomentComment =
         MomentComment.newBuilder()
             .setCommentId(commentId)
-            .setUserId(userId)
+            .setPlayerId(playerId)
             .setUsername(username)
             .setContent(content)
             .setCreatedAt(createdAt)

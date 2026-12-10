@@ -12,10 +12,11 @@ import chat.proto.LoginResp
 import chat.proto.LogoutReason
 import chat.proto.LogoutResp
 import chat.proto.MsgId
+import chat.proto.PlayerOnlinePush
 import chat.proto.RoomUpdatePush
-import chat.proto.UserOnlinePush
-import chat.rpc.proto.ActorAnswer
+import chat.rpc.proto.CenterChatNodeOfflineAnswer
 import chat.rpc.proto.CenterChatNodeOfflineAsk
+import chat.rpc.proto.CenterGameOfflineAnswer
 import chat.rpc.proto.CenterGameOfflineAsk
 import chat.rpc.proto.CenterLoginAnswer
 import chat.rpc.proto.CenterLoginAsk
@@ -107,10 +108,10 @@ object CenterLoginManager : IService {
                 .setKickConnection(true)
                 .build()
 
-        val userId = if (ask.playerId > 0L) ask.playerId else state.nextFallbackUserId++
+        val playerId = if (ask.playerId > 0L) ask.playerId else state.nextFallbackPlayerId++
         val accountId = ask.accountId.ifBlank { "${ask.request.loginType.name}_$username" }
         val user = OnlineUser(
-            userId = userId,
+            playerId = playerId,
             accountId = accountId,
             username = username,
             gameId = gameId,
@@ -138,18 +139,18 @@ object CenterLoginManager : IService {
         }
 
         state.onlineUsersByName[username] = user
-        state.onlineUsersById[user.userId] = user
-        state.knownUsersById[user.userId] = user.username
-        state.knownUsersByName[user.username] = user.userId
+        state.onlineUsersById[user.playerId] = user
+        state.knownUsersById[user.playerId] = user.username
+        state.knownUsersByName[user.username] = user.playerId
         state.sessionIndex[sessionKey] = user
-        lobbyRoute.onlineMemberIds.add(user.userId)
-        lobbyRoute.memberNames[user.userId] = user.username
+        lobbyRoute.onlineMemberIds.add(user.playerId)
+        lobbyRoute.memberNames[user.playerId] = user.username
         user.joinedRoomIds.add(lobbyRoute.roomId)
 
         // 自动重新挂载该玩家之前创建或加入的持久化自定义群聊（重启后无缝恢复！）
         for (route in state.rooms.values) {
             if (route.isLobby) continue
-            if (!route.persistedMemberIds.contains(user.userId)) continue
+            if (!route.persistedMemberIds.contains(user.playerId)) continue
             if (!state.ensureRoomMounted(route)) continue
             val rejoin = Cluster.callChat(route.chatNodeId) { stub ->
                 stub.joinRoom(
@@ -160,18 +161,18 @@ object CenterLoginManager : IService {
                 )
             }
             if (rejoin != null && rejoin.code == ErrorCode.ErrOk) {
-                route.onlineMemberIds.add(user.userId)
-                route.memberNames[user.userId] = user.username
+                route.onlineMemberIds.add(user.playerId)
+                route.memberNames[user.playerId] = user.username
                 user.joinedRoomIds.add(route.roomId)
             }
         }
 
-        val otherUsers = state.onlineUsersById.values.filter { it.userId != user.userId }
-        val onlinePush = UserOnlinePush.newBuilder()
-            .setUser(user.toBrief(online = true))
+        val otherUsers = state.onlineUsersById.values.filter { it.playerId != user.playerId }
+        val onlinePush = PlayerOnlinePush.newBuilder()
+            .setPlayer(user.toBrief(online = true))
             .setOnline(true)
             .build()
-        state.broadcastToUsers(otherUsers, MsgId.MsgUserOnlinePush, onlinePush)
+        state.broadcastToUsers(otherUsers, MsgId.MsgPlayerOnlinePush, onlinePush)
 
         for (rid in user.joinedRoomIds) {
             val route = state.rooms[rid] ?: continue
@@ -189,20 +190,20 @@ object CenterLoginManager : IService {
             .setAccountId(accountId)
             .setSelf(user.toBrief(online = true))
             .addAllRooms(state.buildSortedRoomBriefs(user))
-            .addAllOnlineUsers(state.onlineUsersById.values.map { it.toBrief(online = true) })
+            .addAllOnlinePlayers(state.onlineUsersById.values.map { it.toBrief(online = true) })
             .addAllLobbyHistory(joinAnswer.historyList)
             .addAllLobbyMembers(joinAnswer.membersList)
             .addAllRecentPrivatePeers(recentPeers)
             .build()
 
         logger.info {
-            "Center 登录完成: userId=${user.userId}, accountId=$accountId, gameId=$gameId, " +
+            "Center 登录完成: playerId=${user.playerId}, accountId=$accountId, gameId=$gameId, " +
                 "restoredRooms=${user.joinedRoomIds.size}, recentPrivatePeers=${recentPeers.size}"
         }
         return CenterLoginAnswer.newBuilder()
             .setResponse(loginResp)
             .setBindSession(true)
-            .setUserId(user.userId)
+            .setPlayerId(user.playerId)
             .setUsername(user.username)
             .build()
     }
@@ -231,7 +232,7 @@ object CenterLoginManager : IService {
         return CenterSessionDisconnectedAnswer.newBuilder().setOk(true).build()
     }
 
-    suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): ActorAnswer {
+    suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): CenterGameOfflineAnswer {
         val affected = state.onlineUsersById.values.filter { it.gameId == ask.gameId }.toList()
         if (affected.isNotEmpty()) {
             logger.warn { "Center 检测到 Game 节点下线，批量清理在线玩家: gameId=${ask.gameId}, count=${affected.size}" }
@@ -239,16 +240,16 @@ object CenterLoginManager : IService {
                 state.removeUserAndBroadcast(user, reason = "Game 节点下线")
             }
         }
-        return ActorAnswer.newBuilder().setOk(true).build()
+        return CenterGameOfflineAnswer.newBuilder().setOk(true).build()
     }
 
-    suspend fun handleChatNodeOffline(state: CenterActorState, ask: CenterChatNodeOfflineAsk): ActorAnswer {
+    suspend fun handleChatNodeOffline(state: CenterActorState, ask: CenterChatNodeOfflineAsk): CenterChatNodeOfflineAnswer {
         // 群聊已持久化在 MongoDB，chat 节点下线时仅清空该群在线成员缓存，下次操作自动迁移到其余健康 Chat 节点并恢复历史
         val affectedRooms = state.rooms.values.filter { it.chatNodeId.id == ask.chatNodeId }
         for (route in affectedRooms) {
             route.onlineMemberIds.clear()
             logger.warn { "Chat 节点下线，群聊待迁移至其余健康节点: chatNodeId=${ask.chatNodeId}, roomId=${route.roomId}, name=${route.roomName}" }
         }
-        return ActorAnswer.newBuilder().setOk(true).build()
+        return CenterChatNodeOfflineAnswer.newBuilder().setOk(true).build()
     }
 }

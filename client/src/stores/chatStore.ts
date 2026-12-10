@@ -11,8 +11,8 @@ import {
 } from '../net/portalApi'
 import { proto } from '../proto/chat_proto'
 
-export interface UserItem {
-  userId: number
+export interface PlayerItem {
+  playerId: number
   username: string
   gameId: string
   online: boolean
@@ -20,7 +20,7 @@ export interface UserItem {
 }
 
 export interface RoomMemberItem {
-  user: UserItem
+  player: PlayerItem
   role: number
 }
 
@@ -30,7 +30,7 @@ export interface RoomItem {
   isLobby: boolean
   memberCount: number
   joined: boolean
-  creatorUserId: number
+  creatorPlayerId: number
   creatorName: string
   createdAt: number
   notice: string
@@ -41,16 +41,16 @@ export interface MessageItem {
   channel: number
   messageType: number
   roomId: number
-  senderId: number
+  senderPlayerId: number
   senderName: string
-  targetUserId: number
+  targetPlayerId: number
   targetUsername: string
   content: string
   timestamp: number
 }
 
 export interface FriendItem {
-  userId: number
+  playerId: number
   username: string
   groupName: string
   online: boolean
@@ -59,10 +59,9 @@ export interface FriendItem {
 }
 
 export interface FriendApplyItem {
-  applyId: string
-  fromUserId: number
+  fromPlayerId: number
   fromUsername: string
-  toUserId: number
+  toPlayerId: number
   toUsername: string
   remark: string
   createdAt: number
@@ -70,7 +69,7 @@ export interface FriendApplyItem {
 
 export interface MomentCommentItem {
   commentId: string
-  userId: number
+  playerId: number
   username: string
   content: string
   createdAt: number
@@ -78,11 +77,12 @@ export interface MomentCommentItem {
 
 export interface MomentPostItem {
   postId: number
-  authorUserId: number
+  authorPlayerId: number
   authorUsername: string
   content: string
   createdAt: number
   likedUsernames: string[]
+  likedPlayerIds: number[]
   comments: MomentCommentItem[]
 }
 
@@ -98,9 +98,9 @@ function toNum(v: number | { toNumber?: () => number; toString: () => string } |
   return typeof v.toNumber === 'function' ? v.toNumber() : Number(v.toString())
 }
 
-function mapUser(u: proto.IUserBrief): UserItem {
+function mapPlayer(u: proto.IPlayerBrief): PlayerItem {
   return {
-    userId: toNum(u.userId),
+    playerId: toNum(u.playerId),
     username: u.username || '',
     gameId: u.gameId || '',
     online: Boolean(u.online),
@@ -110,7 +110,7 @@ function mapUser(u: proto.IUserBrief): UserItem {
 
 function mapRoomMember(m: proto.IRoomMemberBrief): RoomMemberItem {
   return {
-    user: m.user ? mapUser(m.user) : { userId: 0, username: '', gameId: '', online: false, loginTime: 0 },
+    player: m.player ? mapPlayer(m.player) : { playerId: 0, username: '', gameId: '', online: false, loginTime: 0 },
     role: m.role ?? proto.RoomRole.RoomRoleMember,
   }
 }
@@ -122,7 +122,7 @@ function mapRoom(r: proto.IRoomBrief): RoomItem {
     isLobby: Boolean(r.isLobby),
     memberCount: r.memberCount ?? 0,
     joined: Boolean(r.joined),
-    creatorUserId: toNum(r.creatorUserId),
+    creatorPlayerId: toNum(r.creatorPlayerId),
     creatorName: r.creatorName || '',
     createdAt: toNum(r.createdAt),
     notice: r.notice || '',
@@ -135,9 +135,9 @@ function mapMessage(m: proto.IChatMessage): MessageItem {
     channel: m.channel ?? 0,
     messageType: m.messageType ?? 0,
     roomId: toNum(m.roomId),
-    senderId: toNum(m.senderId),
+    senderPlayerId: toNum(m.senderPlayerId),
     senderName: m.senderName || '',
-    targetUserId: toNum(m.targetUserId),
+    targetPlayerId: toNum(m.targetPlayerId),
     targetUsername: m.targetUsername || '',
     content: m.content || '',
     timestamp: toNum(m.timestamp),
@@ -146,7 +146,7 @@ function mapMessage(m: proto.IChatMessage): MessageItem {
 
 function mapFriend(f: proto.IFriendItem): FriendItem {
   return {
-    userId: toNum(f.userId),
+    playerId: toNum(f.playerId),
     username: f.username || '',
     groupName: f.groupName || globalConfig.defaultFriendGroupName,
     online: Boolean(f.online),
@@ -157,10 +157,9 @@ function mapFriend(f: proto.IFriendItem): FriendItem {
 
 function mapApply(a: proto.IFriendApplyItem): FriendApplyItem {
   return {
-    applyId: a.applyId || '',
-    fromUserId: toNum(a.fromUserId),
+    fromPlayerId: toNum(a.fromPlayerId),
     fromUsername: a.fromUsername || '',
-    toUserId: toNum(a.toUserId),
+    toPlayerId: toNum(a.toPlayerId),
     toUsername: a.toUsername || '',
     remark: a.remark || '',
     createdAt: toNum(a.createdAt),
@@ -170,14 +169,15 @@ function mapApply(a: proto.IFriendApplyItem): FriendApplyItem {
 function mapMomentPost(p: proto.IMomentPost): MomentPostItem {
   return {
     postId: toNum(p.postId),
-    authorUserId: toNum(p.authorUserId),
+    authorPlayerId: toNum(p.authorPlayerId),
     authorUsername: p.authorUsername || '',
     content: p.content || '',
     createdAt: toNum(p.createdAt),
     likedUsernames: [...(p.likedUsernames || [])],
+    likedPlayerIds: (p.likedPlayerIds || []).map(toNum),
     comments: (p.comments || []).map((c) => ({
       commentId: c.commentId || '',
-      userId: toNum(c.userId),
+      playerId: toNum(c.playerId),
       username: c.username || '',
       content: c.content || '',
       createdAt: toNum(c.createdAt),
@@ -200,9 +200,9 @@ export const useChatStore = defineStore('chat', () => {
 
   // 导航与会话状态
   const mainTab = ref<MainTab>('messages')
-  const selfUser = ref<UserItem | null>(null)
+  const selfUser = ref<PlayerItem | null>(null)
   const rooms = ref<RoomItem[]>([])
-  const onlineUsers = ref<UserItem[]>([])
+  const onlineUsers = ref<PlayerItem[]>([])
   const roomMembers = ref<Record<number, RoomMemberItem[]>>({})
   const roomMessages = ref<Record<number, MessageItem[]>>({})
   const roomUnread = ref<Record<number, number>>({})
@@ -330,14 +330,14 @@ export const useChatStore = defineStore('chat', () => {
         }
 
         clearBanner()
-        const me = resp.self ? mapUser(resp.self) : null
+        const me = resp.self ? mapPlayer(resp.self) : null
         selfUser.value = me
         if (me?.gameId) {
           connectedGameId.value = me.gameId
         }
         rooms.value = (resp.rooms || []).map(mapRoom)
         sortRooms()
-        onlineUsers.value = (resp.onlineUsers || []).map(mapUser)
+        onlineUsers.value = (resp.onlinePlayers || []).map(mapPlayer)
         privatePeers.value = [...(resp.recentPrivatePeers || [])]
 
         const lobbyId = globalConfig.lobbyRoomId
@@ -346,7 +346,7 @@ export const useChatStore = defineStore('chat', () => {
         }
         roomMembers.value = {
           [lobbyId]: (resp.lobbyMembers || []).map((u) => ({
-            user: mapUser(u),
+            player: mapPlayer(u),
             role: proto.RoomRole.RoomRoleMember,
           })),
         }
@@ -389,20 +389,20 @@ export const useChatStore = defineStore('chat', () => {
         return
       }
 
-      case proto.MsgId.MsgUserOnlinePush: {
-        const push = proto.UserOnlinePush.decode(body)
-        if (!push.user) return
-        const u = mapUser(push.user)
+      case proto.MsgId.MsgPlayerOnlinePush: {
+        const push = proto.PlayerOnlinePush.decode(body)
+        if (!push.player) return
+        const u = mapPlayer(push.player)
         if (push.online) {
-          const idx = onlineUsers.value.findIndex((x) => x.userId === u.userId || x.username === u.username)
+          const idx = onlineUsers.value.findIndex((x) => x.playerId === u.playerId || x.username === u.username)
           if (idx >= 0) onlineUsers.value[idx] = u
           else onlineUsers.value.push(u)
         } else {
-          onlineUsers.value = onlineUsers.value.filter((x) => x.userId !== u.userId && x.username !== u.username)
+          onlineUsers.value = onlineUsers.value.filter((x) => x.playerId !== u.playerId && x.username !== u.username)
         }
         // 同步更新好友列表在线态
         friends.value = friends.value.map((f) =>
-          f.userId === u.userId || f.username === u.username
+          f.playerId === u.playerId || f.username === u.username
             ? { ...f, online: Boolean(push.online), gameId: push.online ? u.gameId : '' }
             : f,
         )
@@ -410,8 +410,8 @@ export const useChatStore = defineStore('chat', () => {
         const updatedRoomMembers: Record<number, RoomMemberItem[]> = {}
         for (const [ridStr, list] of Object.entries(roomMembers.value)) {
           updatedRoomMembers[Number(ridStr)] = list.map((m) =>
-            m.user.userId === u.userId || m.user.username === u.username
-              ? { ...m, user: { ...m.user, online: Boolean(push.online), gameId: push.online ? u.gameId : '' } }
+            m.player.playerId === u.playerId || m.player.username === u.username
+              ? { ...m, player: { ...m.player, online: Boolean(push.online), gameId: push.online ? u.gameId : '' } }
               : m,
           )
         }
@@ -448,7 +448,7 @@ export const useChatStore = defineStore('chat', () => {
           roomMembers.value[r.roomId] =
             resp.detailedMembers && resp.detailedMembers.length > 0
               ? resp.detailedMembers.map(mapRoomMember)
-              : (resp.members || []).map((u) => ({ user: mapUser(u), role: proto.RoomRole.RoomRoleOwner }))
+              : (resp.members || []).map((u) => ({ player: mapPlayer(u), role: proto.RoomRole.RoomRoleOwner }))
           roomMessages.value[r.roomId] = (resp.history || []).map(mapMessage)
           roomUnread.value[r.roomId] = 0
           mainTab.value = 'messages'
@@ -477,7 +477,7 @@ export const useChatStore = defineStore('chat', () => {
           roomMembers.value[r.roomId] =
             resp.detailedMembers && resp.detailedMembers.length > 0
               ? resp.detailedMembers.map(mapRoomMember)
-              : (resp.members || []).map((u) => ({ user: mapUser(u), role: proto.RoomRole.RoomRoleMember }))
+              : (resp.members || []).map((u) => ({ player: mapPlayer(u), role: proto.RoomRole.RoomRoleMember }))
           roomMessages.value[r.roomId] = (resp.history || []).map(mapMessage)
           roomUnread.value[r.roomId] = 0
           mainTab.value = 'messages'
@@ -984,16 +984,16 @@ export const useChatStore = defineStore('chat', () => {
     socket.send(proto.MsgId.MsgRoomLeaveReq, body)
   }
 
-  function setRoomRole(roomId: number, targetUserId: number, role: number) {
+  function setRoomRole(roomId: number, targetPlayerId: number, role: number) {
     const body = proto.RoomSetRoleReq.encode(
-      proto.RoomSetRoleReq.create({ roomId, targetUserId, role }),
+      proto.RoomSetRoleReq.create({ roomId, targetPlayerId, role }),
     ).finish()
     socket.send(proto.MsgId.MsgRoomSetRoleReq, body)
   }
 
-  function kickRoomMember(roomId: number, targetUserId: number) {
+  function kickRoomMember(roomId: number, targetPlayerId: number) {
     const body = proto.RoomKickReq.encode(
-      proto.RoomKickReq.create({ roomId, targetUserId }),
+      proto.RoomKickReq.create({ roomId, targetPlayerId }),
     ).finish()
     socket.send(proto.MsgId.MsgRoomKickReq, body)
   }
@@ -1046,11 +1046,11 @@ export const useChatStore = defineStore('chat', () => {
       ).finish()
       socket.send(proto.MsgId.MsgChatSendReq, body)
     } else {
-      const peerId = activePrivatePeer.value?.userId ?? 0
+      const peerId = activePrivatePeer.value?.playerId ?? 0
       const body = proto.ChatSendReq.encode(
         proto.ChatSendReq.create({
           channel: proto.ChatChannel.ChatChannelPrivate,
-          targetUserId: peerId,
+          targetPlayerId: peerId,
           targetUsername: conv.username,
           content,
         }),
@@ -1065,9 +1065,10 @@ export const useChatStore = defineStore('chat', () => {
     socket.send(proto.MsgId.MsgFriendDataReq, proto.FriendDataReq.encode(proto.FriendDataReq.create({})).finish())
   }
 
-  function applyFriend(targetUsername: string, groupName = '', remark = '') {
+  function applyFriend(targetUsername: string, groupName = '', remark = '', targetPlayerId = 0) {
     const body = proto.FriendApplyReq.encode(
       proto.FriendApplyReq.create({
+        targetPlayerId,
         targetUsername: targetUsername.trim(),
         groupName: groupName.trim(),
         remark: remark.trim(),
@@ -1076,16 +1077,16 @@ export const useChatStore = defineStore('chat', () => {
     socket.send(proto.MsgId.MsgFriendApplyReq, body)
   }
 
-  function handleFriendApply(applyId: string, accept: boolean, groupName = '') {
+  function handleFriendApply(fromPlayerId: number, accept: boolean, groupName = '') {
     const body = proto.FriendHandleApplyReq.encode(
-      proto.FriendHandleApplyReq.create({ applyId, accept, groupName: groupName.trim() }),
+      proto.FriendHandleApplyReq.create({ fromPlayerId, accept, groupName: groupName.trim() }),
     ).finish()
     socket.send(proto.MsgId.MsgFriendHandleApplyReq, body)
   }
 
-  function deleteFriend(targetUserId: number) {
+  function deleteFriend(targetPlayerId: number) {
     const body = proto.FriendDeleteReq.encode(
-      proto.FriendDeleteReq.create({ targetUserId }),
+      proto.FriendDeleteReq.create({ targetPlayerId }),
     ).finish()
     socket.send(proto.MsgId.MsgFriendDeleteReq, body)
   }
@@ -1111,9 +1112,9 @@ export const useChatStore = defineStore('chat', () => {
     socket.send(proto.MsgId.MsgFriendGroupDeleteReq, body)
   }
 
-  function moveFriendGroup(targetUserId: number, targetGroupName: string) {
+  function moveFriendGroup(targetPlayerId: number, targetGroupName: string) {
     const body = proto.FriendMoveGroupReq.encode(
-      proto.FriendMoveGroupReq.create({ targetUserId, targetGroupName }),
+      proto.FriendMoveGroupReq.create({ targetPlayerId, targetGroupName }),
     ).finish()
     socket.send(proto.MsgId.MsgFriendMoveGroupReq, body)
   }
@@ -1165,7 +1166,7 @@ export const useChatStore = defineStore('chat', () => {
     const onlineObj = onlineUsers.value.find((u) => u.username === name)
     const friendObj = friends.value.find((f) => f.username === name)
     return {
-      userId: onlineObj?.userId || friendObj?.userId || 0,
+      playerId: onlineObj?.playerId || friendObj?.playerId || 0,
       username: name,
       online: Boolean(onlineObj),
       gameId: onlineObj?.gameId || '',
@@ -1190,9 +1191,9 @@ export const useChatStore = defineStore('chat', () => {
 
   const myActiveRoomRole = computed<number>(() => {
     if (!selfUser.value || active.value.type !== 'room') return proto.RoomRole.RoomRoleMember
-    const mine = activeRoomMembers.value.find((m) => m.user.userId === selfUser.value?.userId)
+    const mine = activeRoomMembers.value.find((m) => m.player.playerId === selfUser.value?.playerId)
     if (mine) return mine.role
-    if (activeRoom.value && !activeRoom.value.isLobby && activeRoom.value.creatorUserId === selfUser.value.userId) {
+    if (activeRoom.value && !activeRoom.value.isLobby && activeRoom.value.creatorPlayerId === selfUser.value.playerId) {
       return proto.RoomRole.RoomRoleOwner
     }
     return proto.RoomRole.RoomRoleMember

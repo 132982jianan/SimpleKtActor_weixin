@@ -2,16 +2,16 @@ package chat.center.modules.center.model
 
 import chat.common.db.DbChatRoom
 import chat.common.nacos.NodeId
+import chat.proto.PlayerBrief
 import chat.proto.RoomBrief
 import chat.proto.RoomMemberBrief
 import chat.proto.RoomRole
-import chat.proto.UserBrief
 
 /**
  * Center 维护的全局群聊路由与管理元信息：
  * - persistedMemberIds：已加入该群的全部持久化成员（重启后保留）
  * - onlineMemberIds：当前在线成员
- * - adminUserIds：群管理员 ID 集合（群主固定为 creatorUserId）
+ * - adminPlayerIds：群管理员 ID 集合（群主固定为 creatorPlayerId）
  * - notice：群公告
  * - chatNodeId：承载该群 ChatRoomActor 的房间服节点
  */
@@ -20,24 +20,24 @@ class RoomRoute(
     val roomName: String,
     val isLobby: Boolean,
     var chatNodeId: NodeId,
-    val creatorUserId: Long,
+    val creatorPlayerId: Long,
     val creatorName: String,
     val createdAt: Long,
     var notice: String = "",
-    val adminUserIds: LinkedHashSet<Long> = linkedSetOf(),
+    val adminPlayerIds: LinkedHashSet<Long> = linkedSetOf(),
     val persistedMemberIds: LinkedHashSet<Long> = linkedSetOf(),
     val onlineMemberIds: LinkedHashSet<Long> = linkedSetOf(),
     val memberNames: MutableMap<Long, String> = linkedMapOf(),
 ) {
-    fun roleOf(userId: Long): RoomRole =
+    fun roleOf(playerId: Long): RoomRole =
         when {
-            !isLobby && creatorUserId > 0L && userId == creatorUserId -> RoomRole.RoomRoleOwner
-            adminUserIds.contains(userId) -> RoomRole.RoomRoleAdmin
+            !isLobby && creatorPlayerId > 0L && playerId == creatorPlayerId -> RoomRole.RoomRoleOwner
+            adminPlayerIds.contains(playerId) -> RoomRole.RoomRoleAdmin
             else -> RoomRole.RoomRoleMember
         }
 
-    fun isMember(userId: Long): Boolean =
-        onlineMemberIds.contains(userId) || persistedMemberIds.contains(userId)
+    fun isMember(playerId: Long): Boolean =
+        onlineMemberIds.contains(playerId) || persistedMemberIds.contains(playerId)
 
     fun toBrief(joined: Boolean): RoomBrief {
         val count = if (isLobby) {
@@ -51,7 +51,7 @@ class RoomRoute(
             .setIsLobby(isLobby)
             .setMemberCount(count)
             .setJoined(joined)
-            .setCreatorUserId(creatorUserId)
+            .setCreatorPlayerId(creatorPlayerId)
             .setCreatorName(creatorName)
             .setCreatedAt(createdAt)
             .setNotice(notice)
@@ -66,22 +66,22 @@ class RoomRoute(
             allIds.addAll(persistedMemberIds)
             allIds.addAll(onlineMemberIds)
         }
-        return allIds.map { uid ->
-            val onlineUser = onlineUsersById[uid]
-            val userBrief = onlineUser?.toBrief(online = true)
-                ?: UserBrief.newBuilder()
-                    .setUserId(uid)
-                    .setUsername(memberNames[uid] ?: "用户$uid")
+        return allIds.map { pid ->
+            val onlineUser = onlineUsersById[pid]
+            val playerBrief = onlineUser?.toBrief(online = true)
+                ?: PlayerBrief.newBuilder()
+                    .setPlayerId(pid)
+                    .setUsername(memberNames[pid] ?: "玩家$pid")
                     .setOnline(false)
                     .build()
             RoomMemberBrief.newBuilder()
-                .setUser(userBrief)
-                .setRole(roleOf(uid))
+                .setPlayer(playerBrief)
+                .setRole(roleOf(pid))
                 .build()
         }.sortedWith(
             compareByDescending<RoomMemberBrief> { it.role.number }
-                .thenByDescending { it.user.online }
-                .thenBy { it.user.userId },
+                .thenByDescending { it.player.online }
+                .thenBy { it.player.playerId },
         )
     }
 
@@ -90,12 +90,12 @@ class RoomRoute(
             _id = roomId,
             roomName = roomName,
             isLobby = isLobby,
-            creatorUserId = creatorUserId,
+            creatorPlayerId = creatorPlayerId,
             creatorName = creatorName,
             createdAt = createdAt,
             notice = notice,
-            adminUserIds = adminUserIds.toList(),
-            memberUserIds = persistedMemberIds.toList(),
+            adminPlayerIds = adminPlayerIds.toList(),
+            memberPlayerIds = persistedMemberIds.toList(),
             memberNames = memberNames.mapKeys { it.key.toString() },
         )
 }

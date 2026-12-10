@@ -67,7 +67,7 @@ object Db {
         dbChatMessage.createIndex(DbChatMessage::targetUsername)
         dbFriendProfile.createIndex(DbFriendProfile::username)
         dbMomentPost.createIndex(Indexes.descending("createdAt", "_id"))
-        dbMomentPost.createIndex(DbMomentPost::authorUserId)
+        dbMomentPost.createIndex(DbMomentPost::authorPlayerId)
 
         initialized = true
         logger.info {

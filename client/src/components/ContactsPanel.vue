@@ -22,7 +22,7 @@ const renameDraft = ref('')
 
 const selectedFriend = computed<FriendItem | null>(() => {
   if (selectedFriendId.value === null) return null
-  return store.friends.find((f) => f.userId === selectedFriendId.value) || null
+  return store.friends.find((f) => f.playerId === selectedFriendId.value) || null
 })
 
 function friendsInGroup(groupName: string): FriendItem[] {
@@ -39,8 +39,8 @@ function toggleGroup(groupName: string) {
   collapsedGroups[groupName] = !collapsedGroups[groupName]
 }
 
-function isFriend(userId: number): boolean {
-  return store.friends.some((f) => f.userId === userId)
+function isFriend(playerId: number): boolean {
+  return store.friends.some((f) => f.playerId === playerId)
 }
 
 function submitNewGroup() {
@@ -67,7 +67,7 @@ function confirmRename(oldName: string) {
 function onMoveGroup(friend: FriendItem, event: Event) {
   const target = (event.target as HTMLSelectElement).value
   if (target && target !== friend.groupName) {
-    store.moveFriendGroup(friend.userId, target)
+    store.moveFriendGroup(friend.playerId, target)
   }
 }
 </script>
@@ -190,11 +190,11 @@ function onMoveGroup(friend: FriendItem, event: Event) {
               <div v-if="friendsInGroup(group).length === 0" class="group-empty-hint">暂无好友</div>
               <button
                 v-for="f in friendsInGroup(group)"
-                :key="f.userId"
+                :key="f.playerId"
                 type="button"
                 class="contact-row"
-                :class="{ active: !showAppliesPane && selectedFriendId === f.userId }"
-                @click="showAppliesPane = false; selectedFriendId = f.userId"
+                :class="{ active: !showAppliesPane && selectedFriendId === f.playerId }"
+                @click="showAppliesPane = false; selectedFriendId = f.playerId"
               >
                 <div class="avatar-wrap">
                   <div class="avatar">{{ f.username.slice(0, 1).toUpperCase() }}</div>
@@ -233,7 +233,7 @@ function onMoveGroup(friend: FriendItem, event: Event) {
 
         <!-- 全服在线用户 -->
         <template v-else>
-          <div v-for="u in store.onlineUsers" :key="u.userId" class="online-contact-row">
+          <div v-for="u in store.onlineUsers" :key="u.playerId" class="online-contact-row">
             <div class="avatar-wrap">
               <div class="avatar">{{ u.username.slice(0, 1).toUpperCase() }}</div>
               <span class="avatar-dot dot-online" />
@@ -241,13 +241,13 @@ function onMoveGroup(friend: FriendItem, event: Event) {
             <div class="contact-meta">
               <div class="contact-name">
                 {{ u.username }}
-                <span v-if="u.userId === store.selfUser?.userId" class="self-tag">我</span>
+                <span v-if="u.playerId === store.selfUser?.playerId" class="self-tag">我</span>
               </div>
               <div class="contact-sub">{{ u.gameId || 'game' }}</div>
             </div>
-            <div v-if="u.userId !== store.selfUser?.userId" class="online-row-actions">
+            <div v-if="u.playerId !== store.selfUser?.playerId" class="online-row-actions">
               <button
-                v-if="!isFriend(u.userId)"
+                v-if="!isFriend(u.playerId)"
                 type="button"
                 class="mini-pill-btn"
                 @click="emit('open-add-friend', u.username)"
@@ -268,7 +268,7 @@ function onMoveGroup(friend: FriendItem, event: Event) {
       <div v-if="showAppliesPane" class="detail-card wide">
         <h3>新的好友申请</h3>
         <div v-if="store.incomingApplies.length === 0" class="detail-empty">暂无待处理的好友申请</div>
-        <div v-for="a in store.incomingApplies" :key="a.applyId" class="apply-card">
+        <div v-for="a in store.incomingApplies" :key="a.fromPlayerId" class="apply-card">
           <div class="avatar">{{ a.fromUsername.slice(0, 1).toUpperCase() }}</div>
           <div class="apply-info">
             <div class="apply-name">{{ a.fromUsername }}</div>
@@ -278,14 +278,14 @@ function onMoveGroup(friend: FriendItem, event: Event) {
             <button
               type="button"
               class="primary-btn compact"
-              @click="store.handleFriendApply(a.applyId, true, globalConfig.defaultFriendGroupName)"
+              @click="store.handleFriendApply(a.fromPlayerId, true, globalConfig.defaultFriendGroupName)"
             >
               同意
             </button>
             <button
               type="button"
               class="secondary-btn"
-              @click="store.handleFriendApply(a.applyId, false)"
+              @click="store.handleFriendApply(a.fromPlayerId, false)"
             >
               拒绝
             </button>
@@ -294,7 +294,7 @@ function onMoveGroup(friend: FriendItem, event: Event) {
 
         <template v-if="store.outgoingApplies.length > 0">
           <h4 class="sub-heading">我发出的申请</h4>
-          <div v-for="o in store.outgoingApplies" :key="o.applyId" class="apply-card muted">
+          <div v-for="o in store.outgoingApplies" :key="o.toPlayerId" class="apply-card muted">
             <div class="avatar">{{ o.toUsername.slice(0, 1).toUpperCase() }}</div>
             <div class="apply-info">
               <div class="apply-name">{{ o.toUsername }}</div>
@@ -338,7 +338,7 @@ function onMoveGroup(friend: FriendItem, event: Event) {
           <button
             type="button"
             class="danger-outline-btn"
-            @click="store.deleteFriend(selectedFriend.userId); selectedFriendId = null"
+            @click="store.deleteFriend(selectedFriend.playerId); selectedFriendId = null"
           >
             删除好友
           </button>

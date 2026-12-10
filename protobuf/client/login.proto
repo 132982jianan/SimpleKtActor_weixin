@@ -26,11 +26,11 @@ message LoginReq {
 message LoginResp {
   ErrorCode code = 1;                     // 错误码（ErrOk 表示登录成功）
   string message = 2;                     // 错误或状态提示信息
-  UserBrief self = 3;                     // 当前登录用户的简要信息
+  PlayerBrief self = 3;                   // 当前登录玩家的简要信息
   repeated RoomBrief rooms = 4;           // 全服群聊目录列表
-  repeated UserBrief onlineUsers = 5;     // 当前全服在线用户列表
+  repeated PlayerBrief onlinePlayers = 5; // 当前全服在线玩家列表
   repeated ChatMessage lobbyHistory = 6;  // 常驻大厅最近历史消息列表
-  repeated UserBrief lobbyMembers = 7;    // 常驻大厅当前成员列表
+  repeated PlayerBrief lobbyMembers = 7;  // 常驻大厅当前成员列表
   string accountId = 8;                   // 服务端生成的账号唯一 ID
   repeated string recentPrivatePeers = 9; // 最近有私聊记录的对方用户名列表
 }
@@ -49,10 +49,10 @@ message AccountLogoutPush {
   string message = 2;      // 强制下线提示文案
 }
 
-// 全服用户上线或下线状态广播推送
-message UserOnlinePush {
-  UserBrief user = 1; // 状态变更的用户简要信息
-  bool online = 2;    // 是否在线（true=上线 false=下线）
+// 全服玩家上线或下线状态广播推送
+message PlayerOnlinePush {
+  PlayerBrief player = 1; // 状态变更的玩家简要信息
+  bool online = 2;        // 是否在线（true=上线 false=下线）
 }
 
 //////////下面是一些结构//////////

@@ -21,9 +21,10 @@ message FriendDataResp {
 
 // 发起添加好友申请
 message FriendApplyReq {
-  string targetUsername = 1; // 目标用户名
-  string groupName = 2;      // 期望归入的好友分组名（为空则归入默认分组）
-  string remark = 3;         // 申请附带验证留言
+  int64 targetPlayerId = 1;  // 目标玩家 ID（优先按 ID 定位，为 0 时按用户名查找）
+  string targetUsername = 2; // 目标用户名（手动输入用户名申请时使用）
+  string groupName = 3;      // 期望归入的好友分组名（为空则归入默认分组）
+  string remark = 4;         // 申请附带验证留言
 }
 message FriendApplyResp {
   ErrorCode code = 1; // 错误码（ErrOk 表示申请成功）
@@ -32,9 +33,9 @@ message FriendApplyResp {
 
 // 审批好友申请（同意或拒绝）
 message FriendHandleApplyReq {
-  string applyId = 1;   // 待审批的好友申请唯一 ID
-  bool accept = 2;      // 是否同意（true=同意成为好友 false=拒绝）
-  string groupName = 3; // 同意后归入的好友分组名（为空则归入默认分组）
+  int64 fromPlayerId = 1; // 申请人玩家 ID
+  bool accept = 2;        // 是否同意（true=同意成为好友 false=拒绝）
+  string groupName = 3;   // 同意后归入的好友分组名（为空则归入默认分组）
 }
 message FriendHandleApplyResp {
   ErrorCode code = 1; // 错误码（ErrOk 表示审批成功）
@@ -43,7 +44,7 @@ message FriendHandleApplyResp {
 
 // 删除好友（双向解除）
 message FriendDeleteReq {
-  int64 targetUserId = 1; // 要删除的好友用户 ID
+  int64 targetPlayerId = 1; // 要删除的好友玩家 ID
 }
 message FriendDeleteResp {
   ErrorCode code = 1; // 错误码（ErrOk 表示删除成功）
@@ -80,7 +81,7 @@ message FriendGroupDeleteResp {
 
 // 移动好友到指定分组
 message FriendMoveGroupReq {
-  int64 targetUserId = 1;     // 目标好友用户 ID
+  int64 targetPlayerId = 1;   // 目标好友玩家 ID
   string targetGroupName = 2; // 移入的目标分组名称
 }
 message FriendMoveGroupResp {
@@ -159,7 +160,7 @@ message MomentPush {
 
 // 单个好友条目
 message FriendItem {
-  int64 userId = 1;     // 好友用户唯一 ID
+  int64 playerId = 1;   // 好友玩家唯一 ID
   string username = 2;  // 好友用户名
   string groupName = 3; // 所属好友分组名称
   bool online = 4;      // 好友当前是否在线
@@ -169,19 +170,18 @@ message FriendItem {
 
 // 好友申请条目
 message FriendApplyItem {
-  string applyId = 1;      // 好友申请唯一 ID
-  int64 fromUserId = 2;    // 申请人用户 ID
-  string fromUsername = 3; // 申请人用户名
-  int64 toUserId = 4;      // 被申请人用户 ID
-  string toUsername = 5;   // 被申请人用户名
-  string remark = 6;       // 申请附带验证留言
-  int64 createdAt = 7;     // 申请发起时间戳（毫秒）
+  int64 fromPlayerId = 1;  // 申请人玩家 ID
+  string fromUsername = 2; // 申请人用户名
+  int64 toPlayerId = 3;    // 被申请人玩家 ID
+  string toUsername = 4;   // 被申请人用户名
+  string remark = 5;       // 申请附带验证留言
+  int64 createdAt = 6;     // 申请发起时间戳（毫秒）
 }
 
 // 朋友圈评论条目
 message MomentComment {
   string commentId = 1; // 评论唯一 ID
-  int64 userId = 2;     // 评论人用户 ID
+  int64 playerId = 2;   // 评论人玩家 ID
   string username = 3;  // 评论人用户名
   string content = 4;   // 评论正文内容
   int64 createdAt = 5;  // 评论发布时间戳（毫秒）
@@ -190,10 +190,11 @@ message MomentComment {
 // 朋友圈动态条目
 message MomentPost {
   int64 postId = 1;                    // 动态唯一 ID
-  int64 authorUserId = 2;              // 发布者用户 ID
+  int64 authorPlayerId = 2;            // 发布者玩家 ID
   string authorUsername = 3;           // 发布者用户名
   string content = 4;                  // 动态正文内容
   int64 createdAt = 5;                 // 动态发布时间戳（毫秒）
   repeated string likedUsernames = 6;  // 点赞该动态的用户名列表
   repeated MomentComment comments = 7; // 该动态下的评论列表
+  repeated int64 likedPlayerIds = 8;   // 点赞该动态的玩家 ID 列表
 }

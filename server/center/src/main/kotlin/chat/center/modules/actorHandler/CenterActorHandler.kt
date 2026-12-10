@@ -7,10 +7,11 @@ import chat.common.actor.Actor
 import chat.common.actor.ActorManagerService
 import chat.common.service.IActorHandler
 import chat.common.service.SingletonFactory
-import chat.rpc.proto.ActorAnswer
+import chat.rpc.proto.ActorShutdownAnswer
 import chat.rpc.proto.ActorShutdownAsk
 import chat.rpc.proto.CenterChatHistoryAnswer
 import chat.rpc.proto.CenterChatHistoryAsk
+import chat.rpc.proto.CenterChatNodeOfflineAnswer
 import chat.rpc.proto.CenterChatNodeOfflineAsk
 import chat.rpc.proto.CenterChatSendAnswer
 import chat.rpc.proto.CenterChatSendAsk
@@ -30,6 +31,7 @@ import chat.rpc.proto.CenterFriendHandleApplyAnswer
 import chat.rpc.proto.CenterFriendHandleApplyAsk
 import chat.rpc.proto.CenterFriendMoveGroupAnswer
 import chat.rpc.proto.CenterFriendMoveGroupAsk
+import chat.rpc.proto.CenterGameOfflineAnswer
 import chat.rpc.proto.CenterGameOfflineAsk
 import chat.rpc.proto.CenterLoginAnswer
 import chat.rpc.proto.CenterLoginAsk
@@ -93,11 +95,11 @@ class CenterActorHandler : IActorHandler {
                 centerService.handleSessionDisconnected(ensureState(actor), this)
             }
 
-            protoRequestSpawn<CenterGameOfflineAsk, ActorAnswer> { actor, _ ->
+            protoRequestSpawn<CenterGameOfflineAsk, CenterGameOfflineAnswer> { actor, _ ->
                 centerService.handleGameOffline(ensureState(actor), this)
             }
 
-            protoRequestSpawn<CenterChatNodeOfflineAsk, ActorAnswer> { actor, _ ->
+            protoRequestSpawn<CenterChatNodeOfflineAsk, CenterChatNodeOfflineAnswer> { actor, _ ->
                 centerService.handleChatNodeOffline(ensureState(actor), this)
             }
 
@@ -207,9 +209,9 @@ class CenterActorHandler : IActorHandler {
                 centerService.buildSnapshot(ensureState(actor))
             }
 
-            protoRequest<ActorShutdownAsk, ActorAnswer> { actor ->
+            protoRequest<ActorShutdownAsk, ActorShutdownAnswer> { actor ->
                 actor.close()
-                ActorAnswer.newBuilder().setOk(true).build()
+                ActorShutdownAnswer.newBuilder().setOk(true).build()
             }
         }
     }

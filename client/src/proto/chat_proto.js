@@ -24,7 +24,7 @@ export const proto = $root.proto = (() => {
          * @interface IChatSendReq
          * @property {proto.ChatChannel|null} [channel] ChatSendReq channel
          * @property {number|Long|null} [roomId] ChatSendReq roomId
-         * @property {number|Long|null} [targetUserId] ChatSendReq targetUserId
+         * @property {number|Long|null} [targetPlayerId] ChatSendReq targetPlayerId
          * @property {string|null} [targetUsername] ChatSendReq targetUsername
          * @property {string|null} [content] ChatSendReq content
          */
@@ -61,12 +61,12 @@ export const proto = $root.proto = (() => {
         ChatSendReq.prototype.roomId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * ChatSendReq targetUserId.
-         * @member {number|Long} targetUserId
+         * ChatSendReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.ChatSendReq
          * @instance
          */
-        ChatSendReq.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        ChatSendReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * ChatSendReq targetUsername.
@@ -116,8 +116,8 @@ export const proto = $root.proto = (() => {
                 writer.uint32(/* id 1, wireType 0 =*/8).int32(message.channel);
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 writer.uint32(/* id 2, wireType 0 =*/16).int64(message.roomId);
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.targetPlayerId);
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 writer.uint32(/* id 4, wireType 2 =*/34).string(message.targetUsername);
             if (message.content != null && Object.hasOwnProperty.call(message, "content"))
@@ -181,7 +181,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 3: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 case 4: {
@@ -248,9 +248,9 @@ export const proto = $root.proto = (() => {
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 if (!$util.isInteger(message.roomId) && !(message.roomId && $util.isInteger(message.roomId.low) && $util.isInteger(message.roomId.high)))
                     return "roomId: integer|Long expected";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 if (!$util.isString(message.targetUsername))
                     return "targetUsername: string expected";
@@ -307,15 +307,15 @@ export const proto = $root.proto = (() => {
                     message.roomId = object.roomId;
                 else if (typeof object.roomId === "object")
                     message.roomId = new $util.LongBits(object.roomId.low >>> 0, object.roomId.high >>> 0).toNumber();
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             if (object.targetUsername != null)
                 message.targetUsername = String(object.targetUsername);
             if (object.content != null)
@@ -349,9 +349,9 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.targetUsername = "";
                 object.content = "";
             }
@@ -364,13 +364,13 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? String(message.roomId) : message.roomId;
                 else
                     object.roomId = options.longs === String ? $util.Long.prototype.toString.call(message.roomId) : options.longs === Number ? new $util.LongBits(message.roomId.low >>> 0, message.roomId.high >>> 0).toNumber() : message.roomId;
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 object.targetUsername = message.targetUsername;
             if (message.content != null && Object.hasOwnProperty.call(message, "content"))
@@ -697,7 +697,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -808,7 +808,7 @@ export const proto = $root.proto = (() => {
          * @interface IChatHistoryReq
          * @property {proto.ChatChannel|null} [channel] ChatHistoryReq channel
          * @property {number|Long|null} [roomId] ChatHistoryReq roomId
-         * @property {number|Long|null} [targetUserId] ChatHistoryReq targetUserId
+         * @property {number|Long|null} [targetPlayerId] ChatHistoryReq targetPlayerId
          * @property {string|null} [targetUsername] ChatHistoryReq targetUsername
          * @property {number|null} [limit] ChatHistoryReq limit
          */
@@ -845,12 +845,12 @@ export const proto = $root.proto = (() => {
         ChatHistoryReq.prototype.roomId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * ChatHistoryReq targetUserId.
-         * @member {number|Long} targetUserId
+         * ChatHistoryReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.ChatHistoryReq
          * @instance
          */
-        ChatHistoryReq.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        ChatHistoryReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * ChatHistoryReq targetUsername.
@@ -900,8 +900,8 @@ export const proto = $root.proto = (() => {
                 writer.uint32(/* id 1, wireType 0 =*/8).int32(message.channel);
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 writer.uint32(/* id 2, wireType 0 =*/16).int64(message.roomId);
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.targetPlayerId);
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 writer.uint32(/* id 4, wireType 2 =*/34).string(message.targetUsername);
             if (message.limit != null && Object.hasOwnProperty.call(message, "limit"))
@@ -965,7 +965,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 3: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 case 4: {
@@ -1032,9 +1032,9 @@ export const proto = $root.proto = (() => {
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 if (!$util.isInteger(message.roomId) && !(message.roomId && $util.isInteger(message.roomId.low) && $util.isInteger(message.roomId.high)))
                     return "roomId: integer|Long expected";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 if (!$util.isString(message.targetUsername))
                     return "targetUsername: string expected";
@@ -1091,15 +1091,15 @@ export const proto = $root.proto = (() => {
                     message.roomId = object.roomId;
                 else if (typeof object.roomId === "object")
                     message.roomId = new $util.LongBits(object.roomId.low >>> 0, object.roomId.high >>> 0).toNumber();
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             if (object.targetUsername != null)
                 message.targetUsername = String(object.targetUsername);
             if (object.limit != null)
@@ -1133,9 +1133,9 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.targetUsername = "";
                 object.limit = 0;
             }
@@ -1148,13 +1148,13 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? String(message.roomId) : message.roomId;
                 else
                     object.roomId = options.longs === String ? $util.Long.prototype.toString.call(message.roomId) : options.longs === Number ? new $util.LongBits(message.roomId.low >>> 0, message.roomId.high >>> 0).toNumber() : message.roomId;
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 object.targetUsername = message.targetUsername;
             if (message.limit != null && Object.hasOwnProperty.call(message, "limit"))
@@ -1203,6 +1203,7 @@ export const proto = $root.proto = (() => {
          * @property {number|Long|null} [roomId] ChatHistoryResp roomId
          * @property {string|null} [targetUsername] ChatHistoryResp targetUsername
          * @property {Array.<proto.IChatMessage>|null} [messages] ChatHistoryResp messages
+         * @property {number|Long|null} [targetPlayerId] ChatHistoryResp targetPlayerId
          */
 
         /**
@@ -1270,6 +1271,14 @@ export const proto = $root.proto = (() => {
         ChatHistoryResp.prototype.messages = $util.emptyArray;
 
         /**
+         * ChatHistoryResp targetPlayerId.
+         * @member {number|Long} targetPlayerId
+         * @memberof proto.ChatHistoryResp
+         * @instance
+         */
+        ChatHistoryResp.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
          * Creates a new ChatHistoryResp instance using the specified properties.
          * @function create
          * @memberof proto.ChatHistoryResp
@@ -1310,6 +1319,8 @@ export const proto = $root.proto = (() => {
             if (message.messages != null && message.messages.length)
                 for (let i = 0; i < message.messages.length; ++i)
                     $root.proto.ChatMessage.encode(message.messages[i], writer.uint32(/* id 6, wireType 2 =*/50).fork(), q + 1).ldelim();
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.targetPlayerId);
             return writer;
         };
 
@@ -1384,6 +1395,10 @@ export const proto = $root.proto = (() => {
                         if (!(message.messages && message.messages.length))
                             message.messages = [];
                         message.messages.push($root.proto.ChatMessage.decode(reader, reader.uint32(), undefined, long + 1));
+                        break;
+                    }
+                case 7: {
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 default:
@@ -1481,6 +1496,9 @@ export const proto = $root.proto = (() => {
                         return "messages." + error;
                 }
             }
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             return null;
         };
 
@@ -1549,7 +1567,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -1625,6 +1643,15 @@ export const proto = $root.proto = (() => {
                     message.messages[i] = $root.proto.ChatMessage.fromObject(object.messages[i], long + 1);
                 }
             }
+            if (object.targetPlayerId != null)
+                if ($util.Long)
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             return message;
         };
 
@@ -1657,6 +1684,11 @@ export const proto = $root.proto = (() => {
                 } else
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.targetUsername = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
             }
             if (message.code != null && Object.hasOwnProperty.call(message, "code"))
                 object.code = options.enums === String ? $root.proto.ErrorCode[message.code] === undefined ? message.code : $root.proto.ErrorCode[message.code] : message.code;
@@ -1678,6 +1710,13 @@ export const proto = $root.proto = (() => {
                 for (let j = 0; j < message.messages.length; ++j)
                     object.messages[j] = $root.proto.ChatMessage.toObject(message.messages[j], options, q + 1);
             }
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
+                else
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             return object;
         };
 
@@ -2262,7 +2301,7 @@ export const proto = $root.proto = (() => {
             case 150:
                 message.msgId = 150;
                 break;
-            case "MsgUserOnlinePush":
+            case "MsgPlayerOnlinePush":
             case 152:
                 message.msgId = 152;
                 break;
@@ -2576,28 +2615,58 @@ export const proto = $root.proto = (() => {
         return values;
     })();
 
-    proto.UserBrief = (function() {
+    /**
+     * ChatChannel enum.
+     * @name proto.ChatChannel
+     * @enum {number}
+     * @property {number} ChatChannelUnknown=0 ChatChannelUnknown value
+     * @property {number} ChatChannelRoom=1 ChatChannelRoom value
+     * @property {number} ChatChannelPrivate=2 ChatChannelPrivate value
+     */
+    proto.ChatChannel = (function() {
+        const valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "ChatChannelUnknown"] = 0;
+        values[valuesById[1] = "ChatChannelRoom"] = 1;
+        values[valuesById[2] = "ChatChannelPrivate"] = 2;
+        return values;
+    })();
+
+    /**
+     * ChatMessageType enum.
+     * @name proto.ChatMessageType
+     * @enum {number}
+     * @property {number} ChatMessageText=0 ChatMessageText value
+     * @property {number} ChatMessageSystem=1 ChatMessageSystem value
+     */
+    proto.ChatMessageType = (function() {
+        const valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "ChatMessageText"] = 0;
+        values[valuesById[1] = "ChatMessageSystem"] = 1;
+        return values;
+    })();
+
+    proto.PlayerBrief = (function() {
 
         /**
-         * Properties of a UserBrief.
+         * Properties of a PlayerBrief.
          * @memberof proto
-         * @interface IUserBrief
-         * @property {number|Long|null} [userId] UserBrief userId
-         * @property {string|null} [username] UserBrief username
-         * @property {string|null} [gameId] UserBrief gameId
-         * @property {boolean|null} [online] UserBrief online
-         * @property {number|Long|null} [loginTime] UserBrief loginTime
+         * @interface IPlayerBrief
+         * @property {number|Long|null} [playerId] PlayerBrief playerId
+         * @property {string|null} [username] PlayerBrief username
+         * @property {string|null} [gameId] PlayerBrief gameId
+         * @property {boolean|null} [online] PlayerBrief online
+         * @property {number|Long|null} [loginTime] PlayerBrief loginTime
          */
 
         /**
-         * Constructs a new UserBrief.
+         * Constructs a new PlayerBrief.
          * @memberof proto
-         * @classdesc Represents a UserBrief.
-         * @implements IUserBrief
+         * @classdesc Represents a PlayerBrief.
+         * @implements IPlayerBrief
          * @constructor
-         * @param {proto.IUserBrief=} [properties] Properties to set
+         * @param {proto.IPlayerBrief=} [properties] Properties to set
          */
-        function UserBrief(properties) {
+        function PlayerBrief(properties) {
             if (properties)
                 for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
                     if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -2605,75 +2674,75 @@ export const proto = $root.proto = (() => {
         }
 
         /**
-         * UserBrief userId.
-         * @member {number|Long} userId
-         * @memberof proto.UserBrief
+         * PlayerBrief playerId.
+         * @member {number|Long} playerId
+         * @memberof proto.PlayerBrief
          * @instance
          */
-        UserBrief.prototype.userId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        PlayerBrief.prototype.playerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * UserBrief username.
+         * PlayerBrief username.
          * @member {string} username
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @instance
          */
-        UserBrief.prototype.username = "";
+        PlayerBrief.prototype.username = "";
 
         /**
-         * UserBrief gameId.
+         * PlayerBrief gameId.
          * @member {string} gameId
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @instance
          */
-        UserBrief.prototype.gameId = "";
+        PlayerBrief.prototype.gameId = "";
 
         /**
-         * UserBrief online.
+         * PlayerBrief online.
          * @member {boolean} online
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @instance
          */
-        UserBrief.prototype.online = false;
+        PlayerBrief.prototype.online = false;
 
         /**
-         * UserBrief loginTime.
+         * PlayerBrief loginTime.
          * @member {number|Long} loginTime
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @instance
          */
-        UserBrief.prototype.loginTime = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        PlayerBrief.prototype.loginTime = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * Creates a new UserBrief instance using the specified properties.
+         * Creates a new PlayerBrief instance using the specified properties.
          * @function create
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
-         * @param {proto.IUserBrief=} [properties] Properties to set
-         * @returns {proto.UserBrief} UserBrief instance
+         * @param {proto.IPlayerBrief=} [properties] Properties to set
+         * @returns {proto.PlayerBrief} PlayerBrief instance
          */
-        UserBrief.create = function create(properties) {
-            return new UserBrief(properties);
+        PlayerBrief.create = function create(properties) {
+            return new PlayerBrief(properties);
         };
 
         /**
-         * Encodes the specified UserBrief message. Does not implicitly {@link proto.UserBrief.verify|verify} messages.
+         * Encodes the specified PlayerBrief message. Does not implicitly {@link proto.PlayerBrief.verify|verify} messages.
          * @function encode
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
-         * @param {proto.IUserBrief} message UserBrief message or plain object to encode
+         * @param {proto.IPlayerBrief} message PlayerBrief message or plain object to encode
          * @param {$protobuf.Writer} [writer] Writer to encode to
          * @returns {$protobuf.Writer} Writer
          */
-        UserBrief.encode = function encode(message, writer, q) {
+        PlayerBrief.encode = function encode(message, writer, q) {
             if (!writer)
                 writer = $Writer.create();
             if (q === undefined)
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.userId);
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.playerId);
             if (message.username != null && Object.hasOwnProperty.call(message, "username"))
                 writer.uint32(/* id 2, wireType 2 =*/18).string(message.username);
             if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
@@ -2686,30 +2755,30 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Encodes the specified UserBrief message, length delimited. Does not implicitly {@link proto.UserBrief.verify|verify} messages.
+         * Encodes the specified PlayerBrief message, length delimited. Does not implicitly {@link proto.PlayerBrief.verify|verify} messages.
          * @function encodeDelimited
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
-         * @param {proto.IUserBrief} message UserBrief message or plain object to encode
+         * @param {proto.IPlayerBrief} message PlayerBrief message or plain object to encode
          * @param {$protobuf.Writer} [writer] Writer to encode to
          * @returns {$protobuf.Writer} Writer
          */
-        UserBrief.encodeDelimited = function encodeDelimited(message, writer) {
+        PlayerBrief.encodeDelimited = function encodeDelimited(message, writer) {
             return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
         };
 
         /**
-         * Decodes a UserBrief message from the specified reader or buffer.
+         * Decodes a PlayerBrief message from the specified reader or buffer.
          * @function decode
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
          * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
          * @param {number} [length] Message length if known beforehand
-         * @returns {proto.UserBrief} UserBrief
+         * @returns {proto.PlayerBrief} PlayerBrief
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UserBrief.decode = function decode(reader, length, error, long) {
+        PlayerBrief.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
             if (long === undefined)
@@ -2726,14 +2795,14 @@ export const proto = $root.proto = (() => {
                 length = reader.len;
                 reader.len = end;
             }
-            message = new $root.proto.UserBrief();
+            message = new $root.proto.PlayerBrief();
             while (reader.pos < end) {
                 let tag = reader.uint32();
                 if (tag === error)
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.userId = reader.int64();
+                        message.playerId = reader.int64();
                         break;
                     }
                 case 2: {
@@ -2766,39 +2835,39 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Decodes a UserBrief message from the specified reader or buffer, length delimited.
+         * Decodes a PlayerBrief message from the specified reader or buffer, length delimited.
          * @function decodeDelimited
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
          * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.UserBrief} UserBrief
+         * @returns {proto.PlayerBrief} PlayerBrief
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UserBrief.decodeDelimited = function decodeDelimited(reader) {
+        PlayerBrief.decodeDelimited = function decodeDelimited(reader) {
             if (!(reader instanceof $Reader))
                 reader = new $Reader(reader);
             return this.decode(reader, reader.uint32());
         };
 
         /**
-         * Verifies a UserBrief message.
+         * Verifies a PlayerBrief message.
          * @function verify
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        UserBrief.verify = function verify(message, long) {
+        PlayerBrief.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
             if (long === undefined)
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                if (!$util.isInteger(message.userId) && !(message.userId && $util.isInteger(message.userId.low) && $util.isInteger(message.userId.high)))
-                    return "userId: integer|Long expected";
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                if (!$util.isInteger(message.playerId) && !(message.playerId && $util.isInteger(message.playerId.low) && $util.isInteger(message.playerId.high)))
+                    return "playerId: integer|Long expected";
             if (message.username != null && Object.hasOwnProperty.call(message, "username"))
                 if (!$util.isString(message.username))
                     return "username: string expected";
@@ -2815,32 +2884,32 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Creates a UserBrief message from a plain object. Also converts values to their respective internal types.
+         * Creates a PlayerBrief message from a plain object. Also converts values to their respective internal types.
          * @function fromObject
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
          * @param {Object.<string,*>} object Plain object
-         * @returns {proto.UserBrief} UserBrief
+         * @returns {proto.PlayerBrief} PlayerBrief
          */
-        UserBrief.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.UserBrief)
+        PlayerBrief.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.PlayerBrief)
                 return object;
             if (!$util.isObject(object))
-                throw TypeError(".proto.UserBrief: object expected");
+                throw TypeError(".proto.PlayerBrief: object expected");
             if (long === undefined)
                 long = 0;
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.UserBrief();
-            if (object.userId != null)
+            let message = new $root.proto.PlayerBrief();
+            if (object.playerId != null)
                 if ($util.Long)
-                    message.userId = $util.Long.fromValue(object.userId, false);
-                else if (typeof object.userId === "string")
-                    message.userId = parseInt(object.userId, 10);
-                else if (typeof object.userId === "number")
-                    message.userId = object.userId;
-                else if (typeof object.userId === "object")
-                    message.userId = new $util.LongBits(object.userId.low >>> 0, object.userId.high >>> 0).toNumber();
+                    message.playerId = $util.Long.fromValue(object.playerId, false);
+                else if (typeof object.playerId === "string")
+                    message.playerId = parseInt(object.playerId, 10);
+                else if (typeof object.playerId === "number")
+                    message.playerId = object.playerId;
+                else if (typeof object.playerId === "object")
+                    message.playerId = new $util.LongBits(object.playerId.low >>> 0, object.playerId.high >>> 0).toNumber();
             if (object.username != null)
                 message.username = String(object.username);
             if (object.gameId != null)
@@ -2860,15 +2929,15 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Creates a plain object from a UserBrief message. Also converts values to other types if specified.
+         * Creates a plain object from a PlayerBrief message. Also converts values to other types if specified.
          * @function toObject
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
-         * @param {proto.UserBrief} message UserBrief
+         * @param {proto.PlayerBrief} message PlayerBrief
          * @param {$protobuf.IConversionOptions} [options] Conversion options
          * @returns {Object.<string,*>} Plain object
          */
-        UserBrief.toObject = function toObject(message, options, q) {
+        PlayerBrief.toObject = function toObject(message, options, q) {
             if (!options)
                 options = {};
             if (q === undefined)
@@ -2879,9 +2948,9 @@ export const proto = $root.proto = (() => {
             if (options.defaults) {
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.userId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.playerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.userId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.playerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.username = "";
                 object.gameId = "";
                 object.online = false;
@@ -2891,13 +2960,13 @@ export const proto = $root.proto = (() => {
                 } else
                     object.loginTime = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
             }
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.userId = typeof message.userId === "number" ? BigInt(message.userId) : $util.Long.fromBits(message.userId.low >>> 0, message.userId.high >>> 0, false).toBigInt();
-                else if (typeof message.userId === "number")
-                    object.userId = options.longs === String ? String(message.userId) : message.userId;
+                    object.playerId = typeof message.playerId === "number" ? BigInt(message.playerId) : $util.Long.fromBits(message.playerId.low >>> 0, message.playerId.high >>> 0, false).toBigInt();
+                else if (typeof message.playerId === "number")
+                    object.playerId = options.longs === String ? String(message.playerId) : message.playerId;
                 else
-                    object.userId = options.longs === String ? $util.Long.prototype.toString.call(message.userId) : options.longs === Number ? new $util.LongBits(message.userId.low >>> 0, message.userId.high >>> 0).toNumber() : message.userId;
+                    object.playerId = options.longs === String ? $util.Long.prototype.toString.call(message.playerId) : options.longs === Number ? new $util.LongBits(message.playerId.low >>> 0, message.playerId.high >>> 0).toNumber() : message.playerId;
             if (message.username != null && Object.hasOwnProperty.call(message, "username"))
                 object.username = message.username;
             if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
@@ -2915,32 +2984,32 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Converts this UserBrief to JSON.
+         * Converts this PlayerBrief to JSON.
          * @function toJSON
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @instance
          * @returns {Object.<string,*>} JSON object
          */
-        UserBrief.prototype.toJSON = function toJSON() {
+        PlayerBrief.prototype.toJSON = function toJSON() {
             return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
         };
 
         /**
-         * Gets the default type url for UserBrief
+         * Gets the default type url for PlayerBrief
          * @function getTypeUrl
-         * @memberof proto.UserBrief
+         * @memberof proto.PlayerBrief
          * @static
          * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns {string} The default type url
          */
-        UserBrief.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        PlayerBrief.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === undefined) {
                 typeUrlPrefix = "type.googleapis.com";
             }
-            return typeUrlPrefix + "/proto.UserBrief";
+            return typeUrlPrefix + "/proto.PlayerBrief";
         };
 
-        return UserBrief;
+        return PlayerBrief;
     })();
 
     proto.RoomMemberBrief = (function() {
@@ -2949,7 +3018,7 @@ export const proto = $root.proto = (() => {
          * Properties of a RoomMemberBrief.
          * @memberof proto
          * @interface IRoomMemberBrief
-         * @property {proto.IUserBrief|null} [user] RoomMemberBrief user
+         * @property {proto.IPlayerBrief|null} [player] RoomMemberBrief player
          * @property {proto.RoomRole|null} [role] RoomMemberBrief role
          */
 
@@ -2969,12 +3038,12 @@ export const proto = $root.proto = (() => {
         }
 
         /**
-         * RoomMemberBrief user.
-         * @member {proto.IUserBrief|null|undefined} user
+         * RoomMemberBrief player.
+         * @member {proto.IPlayerBrief|null|undefined} player
          * @memberof proto.RoomMemberBrief
          * @instance
          */
-        RoomMemberBrief.prototype.user = null;
+        RoomMemberBrief.prototype.player = null;
 
         /**
          * RoomMemberBrief role.
@@ -3012,8 +3081,8 @@ export const proto = $root.proto = (() => {
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
-            if (message.user != null && Object.hasOwnProperty.call(message, "user"))
-                $root.proto.UserBrief.encode(message.user, writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
+            if (message.player != null && Object.hasOwnProperty.call(message, "player"))
+                $root.proto.PlayerBrief.encode(message.player, writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
             if (message.role != null && Object.hasOwnProperty.call(message, "role"))
                 writer.uint32(/* id 2, wireType 0 =*/16).int32(message.role);
             return writer;
@@ -3067,7 +3136,7 @@ export const proto = $root.proto = (() => {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.user = $root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1);
+                        message.player = $root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
@@ -3118,10 +3187,10 @@ export const proto = $root.proto = (() => {
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
-            if (message.user != null && Object.hasOwnProperty.call(message, "user")) {
-                let error = $root.proto.UserBrief.verify(message.user, long + 1);
+            if (message.player != null && Object.hasOwnProperty.call(message, "player")) {
+                let error = $root.proto.PlayerBrief.verify(message.player, long + 1);
                 if (error)
-                    return "user." + error;
+                    return "player." + error;
             }
             if (message.role != null && Object.hasOwnProperty.call(message, "role"))
                 switch (message.role) {
@@ -3153,10 +3222,10 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.RoomMemberBrief();
-            if (object.user != null) {
-                if (!$util.isObject(object.user))
-                    throw TypeError(".proto.RoomMemberBrief.user: object expected");
-                message.user = $root.proto.UserBrief.fromObject(object.user, long + 1);
+            if (object.player != null) {
+                if (!$util.isObject(object.player))
+                    throw TypeError(".proto.RoomMemberBrief.player: object expected");
+                message.player = $root.proto.PlayerBrief.fromObject(object.player, long + 1);
             }
             switch (object.role) {
             default:
@@ -3199,11 +3268,11 @@ export const proto = $root.proto = (() => {
                 throw Error("max depth exceeded");
             let object = {};
             if (options.defaults) {
-                object.user = null;
+                object.player = null;
                 object.role = options.enums === String ? "RoomRoleMember" : 0;
             }
-            if (message.user != null && Object.hasOwnProperty.call(message, "user"))
-                object.user = $root.proto.UserBrief.toObject(message.user, options, q + 1);
+            if (message.player != null && Object.hasOwnProperty.call(message, "player"))
+                object.player = $root.proto.PlayerBrief.toObject(message.player, options, q + 1);
             if (message.role != null && Object.hasOwnProperty.call(message, "role"))
                 object.role = options.enums === String ? $root.proto.RoomRole[message.role] === undefined ? message.role : $root.proto.RoomRole[message.role] : message.role;
             return object;
@@ -3249,7 +3318,7 @@ export const proto = $root.proto = (() => {
          * @property {boolean|null} [isLobby] RoomBrief isLobby
          * @property {number|null} [memberCount] RoomBrief memberCount
          * @property {boolean|null} [joined] RoomBrief joined
-         * @property {number|Long|null} [creatorUserId] RoomBrief creatorUserId
+         * @property {number|Long|null} [creatorPlayerId] RoomBrief creatorPlayerId
          * @property {string|null} [creatorName] RoomBrief creatorName
          * @property {number|Long|null} [createdAt] RoomBrief createdAt
          * @property {string|null} [notice] RoomBrief notice
@@ -3311,12 +3380,12 @@ export const proto = $root.proto = (() => {
         RoomBrief.prototype.joined = false;
 
         /**
-         * RoomBrief creatorUserId.
-         * @member {number|Long} creatorUserId
+         * RoomBrief creatorPlayerId.
+         * @member {number|Long} creatorPlayerId
          * @memberof proto.RoomBrief
          * @instance
          */
-        RoomBrief.prototype.creatorUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        RoomBrief.prototype.creatorPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * RoomBrief creatorName.
@@ -3380,8 +3449,8 @@ export const proto = $root.proto = (() => {
                 writer.uint32(/* id 4, wireType 0 =*/32).int32(message.memberCount);
             if (message.joined != null && Object.hasOwnProperty.call(message, "joined"))
                 writer.uint32(/* id 5, wireType 0 =*/40).bool(message.joined);
-            if (message.creatorUserId != null && Object.hasOwnProperty.call(message, "creatorUserId"))
-                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.creatorUserId);
+            if (message.creatorPlayerId != null && Object.hasOwnProperty.call(message, "creatorPlayerId"))
+                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.creatorPlayerId);
             if (message.creatorName != null && Object.hasOwnProperty.call(message, "creatorName"))
                 writer.uint32(/* id 7, wireType 2 =*/58).string(message.creatorName);
             if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
@@ -3459,7 +3528,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 6: {
-                        message.creatorUserId = reader.int64();
+                        message.creatorPlayerId = reader.int64();
                         break;
                     }
                 case 7: {
@@ -3533,9 +3602,9 @@ export const proto = $root.proto = (() => {
             if (message.joined != null && Object.hasOwnProperty.call(message, "joined"))
                 if (typeof message.joined !== "boolean")
                     return "joined: boolean expected";
-            if (message.creatorUserId != null && Object.hasOwnProperty.call(message, "creatorUserId"))
-                if (!$util.isInteger(message.creatorUserId) && !(message.creatorUserId && $util.isInteger(message.creatorUserId.low) && $util.isInteger(message.creatorUserId.high)))
-                    return "creatorUserId: integer|Long expected";
+            if (message.creatorPlayerId != null && Object.hasOwnProperty.call(message, "creatorPlayerId"))
+                if (!$util.isInteger(message.creatorPlayerId) && !(message.creatorPlayerId && $util.isInteger(message.creatorPlayerId.low) && $util.isInteger(message.creatorPlayerId.high)))
+                    return "creatorPlayerId: integer|Long expected";
             if (message.creatorName != null && Object.hasOwnProperty.call(message, "creatorName"))
                 if (!$util.isString(message.creatorName))
                     return "creatorName: string expected";
@@ -3583,15 +3652,15 @@ export const proto = $root.proto = (() => {
                 message.memberCount = object.memberCount | 0;
             if (object.joined != null)
                 message.joined = Boolean(object.joined);
-            if (object.creatorUserId != null)
+            if (object.creatorPlayerId != null)
                 if ($util.Long)
-                    message.creatorUserId = $util.Long.fromValue(object.creatorUserId, false);
-                else if (typeof object.creatorUserId === "string")
-                    message.creatorUserId = parseInt(object.creatorUserId, 10);
-                else if (typeof object.creatorUserId === "number")
-                    message.creatorUserId = object.creatorUserId;
-                else if (typeof object.creatorUserId === "object")
-                    message.creatorUserId = new $util.LongBits(object.creatorUserId.low >>> 0, object.creatorUserId.high >>> 0).toNumber();
+                    message.creatorPlayerId = $util.Long.fromValue(object.creatorPlayerId, false);
+                else if (typeof object.creatorPlayerId === "string")
+                    message.creatorPlayerId = parseInt(object.creatorPlayerId, 10);
+                else if (typeof object.creatorPlayerId === "number")
+                    message.creatorPlayerId = object.creatorPlayerId;
+                else if (typeof object.creatorPlayerId === "object")
+                    message.creatorPlayerId = new $util.LongBits(object.creatorPlayerId.low >>> 0, object.creatorPlayerId.high >>> 0).toNumber();
             if (object.creatorName != null)
                 message.creatorName = String(object.creatorName);
             if (object.createdAt != null)
@@ -3637,9 +3706,9 @@ export const proto = $root.proto = (() => {
                 object.joined = false;
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.creatorUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.creatorPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.creatorUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.creatorPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.creatorName = "";
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
@@ -3663,13 +3732,13 @@ export const proto = $root.proto = (() => {
                 object.memberCount = message.memberCount;
             if (message.joined != null && Object.hasOwnProperty.call(message, "joined"))
                 object.joined = message.joined;
-            if (message.creatorUserId != null && Object.hasOwnProperty.call(message, "creatorUserId"))
+            if (message.creatorPlayerId != null && Object.hasOwnProperty.call(message, "creatorPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.creatorUserId = typeof message.creatorUserId === "number" ? BigInt(message.creatorUserId) : $util.Long.fromBits(message.creatorUserId.low >>> 0, message.creatorUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.creatorUserId === "number")
-                    object.creatorUserId = options.longs === String ? String(message.creatorUserId) : message.creatorUserId;
+                    object.creatorPlayerId = typeof message.creatorPlayerId === "number" ? BigInt(message.creatorPlayerId) : $util.Long.fromBits(message.creatorPlayerId.low >>> 0, message.creatorPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.creatorPlayerId === "number")
+                    object.creatorPlayerId = options.longs === String ? String(message.creatorPlayerId) : message.creatorPlayerId;
                 else
-                    object.creatorUserId = options.longs === String ? $util.Long.prototype.toString.call(message.creatorUserId) : options.longs === Number ? new $util.LongBits(message.creatorUserId.low >>> 0, message.creatorUserId.high >>> 0).toNumber() : message.creatorUserId;
+                    object.creatorPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.creatorPlayerId) : options.longs === Number ? new $util.LongBits(message.creatorPlayerId.low >>> 0, message.creatorPlayerId.high >>> 0).toNumber() : message.creatorPlayerId;
             if (message.creatorName != null && Object.hasOwnProperty.call(message, "creatorName"))
                 object.creatorName = message.creatorName;
             if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
@@ -3713,36 +3782,6 @@ export const proto = $root.proto = (() => {
         return RoomBrief;
     })();
 
-    /**
-     * ChatChannel enum.
-     * @name proto.ChatChannel
-     * @enum {number}
-     * @property {number} ChatChannelUnknown=0 ChatChannelUnknown value
-     * @property {number} ChatChannelRoom=1 ChatChannelRoom value
-     * @property {number} ChatChannelPrivate=2 ChatChannelPrivate value
-     */
-    proto.ChatChannel = (function() {
-        const valuesById = {}, values = Object.create(valuesById);
-        values[valuesById[0] = "ChatChannelUnknown"] = 0;
-        values[valuesById[1] = "ChatChannelRoom"] = 1;
-        values[valuesById[2] = "ChatChannelPrivate"] = 2;
-        return values;
-    })();
-
-    /**
-     * ChatMessageType enum.
-     * @name proto.ChatMessageType
-     * @enum {number}
-     * @property {number} ChatMessageText=0 ChatMessageText value
-     * @property {number} ChatMessageSystem=1 ChatMessageSystem value
-     */
-    proto.ChatMessageType = (function() {
-        const valuesById = {}, values = Object.create(valuesById);
-        values[valuesById[0] = "ChatMessageText"] = 0;
-        values[valuesById[1] = "ChatMessageSystem"] = 1;
-        return values;
-    })();
-
     proto.ChatMessage = (function() {
 
         /**
@@ -3753,9 +3792,9 @@ export const proto = $root.proto = (() => {
          * @property {proto.ChatChannel|null} [channel] ChatMessage channel
          * @property {proto.ChatMessageType|null} [messageType] ChatMessage messageType
          * @property {number|Long|null} [roomId] ChatMessage roomId
-         * @property {number|Long|null} [senderId] ChatMessage senderId
+         * @property {number|Long|null} [senderPlayerId] ChatMessage senderPlayerId
          * @property {string|null} [senderName] ChatMessage senderName
-         * @property {number|Long|null} [targetUserId] ChatMessage targetUserId
+         * @property {number|Long|null} [targetPlayerId] ChatMessage targetPlayerId
          * @property {string|null} [targetUsername] ChatMessage targetUsername
          * @property {string|null} [content] ChatMessage content
          * @property {number|Long|null} [timestamp] ChatMessage timestamp
@@ -3809,12 +3848,12 @@ export const proto = $root.proto = (() => {
         ChatMessage.prototype.roomId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * ChatMessage senderId.
-         * @member {number|Long} senderId
+         * ChatMessage senderPlayerId.
+         * @member {number|Long} senderPlayerId
          * @memberof proto.ChatMessage
          * @instance
          */
-        ChatMessage.prototype.senderId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        ChatMessage.prototype.senderPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * ChatMessage senderName.
@@ -3825,12 +3864,12 @@ export const proto = $root.proto = (() => {
         ChatMessage.prototype.senderName = "";
 
         /**
-         * ChatMessage targetUserId.
-         * @member {number|Long} targetUserId
+         * ChatMessage targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.ChatMessage
          * @instance
          */
-        ChatMessage.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        ChatMessage.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * ChatMessage targetUsername.
@@ -3892,12 +3931,12 @@ export const proto = $root.proto = (() => {
                 writer.uint32(/* id 3, wireType 0 =*/24).int32(message.messageType);
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 writer.uint32(/* id 4, wireType 0 =*/32).int64(message.roomId);
-            if (message.senderId != null && Object.hasOwnProperty.call(message, "senderId"))
-                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.senderId);
+            if (message.senderPlayerId != null && Object.hasOwnProperty.call(message, "senderPlayerId"))
+                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.senderPlayerId);
             if (message.senderName != null && Object.hasOwnProperty.call(message, "senderName"))
                 writer.uint32(/* id 6, wireType 2 =*/50).string(message.senderName);
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.targetPlayerId);
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 writer.uint32(/* id 8, wireType 2 =*/66).string(message.targetUsername);
             if (message.content != null && Object.hasOwnProperty.call(message, "content"))
@@ -3971,7 +4010,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 5: {
-                        message.senderId = reader.int64();
+                        message.senderPlayerId = reader.int64();
                         break;
                     }
                 case 6: {
@@ -3979,7 +4018,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 7: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 case 8: {
@@ -4061,15 +4100,15 @@ export const proto = $root.proto = (() => {
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 if (!$util.isInteger(message.roomId) && !(message.roomId && $util.isInteger(message.roomId.low) && $util.isInteger(message.roomId.high)))
                     return "roomId: integer|Long expected";
-            if (message.senderId != null && Object.hasOwnProperty.call(message, "senderId"))
-                if (!$util.isInteger(message.senderId) && !(message.senderId && $util.isInteger(message.senderId.low) && $util.isInteger(message.senderId.high)))
-                    return "senderId: integer|Long expected";
+            if (message.senderPlayerId != null && Object.hasOwnProperty.call(message, "senderPlayerId"))
+                if (!$util.isInteger(message.senderPlayerId) && !(message.senderPlayerId && $util.isInteger(message.senderPlayerId.low) && $util.isInteger(message.senderPlayerId.high)))
+                    return "senderPlayerId: integer|Long expected";
             if (message.senderName != null && Object.hasOwnProperty.call(message, "senderName"))
                 if (!$util.isString(message.senderName))
                     return "senderName: string expected";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 if (!$util.isString(message.targetUsername))
                     return "targetUsername: string expected";
@@ -4154,26 +4193,26 @@ export const proto = $root.proto = (() => {
                     message.roomId = object.roomId;
                 else if (typeof object.roomId === "object")
                     message.roomId = new $util.LongBits(object.roomId.low >>> 0, object.roomId.high >>> 0).toNumber();
-            if (object.senderId != null)
+            if (object.senderPlayerId != null)
                 if ($util.Long)
-                    message.senderId = $util.Long.fromValue(object.senderId, false);
-                else if (typeof object.senderId === "string")
-                    message.senderId = parseInt(object.senderId, 10);
-                else if (typeof object.senderId === "number")
-                    message.senderId = object.senderId;
-                else if (typeof object.senderId === "object")
-                    message.senderId = new $util.LongBits(object.senderId.low >>> 0, object.senderId.high >>> 0).toNumber();
+                    message.senderPlayerId = $util.Long.fromValue(object.senderPlayerId, false);
+                else if (typeof object.senderPlayerId === "string")
+                    message.senderPlayerId = parseInt(object.senderPlayerId, 10);
+                else if (typeof object.senderPlayerId === "number")
+                    message.senderPlayerId = object.senderPlayerId;
+                else if (typeof object.senderPlayerId === "object")
+                    message.senderPlayerId = new $util.LongBits(object.senderPlayerId.low >>> 0, object.senderPlayerId.high >>> 0).toNumber();
             if (object.senderName != null)
                 message.senderName = String(object.senderName);
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             if (object.targetUsername != null)
                 message.targetUsername = String(object.targetUsername);
             if (object.content != null)
@@ -4222,15 +4261,15 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.senderId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.senderPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.senderId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.senderPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.senderName = "";
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.targetUsername = "";
                 object.content = "";
                 if ($util.Long) {
@@ -4257,22 +4296,22 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? String(message.roomId) : message.roomId;
                 else
                     object.roomId = options.longs === String ? $util.Long.prototype.toString.call(message.roomId) : options.longs === Number ? new $util.LongBits(message.roomId.low >>> 0, message.roomId.high >>> 0).toNumber() : message.roomId;
-            if (message.senderId != null && Object.hasOwnProperty.call(message, "senderId"))
+            if (message.senderPlayerId != null && Object.hasOwnProperty.call(message, "senderPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.senderId = typeof message.senderId === "number" ? BigInt(message.senderId) : $util.Long.fromBits(message.senderId.low >>> 0, message.senderId.high >>> 0, false).toBigInt();
-                else if (typeof message.senderId === "number")
-                    object.senderId = options.longs === String ? String(message.senderId) : message.senderId;
+                    object.senderPlayerId = typeof message.senderPlayerId === "number" ? BigInt(message.senderPlayerId) : $util.Long.fromBits(message.senderPlayerId.low >>> 0, message.senderPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.senderPlayerId === "number")
+                    object.senderPlayerId = options.longs === String ? String(message.senderPlayerId) : message.senderPlayerId;
                 else
-                    object.senderId = options.longs === String ? $util.Long.prototype.toString.call(message.senderId) : options.longs === Number ? new $util.LongBits(message.senderId.low >>> 0, message.senderId.high >>> 0).toNumber() : message.senderId;
+                    object.senderPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.senderPlayerId) : options.longs === Number ? new $util.LongBits(message.senderPlayerId.low >>> 0, message.senderPlayerId.high >>> 0).toNumber() : message.senderPlayerId;
             if (message.senderName != null && Object.hasOwnProperty.call(message, "senderName"))
                 object.senderName = message.senderName;
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 object.targetUsername = message.targetUsername;
             if (message.content != null && Object.hasOwnProperty.call(message, "content"))
@@ -4328,7 +4367,7 @@ export const proto = $root.proto = (() => {
      * @property {number} MsgLogoutReq=105 MsgLogoutReq value
      * @property {number} MsgLogoutResp=106 MsgLogoutResp value
      * @property {number} MsgAccountLogoutPush=150 MsgAccountLogoutPush value
-     * @property {number} MsgUserOnlinePush=152 MsgUserOnlinePush value
+     * @property {number} MsgPlayerOnlinePush=152 MsgPlayerOnlinePush value
      * @property {number} MsgRoomListReq=201 MsgRoomListReq value
      * @property {number} MsgRoomListResp=202 MsgRoomListResp value
      * @property {number} MsgRoomCreateReq=203 MsgRoomCreateReq value
@@ -4392,7 +4431,7 @@ export const proto = $root.proto = (() => {
         values[valuesById[105] = "MsgLogoutReq"] = 105;
         values[valuesById[106] = "MsgLogoutResp"] = 106;
         values[valuesById[150] = "MsgAccountLogoutPush"] = 150;
-        values[valuesById[152] = "MsgUserOnlinePush"] = 152;
+        values[valuesById[152] = "MsgPlayerOnlinePush"] = 152;
         values[valuesById[201] = "MsgRoomListReq"] = 201;
         values[valuesById[202] = "MsgRoomListResp"] = 202;
         values[valuesById[203] = "MsgRoomCreateReq"] = 203;
@@ -4462,7 +4501,7 @@ export const proto = $root.proto = (() => {
      * @property {number} ErrRoomCannotLeaveLobby=2003 ErrRoomCannotLeaveLobby value
      * @property {number} ErrNotInRoom=2004 ErrNotInRoom value
      * @property {number} ErrNoPermission=2005 ErrNoPermission value
-     * @property {number} ErrTargetUserOffline=3001 ErrTargetUserOffline value
+     * @property {number} ErrTargetPlayerOffline=3001 ErrTargetPlayerOffline value
      * @property {number} ErrCannotPrivateSelf=3002 ErrCannotPrivateSelf value
      * @property {number} ErrFriendNotFound=4001 ErrFriendNotFound value
      * @property {number} ErrFriendAlready=4002 ErrFriendAlready value
@@ -4483,7 +4522,7 @@ export const proto = $root.proto = (() => {
         values[valuesById[2003] = "ErrRoomCannotLeaveLobby"] = 2003;
         values[valuesById[2004] = "ErrNotInRoom"] = 2004;
         values[valuesById[2005] = "ErrNoPermission"] = 2005;
-        values[valuesById[3001] = "ErrTargetUserOffline"] = 3001;
+        values[valuesById[3001] = "ErrTargetPlayerOffline"] = 3001;
         values[valuesById[3002] = "ErrCannotPrivateSelf"] = 3002;
         values[valuesById[4001] = "ErrFriendNotFound"] = 4001;
         values[valuesById[4002] = "ErrFriendAlready"] = 4002;
@@ -4492,825 +4531,6 @@ export const proto = $root.proto = (() => {
         values[valuesById[4005] = "ErrFriendGroupExists"] = 4005;
         values[valuesById[4006] = "ErrFriendGroupCannotDeleteDefault"] = 4006;
         return values;
-    })();
-
-    proto.FriendItem = (function() {
-
-        /**
-         * Properties of a FriendItem.
-         * @memberof proto
-         * @interface IFriendItem
-         * @property {number|Long|null} [userId] FriendItem userId
-         * @property {string|null} [username] FriendItem username
-         * @property {string|null} [groupName] FriendItem groupName
-         * @property {boolean|null} [online] FriendItem online
-         * @property {string|null} [gameId] FriendItem gameId
-         * @property {number|Long|null} [addedAt] FriendItem addedAt
-         */
-
-        /**
-         * Constructs a new FriendItem.
-         * @memberof proto
-         * @classdesc Represents a FriendItem.
-         * @implements IFriendItem
-         * @constructor
-         * @param {proto.IFriendItem=} [properties] Properties to set
-         */
-        function FriendItem(properties) {
-            if (properties)
-                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                        this[keys[i]] = properties[keys[i]];
-        }
-
-        /**
-         * FriendItem userId.
-         * @member {number|Long} userId
-         * @memberof proto.FriendItem
-         * @instance
-         */
-        FriendItem.prototype.userId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * FriendItem username.
-         * @member {string} username
-         * @memberof proto.FriendItem
-         * @instance
-         */
-        FriendItem.prototype.username = "";
-
-        /**
-         * FriendItem groupName.
-         * @member {string} groupName
-         * @memberof proto.FriendItem
-         * @instance
-         */
-        FriendItem.prototype.groupName = "";
-
-        /**
-         * FriendItem online.
-         * @member {boolean} online
-         * @memberof proto.FriendItem
-         * @instance
-         */
-        FriendItem.prototype.online = false;
-
-        /**
-         * FriendItem gameId.
-         * @member {string} gameId
-         * @memberof proto.FriendItem
-         * @instance
-         */
-        FriendItem.prototype.gameId = "";
-
-        /**
-         * FriendItem addedAt.
-         * @member {number|Long} addedAt
-         * @memberof proto.FriendItem
-         * @instance
-         */
-        FriendItem.prototype.addedAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * Creates a new FriendItem instance using the specified properties.
-         * @function create
-         * @memberof proto.FriendItem
-         * @static
-         * @param {proto.IFriendItem=} [properties] Properties to set
-         * @returns {proto.FriendItem} FriendItem instance
-         */
-        FriendItem.create = function create(properties) {
-            return new FriendItem(properties);
-        };
-
-        /**
-         * Encodes the specified FriendItem message. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
-         * @function encode
-         * @memberof proto.FriendItem
-         * @static
-         * @param {proto.IFriendItem} message FriendItem message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        FriendItem.encode = function encode(message, writer, q) {
-            if (!writer)
-                writer = $Writer.create();
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.userId);
-            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.username);
-            if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.groupName);
-            if (message.online != null && Object.hasOwnProperty.call(message, "online"))
-                writer.uint32(/* id 4, wireType 0 =*/32).bool(message.online);
-            if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.gameId);
-            if (message.addedAt != null && Object.hasOwnProperty.call(message, "addedAt"))
-                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.addedAt);
-            return writer;
-        };
-
-        /**
-         * Encodes the specified FriendItem message, length delimited. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
-         * @function encodeDelimited
-         * @memberof proto.FriendItem
-         * @static
-         * @param {proto.IFriendItem} message FriendItem message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        FriendItem.encodeDelimited = function encodeDelimited(message, writer) {
-            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
-        };
-
-        /**
-         * Decodes a FriendItem message from the specified reader or buffer.
-         * @function decode
-         * @memberof proto.FriendItem
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @param {number} [length] Message length if known beforehand
-         * @returns {proto.FriendItem} FriendItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        FriendItem.decode = function decode(reader, length, error, long) {
-            if (!(reader instanceof $Reader))
-                reader = $Reader.create(reader);
-            if (long === undefined)
-                long = 0;
-            if (long > $Reader.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let end, message;
-            if (length === undefined)
-                end = reader.len;
-            else {
-                end = reader.pos + length;
-                if (end > reader.len)
-                    throw RangeError("index out of range");
-                length = reader.len;
-                reader.len = end;
-            }
-            message = new $root.proto.FriendItem();
-            while (reader.pos < end) {
-                let tag = reader.uint32();
-                if (tag === error)
-                    break;
-                switch (tag >>> 3) {
-                case 1: {
-                        message.userId = reader.int64();
-                        break;
-                    }
-                case 2: {
-                        message.username = reader.string();
-                        break;
-                    }
-                case 3: {
-                        message.groupName = reader.string();
-                        break;
-                    }
-                case 4: {
-                        message.online = reader.bool();
-                        break;
-                    }
-                case 5: {
-                        message.gameId = reader.string();
-                        break;
-                    }
-                case 6: {
-                        message.addedAt = reader.int64();
-                        break;
-                    }
-                default:
-                    reader.skipType(tag & 7, long);
-                    break;
-                }
-            }
-            if (length !== undefined) {
-                if (reader.pos !== end)
-                    throw RangeError("index out of range");
-                reader.len = length;
-            }
-            return message;
-        };
-
-        /**
-         * Decodes a FriendItem message from the specified reader or buffer, length delimited.
-         * @function decodeDelimited
-         * @memberof proto.FriendItem
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.FriendItem} FriendItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        FriendItem.decodeDelimited = function decodeDelimited(reader) {
-            if (!(reader instanceof $Reader))
-                reader = new $Reader(reader);
-            return this.decode(reader, reader.uint32());
-        };
-
-        /**
-         * Verifies a FriendItem message.
-         * @function verify
-         * @memberof proto.FriendItem
-         * @static
-         * @param {Object.<string,*>} message Plain object to verify
-         * @returns {string|null} `null` if valid, otherwise the reason why it is not
-         */
-        FriendItem.verify = function verify(message, long) {
-            if (typeof message !== "object" || message === null)
-                return "object expected";
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                return "maximum nesting depth exceeded";
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                if (!$util.isInteger(message.userId) && !(message.userId && $util.isInteger(message.userId.low) && $util.isInteger(message.userId.high)))
-                    return "userId: integer|Long expected";
-            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
-                if (!$util.isString(message.username))
-                    return "username: string expected";
-            if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
-                if (!$util.isString(message.groupName))
-                    return "groupName: string expected";
-            if (message.online != null && Object.hasOwnProperty.call(message, "online"))
-                if (typeof message.online !== "boolean")
-                    return "online: boolean expected";
-            if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
-                if (!$util.isString(message.gameId))
-                    return "gameId: string expected";
-            if (message.addedAt != null && Object.hasOwnProperty.call(message, "addedAt"))
-                if (!$util.isInteger(message.addedAt) && !(message.addedAt && $util.isInteger(message.addedAt.low) && $util.isInteger(message.addedAt.high)))
-                    return "addedAt: integer|Long expected";
-            return null;
-        };
-
-        /**
-         * Creates a FriendItem message from a plain object. Also converts values to their respective internal types.
-         * @function fromObject
-         * @memberof proto.FriendItem
-         * @static
-         * @param {Object.<string,*>} object Plain object
-         * @returns {proto.FriendItem} FriendItem
-         */
-        FriendItem.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.FriendItem)
-                return object;
-            if (!$util.isObject(object))
-                throw TypeError(".proto.FriendItem: object expected");
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.FriendItem();
-            if (object.userId != null)
-                if ($util.Long)
-                    message.userId = $util.Long.fromValue(object.userId, false);
-                else if (typeof object.userId === "string")
-                    message.userId = parseInt(object.userId, 10);
-                else if (typeof object.userId === "number")
-                    message.userId = object.userId;
-                else if (typeof object.userId === "object")
-                    message.userId = new $util.LongBits(object.userId.low >>> 0, object.userId.high >>> 0).toNumber();
-            if (object.username != null)
-                message.username = String(object.username);
-            if (object.groupName != null)
-                message.groupName = String(object.groupName);
-            if (object.online != null)
-                message.online = Boolean(object.online);
-            if (object.gameId != null)
-                message.gameId = String(object.gameId);
-            if (object.addedAt != null)
-                if ($util.Long)
-                    message.addedAt = $util.Long.fromValue(object.addedAt, false);
-                else if (typeof object.addedAt === "string")
-                    message.addedAt = parseInt(object.addedAt, 10);
-                else if (typeof object.addedAt === "number")
-                    message.addedAt = object.addedAt;
-                else if (typeof object.addedAt === "object")
-                    message.addedAt = new $util.LongBits(object.addedAt.low >>> 0, object.addedAt.high >>> 0).toNumber();
-            return message;
-        };
-
-        /**
-         * Creates a plain object from a FriendItem message. Also converts values to other types if specified.
-         * @function toObject
-         * @memberof proto.FriendItem
-         * @static
-         * @param {proto.FriendItem} message FriendItem
-         * @param {$protobuf.IConversionOptions} [options] Conversion options
-         * @returns {Object.<string,*>} Plain object
-         */
-        FriendItem.toObject = function toObject(message, options, q) {
-            if (!options)
-                options = {};
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            let object = {};
-            if (options.defaults) {
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.userId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.userId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-                object.username = "";
-                object.groupName = "";
-                object.online = false;
-                object.gameId = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.addedAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.addedAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-            }
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.userId = typeof message.userId === "number" ? BigInt(message.userId) : $util.Long.fromBits(message.userId.low >>> 0, message.userId.high >>> 0, false).toBigInt();
-                else if (typeof message.userId === "number")
-                    object.userId = options.longs === String ? String(message.userId) : message.userId;
-                else
-                    object.userId = options.longs === String ? $util.Long.prototype.toString.call(message.userId) : options.longs === Number ? new $util.LongBits(message.userId.low >>> 0, message.userId.high >>> 0).toNumber() : message.userId;
-            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
-                object.username = message.username;
-            if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
-                object.groupName = message.groupName;
-            if (message.online != null && Object.hasOwnProperty.call(message, "online"))
-                object.online = message.online;
-            if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
-                object.gameId = message.gameId;
-            if (message.addedAt != null && Object.hasOwnProperty.call(message, "addedAt"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.addedAt = typeof message.addedAt === "number" ? BigInt(message.addedAt) : $util.Long.fromBits(message.addedAt.low >>> 0, message.addedAt.high >>> 0, false).toBigInt();
-                else if (typeof message.addedAt === "number")
-                    object.addedAt = options.longs === String ? String(message.addedAt) : message.addedAt;
-                else
-                    object.addedAt = options.longs === String ? $util.Long.prototype.toString.call(message.addedAt) : options.longs === Number ? new $util.LongBits(message.addedAt.low >>> 0, message.addedAt.high >>> 0).toNumber() : message.addedAt;
-            return object;
-        };
-
-        /**
-         * Converts this FriendItem to JSON.
-         * @function toJSON
-         * @memberof proto.FriendItem
-         * @instance
-         * @returns {Object.<string,*>} JSON object
-         */
-        FriendItem.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-        };
-
-        /**
-         * Gets the default type url for FriendItem
-         * @function getTypeUrl
-         * @memberof proto.FriendItem
-         * @static
-         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns {string} The default type url
-         */
-        FriendItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-            if (typeUrlPrefix === undefined) {
-                typeUrlPrefix = "type.googleapis.com";
-            }
-            return typeUrlPrefix + "/proto.FriendItem";
-        };
-
-        return FriendItem;
-    })();
-
-    proto.FriendApplyItem = (function() {
-
-        /**
-         * Properties of a FriendApplyItem.
-         * @memberof proto
-         * @interface IFriendApplyItem
-         * @property {string|null} [applyId] FriendApplyItem applyId
-         * @property {number|Long|null} [fromUserId] FriendApplyItem fromUserId
-         * @property {string|null} [fromUsername] FriendApplyItem fromUsername
-         * @property {number|Long|null} [toUserId] FriendApplyItem toUserId
-         * @property {string|null} [toUsername] FriendApplyItem toUsername
-         * @property {string|null} [remark] FriendApplyItem remark
-         * @property {number|Long|null} [createdAt] FriendApplyItem createdAt
-         */
-
-        /**
-         * Constructs a new FriendApplyItem.
-         * @memberof proto
-         * @classdesc Represents a FriendApplyItem.
-         * @implements IFriendApplyItem
-         * @constructor
-         * @param {proto.IFriendApplyItem=} [properties] Properties to set
-         */
-        function FriendApplyItem(properties) {
-            if (properties)
-                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                        this[keys[i]] = properties[keys[i]];
-        }
-
-        /**
-         * FriendApplyItem applyId.
-         * @member {string} applyId
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.applyId = "";
-
-        /**
-         * FriendApplyItem fromUserId.
-         * @member {number|Long} fromUserId
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.fromUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * FriendApplyItem fromUsername.
-         * @member {string} fromUsername
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.fromUsername = "";
-
-        /**
-         * FriendApplyItem toUserId.
-         * @member {number|Long} toUserId
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.toUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * FriendApplyItem toUsername.
-         * @member {string} toUsername
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.toUsername = "";
-
-        /**
-         * FriendApplyItem remark.
-         * @member {string} remark
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.remark = "";
-
-        /**
-         * FriendApplyItem createdAt.
-         * @member {number|Long} createdAt
-         * @memberof proto.FriendApplyItem
-         * @instance
-         */
-        FriendApplyItem.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * Creates a new FriendApplyItem instance using the specified properties.
-         * @function create
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {proto.IFriendApplyItem=} [properties] Properties to set
-         * @returns {proto.FriendApplyItem} FriendApplyItem instance
-         */
-        FriendApplyItem.create = function create(properties) {
-            return new FriendApplyItem(properties);
-        };
-
-        /**
-         * Encodes the specified FriendApplyItem message. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
-         * @function encode
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {proto.IFriendApplyItem} message FriendApplyItem message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        FriendApplyItem.encode = function encode(message, writer, q) {
-            if (!writer)
-                writer = $Writer.create();
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            if (message.applyId != null && Object.hasOwnProperty.call(message, "applyId"))
-                writer.uint32(/* id 1, wireType 2 =*/10).string(message.applyId);
-            if (message.fromUserId != null && Object.hasOwnProperty.call(message, "fromUserId"))
-                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.fromUserId);
-            if (message.fromUsername != null && Object.hasOwnProperty.call(message, "fromUsername"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.fromUsername);
-            if (message.toUserId != null && Object.hasOwnProperty.call(message, "toUserId"))
-                writer.uint32(/* id 4, wireType 0 =*/32).int64(message.toUserId);
-            if (message.toUsername != null && Object.hasOwnProperty.call(message, "toUsername"))
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.toUsername);
-            if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
-                writer.uint32(/* id 6, wireType 2 =*/50).string(message.remark);
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                writer.uint32(/* id 7, wireType 0 =*/56).int64(message.createdAt);
-            return writer;
-        };
-
-        /**
-         * Encodes the specified FriendApplyItem message, length delimited. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
-         * @function encodeDelimited
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {proto.IFriendApplyItem} message FriendApplyItem message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        FriendApplyItem.encodeDelimited = function encodeDelimited(message, writer) {
-            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
-        };
-
-        /**
-         * Decodes a FriendApplyItem message from the specified reader or buffer.
-         * @function decode
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @param {number} [length] Message length if known beforehand
-         * @returns {proto.FriendApplyItem} FriendApplyItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        FriendApplyItem.decode = function decode(reader, length, error, long) {
-            if (!(reader instanceof $Reader))
-                reader = $Reader.create(reader);
-            if (long === undefined)
-                long = 0;
-            if (long > $Reader.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let end, message;
-            if (length === undefined)
-                end = reader.len;
-            else {
-                end = reader.pos + length;
-                if (end > reader.len)
-                    throw RangeError("index out of range");
-                length = reader.len;
-                reader.len = end;
-            }
-            message = new $root.proto.FriendApplyItem();
-            while (reader.pos < end) {
-                let tag = reader.uint32();
-                if (tag === error)
-                    break;
-                switch (tag >>> 3) {
-                case 1: {
-                        message.applyId = reader.string();
-                        break;
-                    }
-                case 2: {
-                        message.fromUserId = reader.int64();
-                        break;
-                    }
-                case 3: {
-                        message.fromUsername = reader.string();
-                        break;
-                    }
-                case 4: {
-                        message.toUserId = reader.int64();
-                        break;
-                    }
-                case 5: {
-                        message.toUsername = reader.string();
-                        break;
-                    }
-                case 6: {
-                        message.remark = reader.string();
-                        break;
-                    }
-                case 7: {
-                        message.createdAt = reader.int64();
-                        break;
-                    }
-                default:
-                    reader.skipType(tag & 7, long);
-                    break;
-                }
-            }
-            if (length !== undefined) {
-                if (reader.pos !== end)
-                    throw RangeError("index out of range");
-                reader.len = length;
-            }
-            return message;
-        };
-
-        /**
-         * Decodes a FriendApplyItem message from the specified reader or buffer, length delimited.
-         * @function decodeDelimited
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.FriendApplyItem} FriendApplyItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        FriendApplyItem.decodeDelimited = function decodeDelimited(reader) {
-            if (!(reader instanceof $Reader))
-                reader = new $Reader(reader);
-            return this.decode(reader, reader.uint32());
-        };
-
-        /**
-         * Verifies a FriendApplyItem message.
-         * @function verify
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {Object.<string,*>} message Plain object to verify
-         * @returns {string|null} `null` if valid, otherwise the reason why it is not
-         */
-        FriendApplyItem.verify = function verify(message, long) {
-            if (typeof message !== "object" || message === null)
-                return "object expected";
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                return "maximum nesting depth exceeded";
-            if (message.applyId != null && Object.hasOwnProperty.call(message, "applyId"))
-                if (!$util.isString(message.applyId))
-                    return "applyId: string expected";
-            if (message.fromUserId != null && Object.hasOwnProperty.call(message, "fromUserId"))
-                if (!$util.isInteger(message.fromUserId) && !(message.fromUserId && $util.isInteger(message.fromUserId.low) && $util.isInteger(message.fromUserId.high)))
-                    return "fromUserId: integer|Long expected";
-            if (message.fromUsername != null && Object.hasOwnProperty.call(message, "fromUsername"))
-                if (!$util.isString(message.fromUsername))
-                    return "fromUsername: string expected";
-            if (message.toUserId != null && Object.hasOwnProperty.call(message, "toUserId"))
-                if (!$util.isInteger(message.toUserId) && !(message.toUserId && $util.isInteger(message.toUserId.low) && $util.isInteger(message.toUserId.high)))
-                    return "toUserId: integer|Long expected";
-            if (message.toUsername != null && Object.hasOwnProperty.call(message, "toUsername"))
-                if (!$util.isString(message.toUsername))
-                    return "toUsername: string expected";
-            if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
-                if (!$util.isString(message.remark))
-                    return "remark: string expected";
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
-                    return "createdAt: integer|Long expected";
-            return null;
-        };
-
-        /**
-         * Creates a FriendApplyItem message from a plain object. Also converts values to their respective internal types.
-         * @function fromObject
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {Object.<string,*>} object Plain object
-         * @returns {proto.FriendApplyItem} FriendApplyItem
-         */
-        FriendApplyItem.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.FriendApplyItem)
-                return object;
-            if (!$util.isObject(object))
-                throw TypeError(".proto.FriendApplyItem: object expected");
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.FriendApplyItem();
-            if (object.applyId != null)
-                message.applyId = String(object.applyId);
-            if (object.fromUserId != null)
-                if ($util.Long)
-                    message.fromUserId = $util.Long.fromValue(object.fromUserId, false);
-                else if (typeof object.fromUserId === "string")
-                    message.fromUserId = parseInt(object.fromUserId, 10);
-                else if (typeof object.fromUserId === "number")
-                    message.fromUserId = object.fromUserId;
-                else if (typeof object.fromUserId === "object")
-                    message.fromUserId = new $util.LongBits(object.fromUserId.low >>> 0, object.fromUserId.high >>> 0).toNumber();
-            if (object.fromUsername != null)
-                message.fromUsername = String(object.fromUsername);
-            if (object.toUserId != null)
-                if ($util.Long)
-                    message.toUserId = $util.Long.fromValue(object.toUserId, false);
-                else if (typeof object.toUserId === "string")
-                    message.toUserId = parseInt(object.toUserId, 10);
-                else if (typeof object.toUserId === "number")
-                    message.toUserId = object.toUserId;
-                else if (typeof object.toUserId === "object")
-                    message.toUserId = new $util.LongBits(object.toUserId.low >>> 0, object.toUserId.high >>> 0).toNumber();
-            if (object.toUsername != null)
-                message.toUsername = String(object.toUsername);
-            if (object.remark != null)
-                message.remark = String(object.remark);
-            if (object.createdAt != null)
-                if ($util.Long)
-                    message.createdAt = $util.Long.fromValue(object.createdAt, false);
-                else if (typeof object.createdAt === "string")
-                    message.createdAt = parseInt(object.createdAt, 10);
-                else if (typeof object.createdAt === "number")
-                    message.createdAt = object.createdAt;
-                else if (typeof object.createdAt === "object")
-                    message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
-            return message;
-        };
-
-        /**
-         * Creates a plain object from a FriendApplyItem message. Also converts values to other types if specified.
-         * @function toObject
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {proto.FriendApplyItem} message FriendApplyItem
-         * @param {$protobuf.IConversionOptions} [options] Conversion options
-         * @returns {Object.<string,*>} Plain object
-         */
-        FriendApplyItem.toObject = function toObject(message, options, q) {
-            if (!options)
-                options = {};
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            let object = {};
-            if (options.defaults) {
-                object.applyId = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.fromUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.fromUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-                object.fromUsername = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.toUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.toUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-                object.toUsername = "";
-                object.remark = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-            }
-            if (message.applyId != null && Object.hasOwnProperty.call(message, "applyId"))
-                object.applyId = message.applyId;
-            if (message.fromUserId != null && Object.hasOwnProperty.call(message, "fromUserId"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.fromUserId = typeof message.fromUserId === "number" ? BigInt(message.fromUserId) : $util.Long.fromBits(message.fromUserId.low >>> 0, message.fromUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.fromUserId === "number")
-                    object.fromUserId = options.longs === String ? String(message.fromUserId) : message.fromUserId;
-                else
-                    object.fromUserId = options.longs === String ? $util.Long.prototype.toString.call(message.fromUserId) : options.longs === Number ? new $util.LongBits(message.fromUserId.low >>> 0, message.fromUserId.high >>> 0).toNumber() : message.fromUserId;
-            if (message.fromUsername != null && Object.hasOwnProperty.call(message, "fromUsername"))
-                object.fromUsername = message.fromUsername;
-            if (message.toUserId != null && Object.hasOwnProperty.call(message, "toUserId"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.toUserId = typeof message.toUserId === "number" ? BigInt(message.toUserId) : $util.Long.fromBits(message.toUserId.low >>> 0, message.toUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.toUserId === "number")
-                    object.toUserId = options.longs === String ? String(message.toUserId) : message.toUserId;
-                else
-                    object.toUserId = options.longs === String ? $util.Long.prototype.toString.call(message.toUserId) : options.longs === Number ? new $util.LongBits(message.toUserId.low >>> 0, message.toUserId.high >>> 0).toNumber() : message.toUserId;
-            if (message.toUsername != null && Object.hasOwnProperty.call(message, "toUsername"))
-                object.toUsername = message.toUsername;
-            if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
-                object.remark = message.remark;
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
-                else if (typeof message.createdAt === "number")
-                    object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
-                else
-                    object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
-            return object;
-        };
-
-        /**
-         * Converts this FriendApplyItem to JSON.
-         * @function toJSON
-         * @memberof proto.FriendApplyItem
-         * @instance
-         * @returns {Object.<string,*>} JSON object
-         */
-        FriendApplyItem.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-        };
-
-        /**
-         * Gets the default type url for FriendApplyItem
-         * @function getTypeUrl
-         * @memberof proto.FriendApplyItem
-         * @static
-         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns {string} The default type url
-         */
-        FriendApplyItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-            if (typeUrlPrefix === undefined) {
-                typeUrlPrefix = "type.googleapis.com";
-            }
-            return typeUrlPrefix + "/proto.FriendApplyItem";
-        };
-
-        return FriendApplyItem;
     })();
 
     proto.FriendDataReq = (function() {
@@ -5897,7 +5117,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -6061,6 +5281,7 @@ export const proto = $root.proto = (() => {
          * Properties of a FriendApplyReq.
          * @memberof proto
          * @interface IFriendApplyReq
+         * @property {number|Long|null} [targetPlayerId] FriendApplyReq targetPlayerId
          * @property {string|null} [targetUsername] FriendApplyReq targetUsername
          * @property {string|null} [groupName] FriendApplyReq groupName
          * @property {string|null} [remark] FriendApplyReq remark
@@ -6080,6 +5301,14 @@ export const proto = $root.proto = (() => {
                     if (properties[keys[i]] != null && keys[i] !== "__proto__")
                         this[keys[i]] = properties[keys[i]];
         }
+
+        /**
+         * FriendApplyReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
+         * @memberof proto.FriendApplyReq
+         * @instance
+         */
+        FriendApplyReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * FriendApplyReq targetUsername.
@@ -6133,12 +5362,14 @@ export const proto = $root.proto = (() => {
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.targetPlayerId);
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
-                writer.uint32(/* id 1, wireType 2 =*/10).string(message.targetUsername);
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.targetUsername);
             if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
-                writer.uint32(/* id 2, wireType 2 =*/18).string(message.groupName);
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.groupName);
             if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.remark);
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.remark);
             return writer;
         };
 
@@ -6190,14 +5421,18 @@ export const proto = $root.proto = (() => {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.targetUsername = reader.string();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 case 2: {
-                        message.groupName = reader.string();
+                        message.targetUsername = reader.string();
                         break;
                     }
                 case 3: {
+                        message.groupName = reader.string();
+                        break;
+                    }
+                case 4: {
                         message.remark = reader.string();
                         break;
                     }
@@ -6245,6 +5480,9 @@ export const proto = $root.proto = (() => {
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 if (!$util.isString(message.targetUsername))
                     return "targetUsername: string expected";
@@ -6275,6 +5513,15 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.FriendApplyReq();
+            if (object.targetPlayerId != null)
+                if ($util.Long)
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             if (object.targetUsername != null)
                 message.targetUsername = String(object.targetUsername);
             if (object.groupName != null)
@@ -6302,10 +5549,22 @@ export const proto = $root.proto = (() => {
                 throw Error("max depth exceeded");
             let object = {};
             if (options.defaults) {
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.targetUsername = "";
                 object.groupName = "";
                 object.remark = "";
             }
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
+                else
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             if (message.targetUsername != null && Object.hasOwnProperty.call(message, "targetUsername"))
                 object.targetUsername = message.targetUsername;
             if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
@@ -6614,7 +5873,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -6715,7 +5974,7 @@ export const proto = $root.proto = (() => {
          * Properties of a FriendHandleApplyReq.
          * @memberof proto
          * @interface IFriendHandleApplyReq
-         * @property {string|null} [applyId] FriendHandleApplyReq applyId
+         * @property {number|Long|null} [fromPlayerId] FriendHandleApplyReq fromPlayerId
          * @property {boolean|null} [accept] FriendHandleApplyReq accept
          * @property {string|null} [groupName] FriendHandleApplyReq groupName
          */
@@ -6736,12 +5995,12 @@ export const proto = $root.proto = (() => {
         }
 
         /**
-         * FriendHandleApplyReq applyId.
-         * @member {string} applyId
+         * FriendHandleApplyReq fromPlayerId.
+         * @member {number|Long} fromPlayerId
          * @memberof proto.FriendHandleApplyReq
          * @instance
          */
-        FriendHandleApplyReq.prototype.applyId = "";
+        FriendHandleApplyReq.prototype.fromPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * FriendHandleApplyReq accept.
@@ -6787,8 +6046,8 @@ export const proto = $root.proto = (() => {
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
-            if (message.applyId != null && Object.hasOwnProperty.call(message, "applyId"))
-                writer.uint32(/* id 1, wireType 2 =*/10).string(message.applyId);
+            if (message.fromPlayerId != null && Object.hasOwnProperty.call(message, "fromPlayerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.fromPlayerId);
             if (message.accept != null && Object.hasOwnProperty.call(message, "accept"))
                 writer.uint32(/* id 2, wireType 0 =*/16).bool(message.accept);
             if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
@@ -6844,7 +6103,7 @@ export const proto = $root.proto = (() => {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.applyId = reader.string();
+                        message.fromPlayerId = reader.int64();
                         break;
                     }
                 case 2: {
@@ -6899,9 +6158,9 @@ export const proto = $root.proto = (() => {
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
-            if (message.applyId != null && Object.hasOwnProperty.call(message, "applyId"))
-                if (!$util.isString(message.applyId))
-                    return "applyId: string expected";
+            if (message.fromPlayerId != null && Object.hasOwnProperty.call(message, "fromPlayerId"))
+                if (!$util.isInteger(message.fromPlayerId) && !(message.fromPlayerId && $util.isInteger(message.fromPlayerId.low) && $util.isInteger(message.fromPlayerId.high)))
+                    return "fromPlayerId: integer|Long expected";
             if (message.accept != null && Object.hasOwnProperty.call(message, "accept"))
                 if (typeof message.accept !== "boolean")
                     return "accept: boolean expected";
@@ -6929,8 +6188,15 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.FriendHandleApplyReq();
-            if (object.applyId != null)
-                message.applyId = String(object.applyId);
+            if (object.fromPlayerId != null)
+                if ($util.Long)
+                    message.fromPlayerId = $util.Long.fromValue(object.fromPlayerId, false);
+                else if (typeof object.fromPlayerId === "string")
+                    message.fromPlayerId = parseInt(object.fromPlayerId, 10);
+                else if (typeof object.fromPlayerId === "number")
+                    message.fromPlayerId = object.fromPlayerId;
+                else if (typeof object.fromPlayerId === "object")
+                    message.fromPlayerId = new $util.LongBits(object.fromPlayerId.low >>> 0, object.fromPlayerId.high >>> 0).toNumber();
             if (object.accept != null)
                 message.accept = Boolean(object.accept);
             if (object.groupName != null)
@@ -6956,12 +6222,21 @@ export const proto = $root.proto = (() => {
                 throw Error("max depth exceeded");
             let object = {};
             if (options.defaults) {
-                object.applyId = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.fromPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.fromPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.accept = false;
                 object.groupName = "";
             }
-            if (message.applyId != null && Object.hasOwnProperty.call(message, "applyId"))
-                object.applyId = message.applyId;
+            if (message.fromPlayerId != null && Object.hasOwnProperty.call(message, "fromPlayerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.fromPlayerId = typeof message.fromPlayerId === "number" ? BigInt(message.fromPlayerId) : $util.Long.fromBits(message.fromPlayerId.low >>> 0, message.fromPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.fromPlayerId === "number")
+                    object.fromPlayerId = options.longs === String ? String(message.fromPlayerId) : message.fromPlayerId;
+                else
+                    object.fromPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.fromPlayerId) : options.longs === Number ? new $util.LongBits(message.fromPlayerId.low >>> 0, message.fromPlayerId.high >>> 0).toNumber() : message.fromPlayerId;
             if (message.accept != null && Object.hasOwnProperty.call(message, "accept"))
                 object.accept = message.accept;
             if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
@@ -7268,7 +6543,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -7369,7 +6644,7 @@ export const proto = $root.proto = (() => {
          * Properties of a FriendDeleteReq.
          * @memberof proto
          * @interface IFriendDeleteReq
-         * @property {number|Long|null} [targetUserId] FriendDeleteReq targetUserId
+         * @property {number|Long|null} [targetPlayerId] FriendDeleteReq targetPlayerId
          */
 
         /**
@@ -7388,12 +6663,12 @@ export const proto = $root.proto = (() => {
         }
 
         /**
-         * FriendDeleteReq targetUserId.
-         * @member {number|Long} targetUserId
+         * FriendDeleteReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.FriendDeleteReq
          * @instance
          */
-        FriendDeleteReq.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        FriendDeleteReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * Creates a new FriendDeleteReq instance using the specified properties.
@@ -7423,8 +6698,8 @@ export const proto = $root.proto = (() => {
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.targetPlayerId);
             return writer;
         };
 
@@ -7476,7 +6751,7 @@ export const proto = $root.proto = (() => {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 default:
@@ -7523,9 +6798,9 @@ export const proto = $root.proto = (() => {
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             return null;
         };
 
@@ -7547,15 +6822,15 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.FriendDeleteReq();
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             return message;
         };
 
@@ -7579,16 +6854,16 @@ export const proto = $root.proto = (() => {
             if (options.defaults)
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             return object;
         };
 
@@ -7891,7 +7166,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -8498,7 +7773,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -9129,7 +8404,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -9736,7 +9011,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -9837,7 +9112,7 @@ export const proto = $root.proto = (() => {
          * Properties of a FriendMoveGroupReq.
          * @memberof proto
          * @interface IFriendMoveGroupReq
-         * @property {number|Long|null} [targetUserId] FriendMoveGroupReq targetUserId
+         * @property {number|Long|null} [targetPlayerId] FriendMoveGroupReq targetPlayerId
          * @property {string|null} [targetGroupName] FriendMoveGroupReq targetGroupName
          */
 
@@ -9857,12 +9132,12 @@ export const proto = $root.proto = (() => {
         }
 
         /**
-         * FriendMoveGroupReq targetUserId.
-         * @member {number|Long} targetUserId
+         * FriendMoveGroupReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.FriendMoveGroupReq
          * @instance
          */
-        FriendMoveGroupReq.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        FriendMoveGroupReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * FriendMoveGroupReq targetGroupName.
@@ -9900,8 +9175,8 @@ export const proto = $root.proto = (() => {
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.targetPlayerId);
             if (message.targetGroupName != null && Object.hasOwnProperty.call(message, "targetGroupName"))
                 writer.uint32(/* id 2, wireType 2 =*/18).string(message.targetGroupName);
             return writer;
@@ -9955,7 +9230,7 @@ export const proto = $root.proto = (() => {
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 case 2: {
@@ -10006,9 +9281,9 @@ export const proto = $root.proto = (() => {
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             if (message.targetGroupName != null && Object.hasOwnProperty.call(message, "targetGroupName"))
                 if (!$util.isString(message.targetGroupName))
                     return "targetGroupName: string expected";
@@ -10033,15 +9308,15 @@ export const proto = $root.proto = (() => {
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
             let message = new $root.proto.FriendMoveGroupReq();
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             if (object.targetGroupName != null)
                 message.targetGroupName = String(object.targetGroupName);
             return message;
@@ -10067,18 +9342,18 @@ export const proto = $root.proto = (() => {
             if (options.defaults) {
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.targetGroupName = "";
             }
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             if (message.targetGroupName != null && Object.hasOwnProperty.call(message, "targetGroupName"))
                 object.targetGroupName = message.targetGroupName;
             return object;
@@ -10383,7 +9658,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -10476,1256 +9751,6 @@ export const proto = $root.proto = (() => {
         };
 
         return FriendMoveGroupResp;
-    })();
-
-    proto.FriendSyncPush = (function() {
-
-        /**
-         * Properties of a FriendSyncPush.
-         * @memberof proto
-         * @interface IFriendSyncPush
-         * @property {Array.<string>|null} [groups] FriendSyncPush groups
-         * @property {Array.<proto.IFriendItem>|null} [friends] FriendSyncPush friends
-         * @property {Array.<proto.IFriendApplyItem>|null} [incomingApplies] FriendSyncPush incomingApplies
-         * @property {Array.<proto.IFriendApplyItem>|null} [outgoingApplies] FriendSyncPush outgoingApplies
-         * @property {string|null} [notice] FriendSyncPush notice
-         */
-
-        /**
-         * Constructs a new FriendSyncPush.
-         * @memberof proto
-         * @classdesc Represents a FriendSyncPush.
-         * @implements IFriendSyncPush
-         * @constructor
-         * @param {proto.IFriendSyncPush=} [properties] Properties to set
-         */
-        function FriendSyncPush(properties) {
-            this.groups = [];
-            this.friends = [];
-            this.incomingApplies = [];
-            this.outgoingApplies = [];
-            if (properties)
-                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                        this[keys[i]] = properties[keys[i]];
-        }
-
-        /**
-         * FriendSyncPush groups.
-         * @member {Array.<string>} groups
-         * @memberof proto.FriendSyncPush
-         * @instance
-         */
-        FriendSyncPush.prototype.groups = $util.emptyArray;
-
-        /**
-         * FriendSyncPush friends.
-         * @member {Array.<proto.IFriendItem>} friends
-         * @memberof proto.FriendSyncPush
-         * @instance
-         */
-        FriendSyncPush.prototype.friends = $util.emptyArray;
-
-        /**
-         * FriendSyncPush incomingApplies.
-         * @member {Array.<proto.IFriendApplyItem>} incomingApplies
-         * @memberof proto.FriendSyncPush
-         * @instance
-         */
-        FriendSyncPush.prototype.incomingApplies = $util.emptyArray;
-
-        /**
-         * FriendSyncPush outgoingApplies.
-         * @member {Array.<proto.IFriendApplyItem>} outgoingApplies
-         * @memberof proto.FriendSyncPush
-         * @instance
-         */
-        FriendSyncPush.prototype.outgoingApplies = $util.emptyArray;
-
-        /**
-         * FriendSyncPush notice.
-         * @member {string} notice
-         * @memberof proto.FriendSyncPush
-         * @instance
-         */
-        FriendSyncPush.prototype.notice = "";
-
-        /**
-         * Creates a new FriendSyncPush instance using the specified properties.
-         * @function create
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {proto.IFriendSyncPush=} [properties] Properties to set
-         * @returns {proto.FriendSyncPush} FriendSyncPush instance
-         */
-        FriendSyncPush.create = function create(properties) {
-            return new FriendSyncPush(properties);
-        };
-
-        /**
-         * Encodes the specified FriendSyncPush message. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
-         * @function encode
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {proto.IFriendSyncPush} message FriendSyncPush message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        FriendSyncPush.encode = function encode(message, writer, q) {
-            if (!writer)
-                writer = $Writer.create();
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            if (message.groups != null && message.groups.length)
-                for (let i = 0; i < message.groups.length; ++i)
-                    writer.uint32(/* id 1, wireType 2 =*/10).string(message.groups[i]);
-            if (message.friends != null && message.friends.length)
-                for (let i = 0; i < message.friends.length; ++i)
-                    $root.proto.FriendItem.encode(message.friends[i], writer.uint32(/* id 2, wireType 2 =*/18).fork(), q + 1).ldelim();
-            if (message.incomingApplies != null && message.incomingApplies.length)
-                for (let i = 0; i < message.incomingApplies.length; ++i)
-                    $root.proto.FriendApplyItem.encode(message.incomingApplies[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
-            if (message.outgoingApplies != null && message.outgoingApplies.length)
-                for (let i = 0; i < message.outgoingApplies.length; ++i)
-                    $root.proto.FriendApplyItem.encode(message.outgoingApplies[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
-            if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
-                writer.uint32(/* id 5, wireType 2 =*/42).string(message.notice);
-            return writer;
-        };
-
-        /**
-         * Encodes the specified FriendSyncPush message, length delimited. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
-         * @function encodeDelimited
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {proto.IFriendSyncPush} message FriendSyncPush message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        FriendSyncPush.encodeDelimited = function encodeDelimited(message, writer) {
-            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
-        };
-
-        /**
-         * Decodes a FriendSyncPush message from the specified reader or buffer.
-         * @function decode
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @param {number} [length] Message length if known beforehand
-         * @returns {proto.FriendSyncPush} FriendSyncPush
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        FriendSyncPush.decode = function decode(reader, length, error, long) {
-            if (!(reader instanceof $Reader))
-                reader = $Reader.create(reader);
-            if (long === undefined)
-                long = 0;
-            if (long > $Reader.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let end, message;
-            if (length === undefined)
-                end = reader.len;
-            else {
-                end = reader.pos + length;
-                if (end > reader.len)
-                    throw RangeError("index out of range");
-                length = reader.len;
-                reader.len = end;
-            }
-            message = new $root.proto.FriendSyncPush();
-            while (reader.pos < end) {
-                let tag = reader.uint32();
-                if (tag === error)
-                    break;
-                switch (tag >>> 3) {
-                case 1: {
-                        if (!(message.groups && message.groups.length))
-                            message.groups = [];
-                        message.groups.push(reader.string());
-                        break;
-                    }
-                case 2: {
-                        if (!(message.friends && message.friends.length))
-                            message.friends = [];
-                        message.friends.push($root.proto.FriendItem.decode(reader, reader.uint32(), undefined, long + 1));
-                        break;
-                    }
-                case 3: {
-                        if (!(message.incomingApplies && message.incomingApplies.length))
-                            message.incomingApplies = [];
-                        message.incomingApplies.push($root.proto.FriendApplyItem.decode(reader, reader.uint32(), undefined, long + 1));
-                        break;
-                    }
-                case 4: {
-                        if (!(message.outgoingApplies && message.outgoingApplies.length))
-                            message.outgoingApplies = [];
-                        message.outgoingApplies.push($root.proto.FriendApplyItem.decode(reader, reader.uint32(), undefined, long + 1));
-                        break;
-                    }
-                case 5: {
-                        message.notice = reader.string();
-                        break;
-                    }
-                default:
-                    reader.skipType(tag & 7, long);
-                    break;
-                }
-            }
-            if (length !== undefined) {
-                if (reader.pos !== end)
-                    throw RangeError("index out of range");
-                reader.len = length;
-            }
-            return message;
-        };
-
-        /**
-         * Decodes a FriendSyncPush message from the specified reader or buffer, length delimited.
-         * @function decodeDelimited
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.FriendSyncPush} FriendSyncPush
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        FriendSyncPush.decodeDelimited = function decodeDelimited(reader) {
-            if (!(reader instanceof $Reader))
-                reader = new $Reader(reader);
-            return this.decode(reader, reader.uint32());
-        };
-
-        /**
-         * Verifies a FriendSyncPush message.
-         * @function verify
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {Object.<string,*>} message Plain object to verify
-         * @returns {string|null} `null` if valid, otherwise the reason why it is not
-         */
-        FriendSyncPush.verify = function verify(message, long) {
-            if (typeof message !== "object" || message === null)
-                return "object expected";
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                return "maximum nesting depth exceeded";
-            if (message.groups != null && Object.hasOwnProperty.call(message, "groups")) {
-                if (!Array.isArray(message.groups))
-                    return "groups: array expected";
-                for (let i = 0; i < message.groups.length; ++i)
-                    if (!$util.isString(message.groups[i]))
-                        return "groups: string[] expected";
-            }
-            if (message.friends != null && Object.hasOwnProperty.call(message, "friends")) {
-                if (!Array.isArray(message.friends))
-                    return "friends: array expected";
-                for (let i = 0; i < message.friends.length; ++i) {
-                    let error = $root.proto.FriendItem.verify(message.friends[i], long + 1);
-                    if (error)
-                        return "friends." + error;
-                }
-            }
-            if (message.incomingApplies != null && Object.hasOwnProperty.call(message, "incomingApplies")) {
-                if (!Array.isArray(message.incomingApplies))
-                    return "incomingApplies: array expected";
-                for (let i = 0; i < message.incomingApplies.length; ++i) {
-                    let error = $root.proto.FriendApplyItem.verify(message.incomingApplies[i], long + 1);
-                    if (error)
-                        return "incomingApplies." + error;
-                }
-            }
-            if (message.outgoingApplies != null && Object.hasOwnProperty.call(message, "outgoingApplies")) {
-                if (!Array.isArray(message.outgoingApplies))
-                    return "outgoingApplies: array expected";
-                for (let i = 0; i < message.outgoingApplies.length; ++i) {
-                    let error = $root.proto.FriendApplyItem.verify(message.outgoingApplies[i], long + 1);
-                    if (error)
-                        return "outgoingApplies." + error;
-                }
-            }
-            if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
-                if (!$util.isString(message.notice))
-                    return "notice: string expected";
-            return null;
-        };
-
-        /**
-         * Creates a FriendSyncPush message from a plain object. Also converts values to their respective internal types.
-         * @function fromObject
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {Object.<string,*>} object Plain object
-         * @returns {proto.FriendSyncPush} FriendSyncPush
-         */
-        FriendSyncPush.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.FriendSyncPush)
-                return object;
-            if (!$util.isObject(object))
-                throw TypeError(".proto.FriendSyncPush: object expected");
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.FriendSyncPush();
-            if (object.groups) {
-                if (!Array.isArray(object.groups))
-                    throw TypeError(".proto.FriendSyncPush.groups: array expected");
-                message.groups = [];
-                for (let i = 0; i < object.groups.length; ++i)
-                    message.groups[i] = String(object.groups[i]);
-            }
-            if (object.friends) {
-                if (!Array.isArray(object.friends))
-                    throw TypeError(".proto.FriendSyncPush.friends: array expected");
-                message.friends = [];
-                for (let i = 0; i < object.friends.length; ++i) {
-                    if (!$util.isObject(object.friends[i]))
-                        throw TypeError(".proto.FriendSyncPush.friends: object expected");
-                    message.friends[i] = $root.proto.FriendItem.fromObject(object.friends[i], long + 1);
-                }
-            }
-            if (object.incomingApplies) {
-                if (!Array.isArray(object.incomingApplies))
-                    throw TypeError(".proto.FriendSyncPush.incomingApplies: array expected");
-                message.incomingApplies = [];
-                for (let i = 0; i < object.incomingApplies.length; ++i) {
-                    if (!$util.isObject(object.incomingApplies[i]))
-                        throw TypeError(".proto.FriendSyncPush.incomingApplies: object expected");
-                    message.incomingApplies[i] = $root.proto.FriendApplyItem.fromObject(object.incomingApplies[i], long + 1);
-                }
-            }
-            if (object.outgoingApplies) {
-                if (!Array.isArray(object.outgoingApplies))
-                    throw TypeError(".proto.FriendSyncPush.outgoingApplies: array expected");
-                message.outgoingApplies = [];
-                for (let i = 0; i < object.outgoingApplies.length; ++i) {
-                    if (!$util.isObject(object.outgoingApplies[i]))
-                        throw TypeError(".proto.FriendSyncPush.outgoingApplies: object expected");
-                    message.outgoingApplies[i] = $root.proto.FriendApplyItem.fromObject(object.outgoingApplies[i], long + 1);
-                }
-            }
-            if (object.notice != null)
-                message.notice = String(object.notice);
-            return message;
-        };
-
-        /**
-         * Creates a plain object from a FriendSyncPush message. Also converts values to other types if specified.
-         * @function toObject
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {proto.FriendSyncPush} message FriendSyncPush
-         * @param {$protobuf.IConversionOptions} [options] Conversion options
-         * @returns {Object.<string,*>} Plain object
-         */
-        FriendSyncPush.toObject = function toObject(message, options, q) {
-            if (!options)
-                options = {};
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            let object = {};
-            if (options.arrays || options.defaults) {
-                object.groups = [];
-                object.friends = [];
-                object.incomingApplies = [];
-                object.outgoingApplies = [];
-            }
-            if (options.defaults)
-                object.notice = "";
-            if (message.groups && message.groups.length) {
-                object.groups = [];
-                for (let j = 0; j < message.groups.length; ++j)
-                    object.groups[j] = message.groups[j];
-            }
-            if (message.friends && message.friends.length) {
-                object.friends = [];
-                for (let j = 0; j < message.friends.length; ++j)
-                    object.friends[j] = $root.proto.FriendItem.toObject(message.friends[j], options, q + 1);
-            }
-            if (message.incomingApplies && message.incomingApplies.length) {
-                object.incomingApplies = [];
-                for (let j = 0; j < message.incomingApplies.length; ++j)
-                    object.incomingApplies[j] = $root.proto.FriendApplyItem.toObject(message.incomingApplies[j], options, q + 1);
-            }
-            if (message.outgoingApplies && message.outgoingApplies.length) {
-                object.outgoingApplies = [];
-                for (let j = 0; j < message.outgoingApplies.length; ++j)
-                    object.outgoingApplies[j] = $root.proto.FriendApplyItem.toObject(message.outgoingApplies[j], options, q + 1);
-            }
-            if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
-                object.notice = message.notice;
-            return object;
-        };
-
-        /**
-         * Converts this FriendSyncPush to JSON.
-         * @function toJSON
-         * @memberof proto.FriendSyncPush
-         * @instance
-         * @returns {Object.<string,*>} JSON object
-         */
-        FriendSyncPush.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-        };
-
-        /**
-         * Gets the default type url for FriendSyncPush
-         * @function getTypeUrl
-         * @memberof proto.FriendSyncPush
-         * @static
-         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns {string} The default type url
-         */
-        FriendSyncPush.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-            if (typeUrlPrefix === undefined) {
-                typeUrlPrefix = "type.googleapis.com";
-            }
-            return typeUrlPrefix + "/proto.FriendSyncPush";
-        };
-
-        return FriendSyncPush;
-    })();
-
-    proto.MomentComment = (function() {
-
-        /**
-         * Properties of a MomentComment.
-         * @memberof proto
-         * @interface IMomentComment
-         * @property {string|null} [commentId] MomentComment commentId
-         * @property {number|Long|null} [userId] MomentComment userId
-         * @property {string|null} [username] MomentComment username
-         * @property {string|null} [content] MomentComment content
-         * @property {number|Long|null} [createdAt] MomentComment createdAt
-         */
-
-        /**
-         * Constructs a new MomentComment.
-         * @memberof proto
-         * @classdesc Represents a MomentComment.
-         * @implements IMomentComment
-         * @constructor
-         * @param {proto.IMomentComment=} [properties] Properties to set
-         */
-        function MomentComment(properties) {
-            if (properties)
-                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                        this[keys[i]] = properties[keys[i]];
-        }
-
-        /**
-         * MomentComment commentId.
-         * @member {string} commentId
-         * @memberof proto.MomentComment
-         * @instance
-         */
-        MomentComment.prototype.commentId = "";
-
-        /**
-         * MomentComment userId.
-         * @member {number|Long} userId
-         * @memberof proto.MomentComment
-         * @instance
-         */
-        MomentComment.prototype.userId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * MomentComment username.
-         * @member {string} username
-         * @memberof proto.MomentComment
-         * @instance
-         */
-        MomentComment.prototype.username = "";
-
-        /**
-         * MomentComment content.
-         * @member {string} content
-         * @memberof proto.MomentComment
-         * @instance
-         */
-        MomentComment.prototype.content = "";
-
-        /**
-         * MomentComment createdAt.
-         * @member {number|Long} createdAt
-         * @memberof proto.MomentComment
-         * @instance
-         */
-        MomentComment.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * Creates a new MomentComment instance using the specified properties.
-         * @function create
-         * @memberof proto.MomentComment
-         * @static
-         * @param {proto.IMomentComment=} [properties] Properties to set
-         * @returns {proto.MomentComment} MomentComment instance
-         */
-        MomentComment.create = function create(properties) {
-            return new MomentComment(properties);
-        };
-
-        /**
-         * Encodes the specified MomentComment message. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
-         * @function encode
-         * @memberof proto.MomentComment
-         * @static
-         * @param {proto.IMomentComment} message MomentComment message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        MomentComment.encode = function encode(message, writer, q) {
-            if (!writer)
-                writer = $Writer.create();
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
-                writer.uint32(/* id 1, wireType 2 =*/10).string(message.commentId);
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.userId);
-            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.username);
-            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                writer.uint32(/* id 4, wireType 2 =*/34).string(message.content);
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.createdAt);
-            return writer;
-        };
-
-        /**
-         * Encodes the specified MomentComment message, length delimited. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
-         * @function encodeDelimited
-         * @memberof proto.MomentComment
-         * @static
-         * @param {proto.IMomentComment} message MomentComment message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        MomentComment.encodeDelimited = function encodeDelimited(message, writer) {
-            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
-        };
-
-        /**
-         * Decodes a MomentComment message from the specified reader or buffer.
-         * @function decode
-         * @memberof proto.MomentComment
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @param {number} [length] Message length if known beforehand
-         * @returns {proto.MomentComment} MomentComment
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        MomentComment.decode = function decode(reader, length, error, long) {
-            if (!(reader instanceof $Reader))
-                reader = $Reader.create(reader);
-            if (long === undefined)
-                long = 0;
-            if (long > $Reader.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let end, message;
-            if (length === undefined)
-                end = reader.len;
-            else {
-                end = reader.pos + length;
-                if (end > reader.len)
-                    throw RangeError("index out of range");
-                length = reader.len;
-                reader.len = end;
-            }
-            message = new $root.proto.MomentComment();
-            while (reader.pos < end) {
-                let tag = reader.uint32();
-                if (tag === error)
-                    break;
-                switch (tag >>> 3) {
-                case 1: {
-                        message.commentId = reader.string();
-                        break;
-                    }
-                case 2: {
-                        message.userId = reader.int64();
-                        break;
-                    }
-                case 3: {
-                        message.username = reader.string();
-                        break;
-                    }
-                case 4: {
-                        message.content = reader.string();
-                        break;
-                    }
-                case 5: {
-                        message.createdAt = reader.int64();
-                        break;
-                    }
-                default:
-                    reader.skipType(tag & 7, long);
-                    break;
-                }
-            }
-            if (length !== undefined) {
-                if (reader.pos !== end)
-                    throw RangeError("index out of range");
-                reader.len = length;
-            }
-            return message;
-        };
-
-        /**
-         * Decodes a MomentComment message from the specified reader or buffer, length delimited.
-         * @function decodeDelimited
-         * @memberof proto.MomentComment
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.MomentComment} MomentComment
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        MomentComment.decodeDelimited = function decodeDelimited(reader) {
-            if (!(reader instanceof $Reader))
-                reader = new $Reader(reader);
-            return this.decode(reader, reader.uint32());
-        };
-
-        /**
-         * Verifies a MomentComment message.
-         * @function verify
-         * @memberof proto.MomentComment
-         * @static
-         * @param {Object.<string,*>} message Plain object to verify
-         * @returns {string|null} `null` if valid, otherwise the reason why it is not
-         */
-        MomentComment.verify = function verify(message, long) {
-            if (typeof message !== "object" || message === null)
-                return "object expected";
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                return "maximum nesting depth exceeded";
-            if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
-                if (!$util.isString(message.commentId))
-                    return "commentId: string expected";
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                if (!$util.isInteger(message.userId) && !(message.userId && $util.isInteger(message.userId.low) && $util.isInteger(message.userId.high)))
-                    return "userId: integer|Long expected";
-            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
-                if (!$util.isString(message.username))
-                    return "username: string expected";
-            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                if (!$util.isString(message.content))
-                    return "content: string expected";
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
-                    return "createdAt: integer|Long expected";
-            return null;
-        };
-
-        /**
-         * Creates a MomentComment message from a plain object. Also converts values to their respective internal types.
-         * @function fromObject
-         * @memberof proto.MomentComment
-         * @static
-         * @param {Object.<string,*>} object Plain object
-         * @returns {proto.MomentComment} MomentComment
-         */
-        MomentComment.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.MomentComment)
-                return object;
-            if (!$util.isObject(object))
-                throw TypeError(".proto.MomentComment: object expected");
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.MomentComment();
-            if (object.commentId != null)
-                message.commentId = String(object.commentId);
-            if (object.userId != null)
-                if ($util.Long)
-                    message.userId = $util.Long.fromValue(object.userId, false);
-                else if (typeof object.userId === "string")
-                    message.userId = parseInt(object.userId, 10);
-                else if (typeof object.userId === "number")
-                    message.userId = object.userId;
-                else if (typeof object.userId === "object")
-                    message.userId = new $util.LongBits(object.userId.low >>> 0, object.userId.high >>> 0).toNumber();
-            if (object.username != null)
-                message.username = String(object.username);
-            if (object.content != null)
-                message.content = String(object.content);
-            if (object.createdAt != null)
-                if ($util.Long)
-                    message.createdAt = $util.Long.fromValue(object.createdAt, false);
-                else if (typeof object.createdAt === "string")
-                    message.createdAt = parseInt(object.createdAt, 10);
-                else if (typeof object.createdAt === "number")
-                    message.createdAt = object.createdAt;
-                else if (typeof object.createdAt === "object")
-                    message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
-            return message;
-        };
-
-        /**
-         * Creates a plain object from a MomentComment message. Also converts values to other types if specified.
-         * @function toObject
-         * @memberof proto.MomentComment
-         * @static
-         * @param {proto.MomentComment} message MomentComment
-         * @param {$protobuf.IConversionOptions} [options] Conversion options
-         * @returns {Object.<string,*>} Plain object
-         */
-        MomentComment.toObject = function toObject(message, options, q) {
-            if (!options)
-                options = {};
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            let object = {};
-            if (options.defaults) {
-                object.commentId = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.userId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.userId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-                object.username = "";
-                object.content = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-            }
-            if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
-                object.commentId = message.commentId;
-            if (message.userId != null && Object.hasOwnProperty.call(message, "userId"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.userId = typeof message.userId === "number" ? BigInt(message.userId) : $util.Long.fromBits(message.userId.low >>> 0, message.userId.high >>> 0, false).toBigInt();
-                else if (typeof message.userId === "number")
-                    object.userId = options.longs === String ? String(message.userId) : message.userId;
-                else
-                    object.userId = options.longs === String ? $util.Long.prototype.toString.call(message.userId) : options.longs === Number ? new $util.LongBits(message.userId.low >>> 0, message.userId.high >>> 0).toNumber() : message.userId;
-            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
-                object.username = message.username;
-            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                object.content = message.content;
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
-                else if (typeof message.createdAt === "number")
-                    object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
-                else
-                    object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
-            return object;
-        };
-
-        /**
-         * Converts this MomentComment to JSON.
-         * @function toJSON
-         * @memberof proto.MomentComment
-         * @instance
-         * @returns {Object.<string,*>} JSON object
-         */
-        MomentComment.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-        };
-
-        /**
-         * Gets the default type url for MomentComment
-         * @function getTypeUrl
-         * @memberof proto.MomentComment
-         * @static
-         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns {string} The default type url
-         */
-        MomentComment.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-            if (typeUrlPrefix === undefined) {
-                typeUrlPrefix = "type.googleapis.com";
-            }
-            return typeUrlPrefix + "/proto.MomentComment";
-        };
-
-        return MomentComment;
-    })();
-
-    proto.MomentPost = (function() {
-
-        /**
-         * Properties of a MomentPost.
-         * @memberof proto
-         * @interface IMomentPost
-         * @property {number|Long|null} [postId] MomentPost postId
-         * @property {number|Long|null} [authorUserId] MomentPost authorUserId
-         * @property {string|null} [authorUsername] MomentPost authorUsername
-         * @property {string|null} [content] MomentPost content
-         * @property {number|Long|null} [createdAt] MomentPost createdAt
-         * @property {Array.<string>|null} [likedUsernames] MomentPost likedUsernames
-         * @property {Array.<proto.IMomentComment>|null} [comments] MomentPost comments
-         */
-
-        /**
-         * Constructs a new MomentPost.
-         * @memberof proto
-         * @classdesc Represents a MomentPost.
-         * @implements IMomentPost
-         * @constructor
-         * @param {proto.IMomentPost=} [properties] Properties to set
-         */
-        function MomentPost(properties) {
-            this.likedUsernames = [];
-            this.comments = [];
-            if (properties)
-                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
-                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
-                        this[keys[i]] = properties[keys[i]];
-        }
-
-        /**
-         * MomentPost postId.
-         * @member {number|Long} postId
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.postId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * MomentPost authorUserId.
-         * @member {number|Long} authorUserId
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.authorUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * MomentPost authorUsername.
-         * @member {string} authorUsername
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.authorUsername = "";
-
-        /**
-         * MomentPost content.
-         * @member {string} content
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.content = "";
-
-        /**
-         * MomentPost createdAt.
-         * @member {number|Long} createdAt
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
-
-        /**
-         * MomentPost likedUsernames.
-         * @member {Array.<string>} likedUsernames
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.likedUsernames = $util.emptyArray;
-
-        /**
-         * MomentPost comments.
-         * @member {Array.<proto.IMomentComment>} comments
-         * @memberof proto.MomentPost
-         * @instance
-         */
-        MomentPost.prototype.comments = $util.emptyArray;
-
-        /**
-         * Creates a new MomentPost instance using the specified properties.
-         * @function create
-         * @memberof proto.MomentPost
-         * @static
-         * @param {proto.IMomentPost=} [properties] Properties to set
-         * @returns {proto.MomentPost} MomentPost instance
-         */
-        MomentPost.create = function create(properties) {
-            return new MomentPost(properties);
-        };
-
-        /**
-         * Encodes the specified MomentPost message. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
-         * @function encode
-         * @memberof proto.MomentPost
-         * @static
-         * @param {proto.IMomentPost} message MomentPost message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        MomentPost.encode = function encode(message, writer, q) {
-            if (!writer)
-                writer = $Writer.create();
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            if (message.postId != null && Object.hasOwnProperty.call(message, "postId"))
-                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.postId);
-            if (message.authorUserId != null && Object.hasOwnProperty.call(message, "authorUserId"))
-                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.authorUserId);
-            if (message.authorUsername != null && Object.hasOwnProperty.call(message, "authorUsername"))
-                writer.uint32(/* id 3, wireType 2 =*/26).string(message.authorUsername);
-            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                writer.uint32(/* id 4, wireType 2 =*/34).string(message.content);
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.createdAt);
-            if (message.likedUsernames != null && message.likedUsernames.length)
-                for (let i = 0; i < message.likedUsernames.length; ++i)
-                    writer.uint32(/* id 6, wireType 2 =*/50).string(message.likedUsernames[i]);
-            if (message.comments != null && message.comments.length)
-                for (let i = 0; i < message.comments.length; ++i)
-                    $root.proto.MomentComment.encode(message.comments[i], writer.uint32(/* id 7, wireType 2 =*/58).fork(), q + 1).ldelim();
-            return writer;
-        };
-
-        /**
-         * Encodes the specified MomentPost message, length delimited. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
-         * @function encodeDelimited
-         * @memberof proto.MomentPost
-         * @static
-         * @param {proto.IMomentPost} message MomentPost message or plain object to encode
-         * @param {$protobuf.Writer} [writer] Writer to encode to
-         * @returns {$protobuf.Writer} Writer
-         */
-        MomentPost.encodeDelimited = function encodeDelimited(message, writer) {
-            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
-        };
-
-        /**
-         * Decodes a MomentPost message from the specified reader or buffer.
-         * @function decode
-         * @memberof proto.MomentPost
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @param {number} [length] Message length if known beforehand
-         * @returns {proto.MomentPost} MomentPost
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        MomentPost.decode = function decode(reader, length, error, long) {
-            if (!(reader instanceof $Reader))
-                reader = $Reader.create(reader);
-            if (long === undefined)
-                long = 0;
-            if (long > $Reader.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let end, message;
-            if (length === undefined)
-                end = reader.len;
-            else {
-                end = reader.pos + length;
-                if (end > reader.len)
-                    throw RangeError("index out of range");
-                length = reader.len;
-                reader.len = end;
-            }
-            message = new $root.proto.MomentPost();
-            while (reader.pos < end) {
-                let tag = reader.uint32();
-                if (tag === error)
-                    break;
-                switch (tag >>> 3) {
-                case 1: {
-                        message.postId = reader.int64();
-                        break;
-                    }
-                case 2: {
-                        message.authorUserId = reader.int64();
-                        break;
-                    }
-                case 3: {
-                        message.authorUsername = reader.string();
-                        break;
-                    }
-                case 4: {
-                        message.content = reader.string();
-                        break;
-                    }
-                case 5: {
-                        message.createdAt = reader.int64();
-                        break;
-                    }
-                case 6: {
-                        if (!(message.likedUsernames && message.likedUsernames.length))
-                            message.likedUsernames = [];
-                        message.likedUsernames.push(reader.string());
-                        break;
-                    }
-                case 7: {
-                        if (!(message.comments && message.comments.length))
-                            message.comments = [];
-                        message.comments.push($root.proto.MomentComment.decode(reader, reader.uint32(), undefined, long + 1));
-                        break;
-                    }
-                default:
-                    reader.skipType(tag & 7, long);
-                    break;
-                }
-            }
-            if (length !== undefined) {
-                if (reader.pos !== end)
-                    throw RangeError("index out of range");
-                reader.len = length;
-            }
-            return message;
-        };
-
-        /**
-         * Decodes a MomentPost message from the specified reader or buffer, length delimited.
-         * @function decodeDelimited
-         * @memberof proto.MomentPost
-         * @static
-         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.MomentPost} MomentPost
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        MomentPost.decodeDelimited = function decodeDelimited(reader) {
-            if (!(reader instanceof $Reader))
-                reader = new $Reader(reader);
-            return this.decode(reader, reader.uint32());
-        };
-
-        /**
-         * Verifies a MomentPost message.
-         * @function verify
-         * @memberof proto.MomentPost
-         * @static
-         * @param {Object.<string,*>} message Plain object to verify
-         * @returns {string|null} `null` if valid, otherwise the reason why it is not
-         */
-        MomentPost.verify = function verify(message, long) {
-            if (typeof message !== "object" || message === null)
-                return "object expected";
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                return "maximum nesting depth exceeded";
-            if (message.postId != null && Object.hasOwnProperty.call(message, "postId"))
-                if (!$util.isInteger(message.postId) && !(message.postId && $util.isInteger(message.postId.low) && $util.isInteger(message.postId.high)))
-                    return "postId: integer|Long expected";
-            if (message.authorUserId != null && Object.hasOwnProperty.call(message, "authorUserId"))
-                if (!$util.isInteger(message.authorUserId) && !(message.authorUserId && $util.isInteger(message.authorUserId.low) && $util.isInteger(message.authorUserId.high)))
-                    return "authorUserId: integer|Long expected";
-            if (message.authorUsername != null && Object.hasOwnProperty.call(message, "authorUsername"))
-                if (!$util.isString(message.authorUsername))
-                    return "authorUsername: string expected";
-            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                if (!$util.isString(message.content))
-                    return "content: string expected";
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
-                    return "createdAt: integer|Long expected";
-            if (message.likedUsernames != null && Object.hasOwnProperty.call(message, "likedUsernames")) {
-                if (!Array.isArray(message.likedUsernames))
-                    return "likedUsernames: array expected";
-                for (let i = 0; i < message.likedUsernames.length; ++i)
-                    if (!$util.isString(message.likedUsernames[i]))
-                        return "likedUsernames: string[] expected";
-            }
-            if (message.comments != null && Object.hasOwnProperty.call(message, "comments")) {
-                if (!Array.isArray(message.comments))
-                    return "comments: array expected";
-                for (let i = 0; i < message.comments.length; ++i) {
-                    let error = $root.proto.MomentComment.verify(message.comments[i], long + 1);
-                    if (error)
-                        return "comments." + error;
-                }
-            }
-            return null;
-        };
-
-        /**
-         * Creates a MomentPost message from a plain object. Also converts values to their respective internal types.
-         * @function fromObject
-         * @memberof proto.MomentPost
-         * @static
-         * @param {Object.<string,*>} object Plain object
-         * @returns {proto.MomentPost} MomentPost
-         */
-        MomentPost.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.MomentPost)
-                return object;
-            if (!$util.isObject(object))
-                throw TypeError(".proto.MomentPost: object expected");
-            if (long === undefined)
-                long = 0;
-            if (long > $util.recursionLimit)
-                throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.MomentPost();
-            if (object.postId != null)
-                if ($util.Long)
-                    message.postId = $util.Long.fromValue(object.postId, false);
-                else if (typeof object.postId === "string")
-                    message.postId = parseInt(object.postId, 10);
-                else if (typeof object.postId === "number")
-                    message.postId = object.postId;
-                else if (typeof object.postId === "object")
-                    message.postId = new $util.LongBits(object.postId.low >>> 0, object.postId.high >>> 0).toNumber();
-            if (object.authorUserId != null)
-                if ($util.Long)
-                    message.authorUserId = $util.Long.fromValue(object.authorUserId, false);
-                else if (typeof object.authorUserId === "string")
-                    message.authorUserId = parseInt(object.authorUserId, 10);
-                else if (typeof object.authorUserId === "number")
-                    message.authorUserId = object.authorUserId;
-                else if (typeof object.authorUserId === "object")
-                    message.authorUserId = new $util.LongBits(object.authorUserId.low >>> 0, object.authorUserId.high >>> 0).toNumber();
-            if (object.authorUsername != null)
-                message.authorUsername = String(object.authorUsername);
-            if (object.content != null)
-                message.content = String(object.content);
-            if (object.createdAt != null)
-                if ($util.Long)
-                    message.createdAt = $util.Long.fromValue(object.createdAt, false);
-                else if (typeof object.createdAt === "string")
-                    message.createdAt = parseInt(object.createdAt, 10);
-                else if (typeof object.createdAt === "number")
-                    message.createdAt = object.createdAt;
-                else if (typeof object.createdAt === "object")
-                    message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
-            if (object.likedUsernames) {
-                if (!Array.isArray(object.likedUsernames))
-                    throw TypeError(".proto.MomentPost.likedUsernames: array expected");
-                message.likedUsernames = [];
-                for (let i = 0; i < object.likedUsernames.length; ++i)
-                    message.likedUsernames[i] = String(object.likedUsernames[i]);
-            }
-            if (object.comments) {
-                if (!Array.isArray(object.comments))
-                    throw TypeError(".proto.MomentPost.comments: array expected");
-                message.comments = [];
-                for (let i = 0; i < object.comments.length; ++i) {
-                    if (!$util.isObject(object.comments[i]))
-                        throw TypeError(".proto.MomentPost.comments: object expected");
-                    message.comments[i] = $root.proto.MomentComment.fromObject(object.comments[i], long + 1);
-                }
-            }
-            return message;
-        };
-
-        /**
-         * Creates a plain object from a MomentPost message. Also converts values to other types if specified.
-         * @function toObject
-         * @memberof proto.MomentPost
-         * @static
-         * @param {proto.MomentPost} message MomentPost
-         * @param {$protobuf.IConversionOptions} [options] Conversion options
-         * @returns {Object.<string,*>} Plain object
-         */
-        MomentPost.toObject = function toObject(message, options, q) {
-            if (!options)
-                options = {};
-            if (q === undefined)
-                q = 0;
-            if (q > $util.recursionLimit)
-                throw Error("max depth exceeded");
-            let object = {};
-            if (options.arrays || options.defaults) {
-                object.likedUsernames = [];
-                object.comments = [];
-            }
-            if (options.defaults) {
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.postId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.postId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.authorUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.authorUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-                object.authorUsername = "";
-                object.content = "";
-                if ($util.Long) {
-                    let long = new $util.Long(0, 0, false);
-                    object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
-                } else
-                    object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
-            }
-            if (message.postId != null && Object.hasOwnProperty.call(message, "postId"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.postId = typeof message.postId === "number" ? BigInt(message.postId) : $util.Long.fromBits(message.postId.low >>> 0, message.postId.high >>> 0, false).toBigInt();
-                else if (typeof message.postId === "number")
-                    object.postId = options.longs === String ? String(message.postId) : message.postId;
-                else
-                    object.postId = options.longs === String ? $util.Long.prototype.toString.call(message.postId) : options.longs === Number ? new $util.LongBits(message.postId.low >>> 0, message.postId.high >>> 0).toNumber() : message.postId;
-            if (message.authorUserId != null && Object.hasOwnProperty.call(message, "authorUserId"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.authorUserId = typeof message.authorUserId === "number" ? BigInt(message.authorUserId) : $util.Long.fromBits(message.authorUserId.low >>> 0, message.authorUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.authorUserId === "number")
-                    object.authorUserId = options.longs === String ? String(message.authorUserId) : message.authorUserId;
-                else
-                    object.authorUserId = options.longs === String ? $util.Long.prototype.toString.call(message.authorUserId) : options.longs === Number ? new $util.LongBits(message.authorUserId.low >>> 0, message.authorUserId.high >>> 0).toNumber() : message.authorUserId;
-            if (message.authorUsername != null && Object.hasOwnProperty.call(message, "authorUsername"))
-                object.authorUsername = message.authorUsername;
-            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
-                object.content = message.content;
-            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
-                if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
-                else if (typeof message.createdAt === "number")
-                    object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
-                else
-                    object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
-            if (message.likedUsernames && message.likedUsernames.length) {
-                object.likedUsernames = [];
-                for (let j = 0; j < message.likedUsernames.length; ++j)
-                    object.likedUsernames[j] = message.likedUsernames[j];
-            }
-            if (message.comments && message.comments.length) {
-                object.comments = [];
-                for (let j = 0; j < message.comments.length; ++j)
-                    object.comments[j] = $root.proto.MomentComment.toObject(message.comments[j], options, q + 1);
-            }
-            return object;
-        };
-
-        /**
-         * Converts this MomentPost to JSON.
-         * @function toJSON
-         * @memberof proto.MomentPost
-         * @instance
-         * @returns {Object.<string,*>} JSON object
-         */
-        MomentPost.prototype.toJSON = function toJSON() {
-            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
-        };
-
-        /**
-         * Gets the default type url for MomentPost
-         * @function getTypeUrl
-         * @memberof proto.MomentPost
-         * @static
-         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns {string} The default type url
-         */
-        MomentPost.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
-            if (typeUrlPrefix === undefined) {
-                typeUrlPrefix = "type.googleapis.com";
-            }
-            return typeUrlPrefix + "/proto.MomentPost";
-        };
-
-        return MomentPost;
     })();
 
     proto.MomentFeedReq = (function() {
@@ -12268,7 +10293,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -12912,7 +10937,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -13563,7 +11588,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -14238,7 +12263,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -14887,7 +12912,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -15001,6 +13026,421 @@ export const proto = $root.proto = (() => {
         };
 
         return MomentDeleteResp;
+    })();
+
+    proto.FriendSyncPush = (function() {
+
+        /**
+         * Properties of a FriendSyncPush.
+         * @memberof proto
+         * @interface IFriendSyncPush
+         * @property {Array.<string>|null} [groups] FriendSyncPush groups
+         * @property {Array.<proto.IFriendItem>|null} [friends] FriendSyncPush friends
+         * @property {Array.<proto.IFriendApplyItem>|null} [incomingApplies] FriendSyncPush incomingApplies
+         * @property {Array.<proto.IFriendApplyItem>|null} [outgoingApplies] FriendSyncPush outgoingApplies
+         * @property {string|null} [notice] FriendSyncPush notice
+         */
+
+        /**
+         * Constructs a new FriendSyncPush.
+         * @memberof proto
+         * @classdesc Represents a FriendSyncPush.
+         * @implements IFriendSyncPush
+         * @constructor
+         * @param {proto.IFriendSyncPush=} [properties] Properties to set
+         */
+        function FriendSyncPush(properties) {
+            this.groups = [];
+            this.friends = [];
+            this.incomingApplies = [];
+            this.outgoingApplies = [];
+            if (properties)
+                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * FriendSyncPush groups.
+         * @member {Array.<string>} groups
+         * @memberof proto.FriendSyncPush
+         * @instance
+         */
+        FriendSyncPush.prototype.groups = $util.emptyArray;
+
+        /**
+         * FriendSyncPush friends.
+         * @member {Array.<proto.IFriendItem>} friends
+         * @memberof proto.FriendSyncPush
+         * @instance
+         */
+        FriendSyncPush.prototype.friends = $util.emptyArray;
+
+        /**
+         * FriendSyncPush incomingApplies.
+         * @member {Array.<proto.IFriendApplyItem>} incomingApplies
+         * @memberof proto.FriendSyncPush
+         * @instance
+         */
+        FriendSyncPush.prototype.incomingApplies = $util.emptyArray;
+
+        /**
+         * FriendSyncPush outgoingApplies.
+         * @member {Array.<proto.IFriendApplyItem>} outgoingApplies
+         * @memberof proto.FriendSyncPush
+         * @instance
+         */
+        FriendSyncPush.prototype.outgoingApplies = $util.emptyArray;
+
+        /**
+         * FriendSyncPush notice.
+         * @member {string} notice
+         * @memberof proto.FriendSyncPush
+         * @instance
+         */
+        FriendSyncPush.prototype.notice = "";
+
+        /**
+         * Creates a new FriendSyncPush instance using the specified properties.
+         * @function create
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {proto.IFriendSyncPush=} [properties] Properties to set
+         * @returns {proto.FriendSyncPush} FriendSyncPush instance
+         */
+        FriendSyncPush.create = function create(properties) {
+            return new FriendSyncPush(properties);
+        };
+
+        /**
+         * Encodes the specified FriendSyncPush message. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
+         * @function encode
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {proto.IFriendSyncPush} message FriendSyncPush message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FriendSyncPush.encode = function encode(message, writer, q) {
+            if (!writer)
+                writer = $Writer.create();
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            if (message.groups != null && message.groups.length)
+                for (let i = 0; i < message.groups.length; ++i)
+                    writer.uint32(/* id 1, wireType 2 =*/10).string(message.groups[i]);
+            if (message.friends != null && message.friends.length)
+                for (let i = 0; i < message.friends.length; ++i)
+                    $root.proto.FriendItem.encode(message.friends[i], writer.uint32(/* id 2, wireType 2 =*/18).fork(), q + 1).ldelim();
+            if (message.incomingApplies != null && message.incomingApplies.length)
+                for (let i = 0; i < message.incomingApplies.length; ++i)
+                    $root.proto.FriendApplyItem.encode(message.incomingApplies[i], writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
+            if (message.outgoingApplies != null && message.outgoingApplies.length)
+                for (let i = 0; i < message.outgoingApplies.length; ++i)
+                    $root.proto.FriendApplyItem.encode(message.outgoingApplies[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
+            if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.notice);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified FriendSyncPush message, length delimited. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {proto.IFriendSyncPush} message FriendSyncPush message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FriendSyncPush.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
+        };
+
+        /**
+         * Decodes a FriendSyncPush message from the specified reader or buffer.
+         * @function decode
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {proto.FriendSyncPush} FriendSyncPush
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FriendSyncPush.decode = function decode(reader, length, error, long) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let end, message;
+            if (length === undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = new $root.proto.FriendSyncPush();
+            while (reader.pos < end) {
+                let tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        if (!(message.groups && message.groups.length))
+                            message.groups = [];
+                        message.groups.push(reader.string());
+                        break;
+                    }
+                case 2: {
+                        if (!(message.friends && message.friends.length))
+                            message.friends = [];
+                        message.friends.push($root.proto.FriendItem.decode(reader, reader.uint32(), undefined, long + 1));
+                        break;
+                    }
+                case 3: {
+                        if (!(message.incomingApplies && message.incomingApplies.length))
+                            message.incomingApplies = [];
+                        message.incomingApplies.push($root.proto.FriendApplyItem.decode(reader, reader.uint32(), undefined, long + 1));
+                        break;
+                    }
+                case 4: {
+                        if (!(message.outgoingApplies && message.outgoingApplies.length))
+                            message.outgoingApplies = [];
+                        message.outgoingApplies.push($root.proto.FriendApplyItem.decode(reader, reader.uint32(), undefined, long + 1));
+                        break;
+                    }
+                case 5: {
+                        message.notice = reader.string();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7, long);
+                    break;
+                }
+            }
+            if (length !== undefined) {
+                if (reader.pos !== end)
+                    throw RangeError("index out of range");
+                reader.len = length;
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a FriendSyncPush message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {proto.FriendSyncPush} FriendSyncPush
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FriendSyncPush.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a FriendSyncPush message.
+         * @function verify
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        FriendSyncPush.verify = function verify(message, long) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
+            if (message.groups != null && Object.hasOwnProperty.call(message, "groups")) {
+                if (!Array.isArray(message.groups))
+                    return "groups: array expected";
+                for (let i = 0; i < message.groups.length; ++i)
+                    if (!$util.isString(message.groups[i]))
+                        return "groups: string[] expected";
+            }
+            if (message.friends != null && Object.hasOwnProperty.call(message, "friends")) {
+                if (!Array.isArray(message.friends))
+                    return "friends: array expected";
+                for (let i = 0; i < message.friends.length; ++i) {
+                    let error = $root.proto.FriendItem.verify(message.friends[i], long + 1);
+                    if (error)
+                        return "friends." + error;
+                }
+            }
+            if (message.incomingApplies != null && Object.hasOwnProperty.call(message, "incomingApplies")) {
+                if (!Array.isArray(message.incomingApplies))
+                    return "incomingApplies: array expected";
+                for (let i = 0; i < message.incomingApplies.length; ++i) {
+                    let error = $root.proto.FriendApplyItem.verify(message.incomingApplies[i], long + 1);
+                    if (error)
+                        return "incomingApplies." + error;
+                }
+            }
+            if (message.outgoingApplies != null && Object.hasOwnProperty.call(message, "outgoingApplies")) {
+                if (!Array.isArray(message.outgoingApplies))
+                    return "outgoingApplies: array expected";
+                for (let i = 0; i < message.outgoingApplies.length; ++i) {
+                    let error = $root.proto.FriendApplyItem.verify(message.outgoingApplies[i], long + 1);
+                    if (error)
+                        return "outgoingApplies." + error;
+                }
+            }
+            if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
+                if (!$util.isString(message.notice))
+                    return "notice: string expected";
+            return null;
+        };
+
+        /**
+         * Creates a FriendSyncPush message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {proto.FriendSyncPush} FriendSyncPush
+         */
+        FriendSyncPush.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.FriendSyncPush)
+                return object;
+            if (!$util.isObject(object))
+                throw TypeError(".proto.FriendSyncPush: object expected");
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let message = new $root.proto.FriendSyncPush();
+            if (object.groups) {
+                if (!Array.isArray(object.groups))
+                    throw TypeError(".proto.FriendSyncPush.groups: array expected");
+                message.groups = [];
+                for (let i = 0; i < object.groups.length; ++i)
+                    message.groups[i] = String(object.groups[i]);
+            }
+            if (object.friends) {
+                if (!Array.isArray(object.friends))
+                    throw TypeError(".proto.FriendSyncPush.friends: array expected");
+                message.friends = [];
+                for (let i = 0; i < object.friends.length; ++i) {
+                    if (!$util.isObject(object.friends[i]))
+                        throw TypeError(".proto.FriendSyncPush.friends: object expected");
+                    message.friends[i] = $root.proto.FriendItem.fromObject(object.friends[i], long + 1);
+                }
+            }
+            if (object.incomingApplies) {
+                if (!Array.isArray(object.incomingApplies))
+                    throw TypeError(".proto.FriendSyncPush.incomingApplies: array expected");
+                message.incomingApplies = [];
+                for (let i = 0; i < object.incomingApplies.length; ++i) {
+                    if (!$util.isObject(object.incomingApplies[i]))
+                        throw TypeError(".proto.FriendSyncPush.incomingApplies: object expected");
+                    message.incomingApplies[i] = $root.proto.FriendApplyItem.fromObject(object.incomingApplies[i], long + 1);
+                }
+            }
+            if (object.outgoingApplies) {
+                if (!Array.isArray(object.outgoingApplies))
+                    throw TypeError(".proto.FriendSyncPush.outgoingApplies: array expected");
+                message.outgoingApplies = [];
+                for (let i = 0; i < object.outgoingApplies.length; ++i) {
+                    if (!$util.isObject(object.outgoingApplies[i]))
+                        throw TypeError(".proto.FriendSyncPush.outgoingApplies: object expected");
+                    message.outgoingApplies[i] = $root.proto.FriendApplyItem.fromObject(object.outgoingApplies[i], long + 1);
+                }
+            }
+            if (object.notice != null)
+                message.notice = String(object.notice);
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a FriendSyncPush message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {proto.FriendSyncPush} message FriendSyncPush
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        FriendSyncPush.toObject = function toObject(message, options, q) {
+            if (!options)
+                options = {};
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            let object = {};
+            if (options.arrays || options.defaults) {
+                object.groups = [];
+                object.friends = [];
+                object.incomingApplies = [];
+                object.outgoingApplies = [];
+            }
+            if (options.defaults)
+                object.notice = "";
+            if (message.groups && message.groups.length) {
+                object.groups = [];
+                for (let j = 0; j < message.groups.length; ++j)
+                    object.groups[j] = message.groups[j];
+            }
+            if (message.friends && message.friends.length) {
+                object.friends = [];
+                for (let j = 0; j < message.friends.length; ++j)
+                    object.friends[j] = $root.proto.FriendItem.toObject(message.friends[j], options, q + 1);
+            }
+            if (message.incomingApplies && message.incomingApplies.length) {
+                object.incomingApplies = [];
+                for (let j = 0; j < message.incomingApplies.length; ++j)
+                    object.incomingApplies[j] = $root.proto.FriendApplyItem.toObject(message.incomingApplies[j], options, q + 1);
+            }
+            if (message.outgoingApplies && message.outgoingApplies.length) {
+                object.outgoingApplies = [];
+                for (let j = 0; j < message.outgoingApplies.length; ++j)
+                    object.outgoingApplies[j] = $root.proto.FriendApplyItem.toObject(message.outgoingApplies[j], options, q + 1);
+            }
+            if (message.notice != null && Object.hasOwnProperty.call(message, "notice"))
+                object.notice = message.notice;
+            return object;
+        };
+
+        /**
+         * Converts this FriendSyncPush to JSON.
+         * @function toJSON
+         * @memberof proto.FriendSyncPush
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        FriendSyncPush.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for FriendSyncPush
+         * @function getTypeUrl
+         * @memberof proto.FriendSyncPush
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        FriendSyncPush.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.FriendSyncPush";
+        };
+
+        return FriendSyncPush;
     })();
 
     proto.MomentPush = (function() {
@@ -15311,6 +13751,1702 @@ export const proto = $root.proto = (() => {
         };
 
         return MomentPush;
+    })();
+
+    proto.FriendItem = (function() {
+
+        /**
+         * Properties of a FriendItem.
+         * @memberof proto
+         * @interface IFriendItem
+         * @property {number|Long|null} [playerId] FriendItem playerId
+         * @property {string|null} [username] FriendItem username
+         * @property {string|null} [groupName] FriendItem groupName
+         * @property {boolean|null} [online] FriendItem online
+         * @property {string|null} [gameId] FriendItem gameId
+         * @property {number|Long|null} [addedAt] FriendItem addedAt
+         */
+
+        /**
+         * Constructs a new FriendItem.
+         * @memberof proto
+         * @classdesc Represents a FriendItem.
+         * @implements IFriendItem
+         * @constructor
+         * @param {proto.IFriendItem=} [properties] Properties to set
+         */
+        function FriendItem(properties) {
+            if (properties)
+                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * FriendItem playerId.
+         * @member {number|Long} playerId
+         * @memberof proto.FriendItem
+         * @instance
+         */
+        FriendItem.prototype.playerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * FriendItem username.
+         * @member {string} username
+         * @memberof proto.FriendItem
+         * @instance
+         */
+        FriendItem.prototype.username = "";
+
+        /**
+         * FriendItem groupName.
+         * @member {string} groupName
+         * @memberof proto.FriendItem
+         * @instance
+         */
+        FriendItem.prototype.groupName = "";
+
+        /**
+         * FriendItem online.
+         * @member {boolean} online
+         * @memberof proto.FriendItem
+         * @instance
+         */
+        FriendItem.prototype.online = false;
+
+        /**
+         * FriendItem gameId.
+         * @member {string} gameId
+         * @memberof proto.FriendItem
+         * @instance
+         */
+        FriendItem.prototype.gameId = "";
+
+        /**
+         * FriendItem addedAt.
+         * @member {number|Long} addedAt
+         * @memberof proto.FriendItem
+         * @instance
+         */
+        FriendItem.prototype.addedAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * Creates a new FriendItem instance using the specified properties.
+         * @function create
+         * @memberof proto.FriendItem
+         * @static
+         * @param {proto.IFriendItem=} [properties] Properties to set
+         * @returns {proto.FriendItem} FriendItem instance
+         */
+        FriendItem.create = function create(properties) {
+            return new FriendItem(properties);
+        };
+
+        /**
+         * Encodes the specified FriendItem message. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
+         * @function encode
+         * @memberof proto.FriendItem
+         * @static
+         * @param {proto.IFriendItem} message FriendItem message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FriendItem.encode = function encode(message, writer, q) {
+            if (!writer)
+                writer = $Writer.create();
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.playerId);
+            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.username);
+            if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.groupName);
+            if (message.online != null && Object.hasOwnProperty.call(message, "online"))
+                writer.uint32(/* id 4, wireType 0 =*/32).bool(message.online);
+            if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.gameId);
+            if (message.addedAt != null && Object.hasOwnProperty.call(message, "addedAt"))
+                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.addedAt);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified FriendItem message, length delimited. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof proto.FriendItem
+         * @static
+         * @param {proto.IFriendItem} message FriendItem message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FriendItem.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
+        };
+
+        /**
+         * Decodes a FriendItem message from the specified reader or buffer.
+         * @function decode
+         * @memberof proto.FriendItem
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {proto.FriendItem} FriendItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FriendItem.decode = function decode(reader, length, error, long) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let end, message;
+            if (length === undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = new $root.proto.FriendItem();
+            while (reader.pos < end) {
+                let tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.playerId = reader.int64();
+                        break;
+                    }
+                case 2: {
+                        message.username = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.groupName = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.online = reader.bool();
+                        break;
+                    }
+                case 5: {
+                        message.gameId = reader.string();
+                        break;
+                    }
+                case 6: {
+                        message.addedAt = reader.int64();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7, long);
+                    break;
+                }
+            }
+            if (length !== undefined) {
+                if (reader.pos !== end)
+                    throw RangeError("index out of range");
+                reader.len = length;
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a FriendItem message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof proto.FriendItem
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {proto.FriendItem} FriendItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FriendItem.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a FriendItem message.
+         * @function verify
+         * @memberof proto.FriendItem
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        FriendItem.verify = function verify(message, long) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                if (!$util.isInteger(message.playerId) && !(message.playerId && $util.isInteger(message.playerId.low) && $util.isInteger(message.playerId.high)))
+                    return "playerId: integer|Long expected";
+            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
+                if (!$util.isString(message.username))
+                    return "username: string expected";
+            if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
+                if (!$util.isString(message.groupName))
+                    return "groupName: string expected";
+            if (message.online != null && Object.hasOwnProperty.call(message, "online"))
+                if (typeof message.online !== "boolean")
+                    return "online: boolean expected";
+            if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
+                if (!$util.isString(message.gameId))
+                    return "gameId: string expected";
+            if (message.addedAt != null && Object.hasOwnProperty.call(message, "addedAt"))
+                if (!$util.isInteger(message.addedAt) && !(message.addedAt && $util.isInteger(message.addedAt.low) && $util.isInteger(message.addedAt.high)))
+                    return "addedAt: integer|Long expected";
+            return null;
+        };
+
+        /**
+         * Creates a FriendItem message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof proto.FriendItem
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {proto.FriendItem} FriendItem
+         */
+        FriendItem.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.FriendItem)
+                return object;
+            if (!$util.isObject(object))
+                throw TypeError(".proto.FriendItem: object expected");
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let message = new $root.proto.FriendItem();
+            if (object.playerId != null)
+                if ($util.Long)
+                    message.playerId = $util.Long.fromValue(object.playerId, false);
+                else if (typeof object.playerId === "string")
+                    message.playerId = parseInt(object.playerId, 10);
+                else if (typeof object.playerId === "number")
+                    message.playerId = object.playerId;
+                else if (typeof object.playerId === "object")
+                    message.playerId = new $util.LongBits(object.playerId.low >>> 0, object.playerId.high >>> 0).toNumber();
+            if (object.username != null)
+                message.username = String(object.username);
+            if (object.groupName != null)
+                message.groupName = String(object.groupName);
+            if (object.online != null)
+                message.online = Boolean(object.online);
+            if (object.gameId != null)
+                message.gameId = String(object.gameId);
+            if (object.addedAt != null)
+                if ($util.Long)
+                    message.addedAt = $util.Long.fromValue(object.addedAt, false);
+                else if (typeof object.addedAt === "string")
+                    message.addedAt = parseInt(object.addedAt, 10);
+                else if (typeof object.addedAt === "number")
+                    message.addedAt = object.addedAt;
+                else if (typeof object.addedAt === "object")
+                    message.addedAt = new $util.LongBits(object.addedAt.low >>> 0, object.addedAt.high >>> 0).toNumber();
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a FriendItem message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof proto.FriendItem
+         * @static
+         * @param {proto.FriendItem} message FriendItem
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        FriendItem.toObject = function toObject(message, options, q) {
+            if (!options)
+                options = {};
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            let object = {};
+            if (options.defaults) {
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.playerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.playerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                object.username = "";
+                object.groupName = "";
+                object.online = false;
+                object.gameId = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.addedAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.addedAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+            }
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.playerId = typeof message.playerId === "number" ? BigInt(message.playerId) : $util.Long.fromBits(message.playerId.low >>> 0, message.playerId.high >>> 0, false).toBigInt();
+                else if (typeof message.playerId === "number")
+                    object.playerId = options.longs === String ? String(message.playerId) : message.playerId;
+                else
+                    object.playerId = options.longs === String ? $util.Long.prototype.toString.call(message.playerId) : options.longs === Number ? new $util.LongBits(message.playerId.low >>> 0, message.playerId.high >>> 0).toNumber() : message.playerId;
+            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
+                object.username = message.username;
+            if (message.groupName != null && Object.hasOwnProperty.call(message, "groupName"))
+                object.groupName = message.groupName;
+            if (message.online != null && Object.hasOwnProperty.call(message, "online"))
+                object.online = message.online;
+            if (message.gameId != null && Object.hasOwnProperty.call(message, "gameId"))
+                object.gameId = message.gameId;
+            if (message.addedAt != null && Object.hasOwnProperty.call(message, "addedAt"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.addedAt = typeof message.addedAt === "number" ? BigInt(message.addedAt) : $util.Long.fromBits(message.addedAt.low >>> 0, message.addedAt.high >>> 0, false).toBigInt();
+                else if (typeof message.addedAt === "number")
+                    object.addedAt = options.longs === String ? String(message.addedAt) : message.addedAt;
+                else
+                    object.addedAt = options.longs === String ? $util.Long.prototype.toString.call(message.addedAt) : options.longs === Number ? new $util.LongBits(message.addedAt.low >>> 0, message.addedAt.high >>> 0).toNumber() : message.addedAt;
+            return object;
+        };
+
+        /**
+         * Converts this FriendItem to JSON.
+         * @function toJSON
+         * @memberof proto.FriendItem
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        FriendItem.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for FriendItem
+         * @function getTypeUrl
+         * @memberof proto.FriendItem
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        FriendItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.FriendItem";
+        };
+
+        return FriendItem;
+    })();
+
+    proto.FriendApplyItem = (function() {
+
+        /**
+         * Properties of a FriendApplyItem.
+         * @memberof proto
+         * @interface IFriendApplyItem
+         * @property {number|Long|null} [fromPlayerId] FriendApplyItem fromPlayerId
+         * @property {string|null} [fromUsername] FriendApplyItem fromUsername
+         * @property {number|Long|null} [toPlayerId] FriendApplyItem toPlayerId
+         * @property {string|null} [toUsername] FriendApplyItem toUsername
+         * @property {string|null} [remark] FriendApplyItem remark
+         * @property {number|Long|null} [createdAt] FriendApplyItem createdAt
+         */
+
+        /**
+         * Constructs a new FriendApplyItem.
+         * @memberof proto
+         * @classdesc Represents a FriendApplyItem.
+         * @implements IFriendApplyItem
+         * @constructor
+         * @param {proto.IFriendApplyItem=} [properties] Properties to set
+         */
+        function FriendApplyItem(properties) {
+            if (properties)
+                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * FriendApplyItem fromPlayerId.
+         * @member {number|Long} fromPlayerId
+         * @memberof proto.FriendApplyItem
+         * @instance
+         */
+        FriendApplyItem.prototype.fromPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * FriendApplyItem fromUsername.
+         * @member {string} fromUsername
+         * @memberof proto.FriendApplyItem
+         * @instance
+         */
+        FriendApplyItem.prototype.fromUsername = "";
+
+        /**
+         * FriendApplyItem toPlayerId.
+         * @member {number|Long} toPlayerId
+         * @memberof proto.FriendApplyItem
+         * @instance
+         */
+        FriendApplyItem.prototype.toPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * FriendApplyItem toUsername.
+         * @member {string} toUsername
+         * @memberof proto.FriendApplyItem
+         * @instance
+         */
+        FriendApplyItem.prototype.toUsername = "";
+
+        /**
+         * FriendApplyItem remark.
+         * @member {string} remark
+         * @memberof proto.FriendApplyItem
+         * @instance
+         */
+        FriendApplyItem.prototype.remark = "";
+
+        /**
+         * FriendApplyItem createdAt.
+         * @member {number|Long} createdAt
+         * @memberof proto.FriendApplyItem
+         * @instance
+         */
+        FriendApplyItem.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * Creates a new FriendApplyItem instance using the specified properties.
+         * @function create
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {proto.IFriendApplyItem=} [properties] Properties to set
+         * @returns {proto.FriendApplyItem} FriendApplyItem instance
+         */
+        FriendApplyItem.create = function create(properties) {
+            return new FriendApplyItem(properties);
+        };
+
+        /**
+         * Encodes the specified FriendApplyItem message. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
+         * @function encode
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {proto.IFriendApplyItem} message FriendApplyItem message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FriendApplyItem.encode = function encode(message, writer, q) {
+            if (!writer)
+                writer = $Writer.create();
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            if (message.fromPlayerId != null && Object.hasOwnProperty.call(message, "fromPlayerId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.fromPlayerId);
+            if (message.fromUsername != null && Object.hasOwnProperty.call(message, "fromUsername"))
+                writer.uint32(/* id 2, wireType 2 =*/18).string(message.fromUsername);
+            if (message.toPlayerId != null && Object.hasOwnProperty.call(message, "toPlayerId"))
+                writer.uint32(/* id 3, wireType 0 =*/24).int64(message.toPlayerId);
+            if (message.toUsername != null && Object.hasOwnProperty.call(message, "toUsername"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.toUsername);
+            if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
+                writer.uint32(/* id 5, wireType 2 =*/42).string(message.remark);
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                writer.uint32(/* id 6, wireType 0 =*/48).int64(message.createdAt);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified FriendApplyItem message, length delimited. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {proto.IFriendApplyItem} message FriendApplyItem message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        FriendApplyItem.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
+        };
+
+        /**
+         * Decodes a FriendApplyItem message from the specified reader or buffer.
+         * @function decode
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {proto.FriendApplyItem} FriendApplyItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FriendApplyItem.decode = function decode(reader, length, error, long) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let end, message;
+            if (length === undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = new $root.proto.FriendApplyItem();
+            while (reader.pos < end) {
+                let tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.fromPlayerId = reader.int64();
+                        break;
+                    }
+                case 2: {
+                        message.fromUsername = reader.string();
+                        break;
+                    }
+                case 3: {
+                        message.toPlayerId = reader.int64();
+                        break;
+                    }
+                case 4: {
+                        message.toUsername = reader.string();
+                        break;
+                    }
+                case 5: {
+                        message.remark = reader.string();
+                        break;
+                    }
+                case 6: {
+                        message.createdAt = reader.int64();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7, long);
+                    break;
+                }
+            }
+            if (length !== undefined) {
+                if (reader.pos !== end)
+                    throw RangeError("index out of range");
+                reader.len = length;
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a FriendApplyItem message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {proto.FriendApplyItem} FriendApplyItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        FriendApplyItem.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a FriendApplyItem message.
+         * @function verify
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        FriendApplyItem.verify = function verify(message, long) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
+            if (message.fromPlayerId != null && Object.hasOwnProperty.call(message, "fromPlayerId"))
+                if (!$util.isInteger(message.fromPlayerId) && !(message.fromPlayerId && $util.isInteger(message.fromPlayerId.low) && $util.isInteger(message.fromPlayerId.high)))
+                    return "fromPlayerId: integer|Long expected";
+            if (message.fromUsername != null && Object.hasOwnProperty.call(message, "fromUsername"))
+                if (!$util.isString(message.fromUsername))
+                    return "fromUsername: string expected";
+            if (message.toPlayerId != null && Object.hasOwnProperty.call(message, "toPlayerId"))
+                if (!$util.isInteger(message.toPlayerId) && !(message.toPlayerId && $util.isInteger(message.toPlayerId.low) && $util.isInteger(message.toPlayerId.high)))
+                    return "toPlayerId: integer|Long expected";
+            if (message.toUsername != null && Object.hasOwnProperty.call(message, "toUsername"))
+                if (!$util.isString(message.toUsername))
+                    return "toUsername: string expected";
+            if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
+                if (!$util.isString(message.remark))
+                    return "remark: string expected";
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
+                    return "createdAt: integer|Long expected";
+            return null;
+        };
+
+        /**
+         * Creates a FriendApplyItem message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {proto.FriendApplyItem} FriendApplyItem
+         */
+        FriendApplyItem.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.FriendApplyItem)
+                return object;
+            if (!$util.isObject(object))
+                throw TypeError(".proto.FriendApplyItem: object expected");
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let message = new $root.proto.FriendApplyItem();
+            if (object.fromPlayerId != null)
+                if ($util.Long)
+                    message.fromPlayerId = $util.Long.fromValue(object.fromPlayerId, false);
+                else if (typeof object.fromPlayerId === "string")
+                    message.fromPlayerId = parseInt(object.fromPlayerId, 10);
+                else if (typeof object.fromPlayerId === "number")
+                    message.fromPlayerId = object.fromPlayerId;
+                else if (typeof object.fromPlayerId === "object")
+                    message.fromPlayerId = new $util.LongBits(object.fromPlayerId.low >>> 0, object.fromPlayerId.high >>> 0).toNumber();
+            if (object.fromUsername != null)
+                message.fromUsername = String(object.fromUsername);
+            if (object.toPlayerId != null)
+                if ($util.Long)
+                    message.toPlayerId = $util.Long.fromValue(object.toPlayerId, false);
+                else if (typeof object.toPlayerId === "string")
+                    message.toPlayerId = parseInt(object.toPlayerId, 10);
+                else if (typeof object.toPlayerId === "number")
+                    message.toPlayerId = object.toPlayerId;
+                else if (typeof object.toPlayerId === "object")
+                    message.toPlayerId = new $util.LongBits(object.toPlayerId.low >>> 0, object.toPlayerId.high >>> 0).toNumber();
+            if (object.toUsername != null)
+                message.toUsername = String(object.toUsername);
+            if (object.remark != null)
+                message.remark = String(object.remark);
+            if (object.createdAt != null)
+                if ($util.Long)
+                    message.createdAt = $util.Long.fromValue(object.createdAt, false);
+                else if (typeof object.createdAt === "string")
+                    message.createdAt = parseInt(object.createdAt, 10);
+                else if (typeof object.createdAt === "number")
+                    message.createdAt = object.createdAt;
+                else if (typeof object.createdAt === "object")
+                    message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a FriendApplyItem message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {proto.FriendApplyItem} message FriendApplyItem
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        FriendApplyItem.toObject = function toObject(message, options, q) {
+            if (!options)
+                options = {};
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            let object = {};
+            if (options.defaults) {
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.fromPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.fromPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                object.fromUsername = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.toPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.toPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                object.toUsername = "";
+                object.remark = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+            }
+            if (message.fromPlayerId != null && Object.hasOwnProperty.call(message, "fromPlayerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.fromPlayerId = typeof message.fromPlayerId === "number" ? BigInt(message.fromPlayerId) : $util.Long.fromBits(message.fromPlayerId.low >>> 0, message.fromPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.fromPlayerId === "number")
+                    object.fromPlayerId = options.longs === String ? String(message.fromPlayerId) : message.fromPlayerId;
+                else
+                    object.fromPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.fromPlayerId) : options.longs === Number ? new $util.LongBits(message.fromPlayerId.low >>> 0, message.fromPlayerId.high >>> 0).toNumber() : message.fromPlayerId;
+            if (message.fromUsername != null && Object.hasOwnProperty.call(message, "fromUsername"))
+                object.fromUsername = message.fromUsername;
+            if (message.toPlayerId != null && Object.hasOwnProperty.call(message, "toPlayerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.toPlayerId = typeof message.toPlayerId === "number" ? BigInt(message.toPlayerId) : $util.Long.fromBits(message.toPlayerId.low >>> 0, message.toPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.toPlayerId === "number")
+                    object.toPlayerId = options.longs === String ? String(message.toPlayerId) : message.toPlayerId;
+                else
+                    object.toPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.toPlayerId) : options.longs === Number ? new $util.LongBits(message.toPlayerId.low >>> 0, message.toPlayerId.high >>> 0).toNumber() : message.toPlayerId;
+            if (message.toUsername != null && Object.hasOwnProperty.call(message, "toUsername"))
+                object.toUsername = message.toUsername;
+            if (message.remark != null && Object.hasOwnProperty.call(message, "remark"))
+                object.remark = message.remark;
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
+                else if (typeof message.createdAt === "number")
+                    object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
+                else
+                    object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
+            return object;
+        };
+
+        /**
+         * Converts this FriendApplyItem to JSON.
+         * @function toJSON
+         * @memberof proto.FriendApplyItem
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        FriendApplyItem.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for FriendApplyItem
+         * @function getTypeUrl
+         * @memberof proto.FriendApplyItem
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        FriendApplyItem.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.FriendApplyItem";
+        };
+
+        return FriendApplyItem;
+    })();
+
+    proto.MomentComment = (function() {
+
+        /**
+         * Properties of a MomentComment.
+         * @memberof proto
+         * @interface IMomentComment
+         * @property {string|null} [commentId] MomentComment commentId
+         * @property {number|Long|null} [playerId] MomentComment playerId
+         * @property {string|null} [username] MomentComment username
+         * @property {string|null} [content] MomentComment content
+         * @property {number|Long|null} [createdAt] MomentComment createdAt
+         */
+
+        /**
+         * Constructs a new MomentComment.
+         * @memberof proto
+         * @classdesc Represents a MomentComment.
+         * @implements IMomentComment
+         * @constructor
+         * @param {proto.IMomentComment=} [properties] Properties to set
+         */
+        function MomentComment(properties) {
+            if (properties)
+                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * MomentComment commentId.
+         * @member {string} commentId
+         * @memberof proto.MomentComment
+         * @instance
+         */
+        MomentComment.prototype.commentId = "";
+
+        /**
+         * MomentComment playerId.
+         * @member {number|Long} playerId
+         * @memberof proto.MomentComment
+         * @instance
+         */
+        MomentComment.prototype.playerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * MomentComment username.
+         * @member {string} username
+         * @memberof proto.MomentComment
+         * @instance
+         */
+        MomentComment.prototype.username = "";
+
+        /**
+         * MomentComment content.
+         * @member {string} content
+         * @memberof proto.MomentComment
+         * @instance
+         */
+        MomentComment.prototype.content = "";
+
+        /**
+         * MomentComment createdAt.
+         * @member {number|Long} createdAt
+         * @memberof proto.MomentComment
+         * @instance
+         */
+        MomentComment.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * Creates a new MomentComment instance using the specified properties.
+         * @function create
+         * @memberof proto.MomentComment
+         * @static
+         * @param {proto.IMomentComment=} [properties] Properties to set
+         * @returns {proto.MomentComment} MomentComment instance
+         */
+        MomentComment.create = function create(properties) {
+            return new MomentComment(properties);
+        };
+
+        /**
+         * Encodes the specified MomentComment message. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
+         * @function encode
+         * @memberof proto.MomentComment
+         * @static
+         * @param {proto.IMomentComment} message MomentComment message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        MomentComment.encode = function encode(message, writer, q) {
+            if (!writer)
+                writer = $Writer.create();
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+                writer.uint32(/* id 1, wireType 2 =*/10).string(message.commentId);
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.playerId);
+            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.username);
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.content);
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.createdAt);
+            return writer;
+        };
+
+        /**
+         * Encodes the specified MomentComment message, length delimited. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof proto.MomentComment
+         * @static
+         * @param {proto.IMomentComment} message MomentComment message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        MomentComment.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
+        };
+
+        /**
+         * Decodes a MomentComment message from the specified reader or buffer.
+         * @function decode
+         * @memberof proto.MomentComment
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {proto.MomentComment} MomentComment
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        MomentComment.decode = function decode(reader, length, error, long) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let end, message;
+            if (length === undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = new $root.proto.MomentComment();
+            while (reader.pos < end) {
+                let tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.commentId = reader.string();
+                        break;
+                    }
+                case 2: {
+                        message.playerId = reader.int64();
+                        break;
+                    }
+                case 3: {
+                        message.username = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.content = reader.string();
+                        break;
+                    }
+                case 5: {
+                        message.createdAt = reader.int64();
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7, long);
+                    break;
+                }
+            }
+            if (length !== undefined) {
+                if (reader.pos !== end)
+                    throw RangeError("index out of range");
+                reader.len = length;
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a MomentComment message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof proto.MomentComment
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {proto.MomentComment} MomentComment
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        MomentComment.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a MomentComment message.
+         * @function verify
+         * @memberof proto.MomentComment
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        MomentComment.verify = function verify(message, long) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
+            if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+                if (!$util.isString(message.commentId))
+                    return "commentId: string expected";
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                if (!$util.isInteger(message.playerId) && !(message.playerId && $util.isInteger(message.playerId.low) && $util.isInteger(message.playerId.high)))
+                    return "playerId: integer|Long expected";
+            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
+                if (!$util.isString(message.username))
+                    return "username: string expected";
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                if (!$util.isString(message.content))
+                    return "content: string expected";
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
+                    return "createdAt: integer|Long expected";
+            return null;
+        };
+
+        /**
+         * Creates a MomentComment message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof proto.MomentComment
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {proto.MomentComment} MomentComment
+         */
+        MomentComment.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.MomentComment)
+                return object;
+            if (!$util.isObject(object))
+                throw TypeError(".proto.MomentComment: object expected");
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let message = new $root.proto.MomentComment();
+            if (object.commentId != null)
+                message.commentId = String(object.commentId);
+            if (object.playerId != null)
+                if ($util.Long)
+                    message.playerId = $util.Long.fromValue(object.playerId, false);
+                else if (typeof object.playerId === "string")
+                    message.playerId = parseInt(object.playerId, 10);
+                else if (typeof object.playerId === "number")
+                    message.playerId = object.playerId;
+                else if (typeof object.playerId === "object")
+                    message.playerId = new $util.LongBits(object.playerId.low >>> 0, object.playerId.high >>> 0).toNumber();
+            if (object.username != null)
+                message.username = String(object.username);
+            if (object.content != null)
+                message.content = String(object.content);
+            if (object.createdAt != null)
+                if ($util.Long)
+                    message.createdAt = $util.Long.fromValue(object.createdAt, false);
+                else if (typeof object.createdAt === "string")
+                    message.createdAt = parseInt(object.createdAt, 10);
+                else if (typeof object.createdAt === "number")
+                    message.createdAt = object.createdAt;
+                else if (typeof object.createdAt === "object")
+                    message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a MomentComment message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof proto.MomentComment
+         * @static
+         * @param {proto.MomentComment} message MomentComment
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        MomentComment.toObject = function toObject(message, options, q) {
+            if (!options)
+                options = {};
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            let object = {};
+            if (options.defaults) {
+                object.commentId = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.playerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.playerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                object.username = "";
+                object.content = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+            }
+            if (message.commentId != null && Object.hasOwnProperty.call(message, "commentId"))
+                object.commentId = message.commentId;
+            if (message.playerId != null && Object.hasOwnProperty.call(message, "playerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.playerId = typeof message.playerId === "number" ? BigInt(message.playerId) : $util.Long.fromBits(message.playerId.low >>> 0, message.playerId.high >>> 0, false).toBigInt();
+                else if (typeof message.playerId === "number")
+                    object.playerId = options.longs === String ? String(message.playerId) : message.playerId;
+                else
+                    object.playerId = options.longs === String ? $util.Long.prototype.toString.call(message.playerId) : options.longs === Number ? new $util.LongBits(message.playerId.low >>> 0, message.playerId.high >>> 0).toNumber() : message.playerId;
+            if (message.username != null && Object.hasOwnProperty.call(message, "username"))
+                object.username = message.username;
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                object.content = message.content;
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
+                else if (typeof message.createdAt === "number")
+                    object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
+                else
+                    object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
+            return object;
+        };
+
+        /**
+         * Converts this MomentComment to JSON.
+         * @function toJSON
+         * @memberof proto.MomentComment
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        MomentComment.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for MomentComment
+         * @function getTypeUrl
+         * @memberof proto.MomentComment
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        MomentComment.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.MomentComment";
+        };
+
+        return MomentComment;
+    })();
+
+    proto.MomentPost = (function() {
+
+        /**
+         * Properties of a MomentPost.
+         * @memberof proto
+         * @interface IMomentPost
+         * @property {number|Long|null} [postId] MomentPost postId
+         * @property {number|Long|null} [authorPlayerId] MomentPost authorPlayerId
+         * @property {string|null} [authorUsername] MomentPost authorUsername
+         * @property {string|null} [content] MomentPost content
+         * @property {number|Long|null} [createdAt] MomentPost createdAt
+         * @property {Array.<string>|null} [likedUsernames] MomentPost likedUsernames
+         * @property {Array.<proto.IMomentComment>|null} [comments] MomentPost comments
+         * @property {Array.<number|Long>|null} [likedPlayerIds] MomentPost likedPlayerIds
+         */
+
+        /**
+         * Constructs a new MomentPost.
+         * @memberof proto
+         * @classdesc Represents a MomentPost.
+         * @implements IMomentPost
+         * @constructor
+         * @param {proto.IMomentPost=} [properties] Properties to set
+         */
+        function MomentPost(properties) {
+            this.likedUsernames = [];
+            this.comments = [];
+            this.likedPlayerIds = [];
+            if (properties)
+                for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
+                    if (properties[keys[i]] != null && keys[i] !== "__proto__")
+                        this[keys[i]] = properties[keys[i]];
+        }
+
+        /**
+         * MomentPost postId.
+         * @member {number|Long} postId
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.postId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * MomentPost authorPlayerId.
+         * @member {number|Long} authorPlayerId
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.authorPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * MomentPost authorUsername.
+         * @member {string} authorUsername
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.authorUsername = "";
+
+        /**
+         * MomentPost content.
+         * @member {string} content
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.content = "";
+
+        /**
+         * MomentPost createdAt.
+         * @member {number|Long} createdAt
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.createdAt = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+
+        /**
+         * MomentPost likedUsernames.
+         * @member {Array.<string>} likedUsernames
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.likedUsernames = $util.emptyArray;
+
+        /**
+         * MomentPost comments.
+         * @member {Array.<proto.IMomentComment>} comments
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.comments = $util.emptyArray;
+
+        /**
+         * MomentPost likedPlayerIds.
+         * @member {Array.<number|Long>} likedPlayerIds
+         * @memberof proto.MomentPost
+         * @instance
+         */
+        MomentPost.prototype.likedPlayerIds = $util.emptyArray;
+
+        /**
+         * Creates a new MomentPost instance using the specified properties.
+         * @function create
+         * @memberof proto.MomentPost
+         * @static
+         * @param {proto.IMomentPost=} [properties] Properties to set
+         * @returns {proto.MomentPost} MomentPost instance
+         */
+        MomentPost.create = function create(properties) {
+            return new MomentPost(properties);
+        };
+
+        /**
+         * Encodes the specified MomentPost message. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
+         * @function encode
+         * @memberof proto.MomentPost
+         * @static
+         * @param {proto.IMomentPost} message MomentPost message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        MomentPost.encode = function encode(message, writer, q) {
+            if (!writer)
+                writer = $Writer.create();
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            if (message.postId != null && Object.hasOwnProperty.call(message, "postId"))
+                writer.uint32(/* id 1, wireType 0 =*/8).int64(message.postId);
+            if (message.authorPlayerId != null && Object.hasOwnProperty.call(message, "authorPlayerId"))
+                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.authorPlayerId);
+            if (message.authorUsername != null && Object.hasOwnProperty.call(message, "authorUsername"))
+                writer.uint32(/* id 3, wireType 2 =*/26).string(message.authorUsername);
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                writer.uint32(/* id 4, wireType 2 =*/34).string(message.content);
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                writer.uint32(/* id 5, wireType 0 =*/40).int64(message.createdAt);
+            if (message.likedUsernames != null && message.likedUsernames.length)
+                for (let i = 0; i < message.likedUsernames.length; ++i)
+                    writer.uint32(/* id 6, wireType 2 =*/50).string(message.likedUsernames[i]);
+            if (message.comments != null && message.comments.length)
+                for (let i = 0; i < message.comments.length; ++i)
+                    $root.proto.MomentComment.encode(message.comments[i], writer.uint32(/* id 7, wireType 2 =*/58).fork(), q + 1).ldelim();
+            if (message.likedPlayerIds != null && message.likedPlayerIds.length) {
+                writer.uint32(/* id 8, wireType 2 =*/66).fork();
+                for (let i = 0; i < message.likedPlayerIds.length; ++i)
+                    writer.int64(message.likedPlayerIds[i]);
+                writer.ldelim();
+            }
+            return writer;
+        };
+
+        /**
+         * Encodes the specified MomentPost message, length delimited. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
+         * @function encodeDelimited
+         * @memberof proto.MomentPost
+         * @static
+         * @param {proto.IMomentPost} message MomentPost message or plain object to encode
+         * @param {$protobuf.Writer} [writer] Writer to encode to
+         * @returns {$protobuf.Writer} Writer
+         */
+        MomentPost.encodeDelimited = function encodeDelimited(message, writer) {
+            return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
+        };
+
+        /**
+         * Decodes a MomentPost message from the specified reader or buffer.
+         * @function decode
+         * @memberof proto.MomentPost
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @param {number} [length] Message length if known beforehand
+         * @returns {proto.MomentPost} MomentPost
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        MomentPost.decode = function decode(reader, length, error, long) {
+            if (!(reader instanceof $Reader))
+                reader = $Reader.create(reader);
+            if (long === undefined)
+                long = 0;
+            if (long > $Reader.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let end, message;
+            if (length === undefined)
+                end = reader.len;
+            else {
+                end = reader.pos + length;
+                if (end > reader.len)
+                    throw RangeError("index out of range");
+                length = reader.len;
+                reader.len = end;
+            }
+            message = new $root.proto.MomentPost();
+            while (reader.pos < end) {
+                let tag = reader.uint32();
+                if (tag === error)
+                    break;
+                switch (tag >>> 3) {
+                case 1: {
+                        message.postId = reader.int64();
+                        break;
+                    }
+                case 2: {
+                        message.authorPlayerId = reader.int64();
+                        break;
+                    }
+                case 3: {
+                        message.authorUsername = reader.string();
+                        break;
+                    }
+                case 4: {
+                        message.content = reader.string();
+                        break;
+                    }
+                case 5: {
+                        message.createdAt = reader.int64();
+                        break;
+                    }
+                case 6: {
+                        if (!(message.likedUsernames && message.likedUsernames.length))
+                            message.likedUsernames = [];
+                        message.likedUsernames.push(reader.string());
+                        break;
+                    }
+                case 7: {
+                        if (!(message.comments && message.comments.length))
+                            message.comments = [];
+                        message.comments.push($root.proto.MomentComment.decode(reader, reader.uint32(), undefined, long + 1));
+                        break;
+                    }
+                case 8: {
+                        if (!(message.likedPlayerIds && message.likedPlayerIds.length))
+                            message.likedPlayerIds = [];
+                        if ((tag & 7) === 2) {
+                            let end2 = reader.uint32() + reader.pos;
+                            if (end2 > reader.len)
+                                throw RangeError("index out of range");
+                            reader.len = end2;
+                            while (reader.pos < end2)
+                                message.likedPlayerIds.push(reader.int64());
+                            if (reader.pos !== end2)
+                                throw RangeError("index out of range");
+                            reader.len = end;
+                        } else
+                            message.likedPlayerIds.push(reader.int64());
+                        break;
+                    }
+                default:
+                    reader.skipType(tag & 7, long);
+                    break;
+                }
+            }
+            if (length !== undefined) {
+                if (reader.pos !== end)
+                    throw RangeError("index out of range");
+                reader.len = length;
+            }
+            return message;
+        };
+
+        /**
+         * Decodes a MomentPost message from the specified reader or buffer, length delimited.
+         * @function decodeDelimited
+         * @memberof proto.MomentPost
+         * @static
+         * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
+         * @returns {proto.MomentPost} MomentPost
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        MomentPost.decodeDelimited = function decodeDelimited(reader) {
+            if (!(reader instanceof $Reader))
+                reader = new $Reader(reader);
+            return this.decode(reader, reader.uint32());
+        };
+
+        /**
+         * Verifies a MomentPost message.
+         * @function verify
+         * @memberof proto.MomentPost
+         * @static
+         * @param {Object.<string,*>} message Plain object to verify
+         * @returns {string|null} `null` if valid, otherwise the reason why it is not
+         */
+        MomentPost.verify = function verify(message, long) {
+            if (typeof message !== "object" || message === null)
+                return "object expected";
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                return "maximum nesting depth exceeded";
+            if (message.postId != null && Object.hasOwnProperty.call(message, "postId"))
+                if (!$util.isInteger(message.postId) && !(message.postId && $util.isInteger(message.postId.low) && $util.isInteger(message.postId.high)))
+                    return "postId: integer|Long expected";
+            if (message.authorPlayerId != null && Object.hasOwnProperty.call(message, "authorPlayerId"))
+                if (!$util.isInteger(message.authorPlayerId) && !(message.authorPlayerId && $util.isInteger(message.authorPlayerId.low) && $util.isInteger(message.authorPlayerId.high)))
+                    return "authorPlayerId: integer|Long expected";
+            if (message.authorUsername != null && Object.hasOwnProperty.call(message, "authorUsername"))
+                if (!$util.isString(message.authorUsername))
+                    return "authorUsername: string expected";
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                if (!$util.isString(message.content))
+                    return "content: string expected";
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                if (!$util.isInteger(message.createdAt) && !(message.createdAt && $util.isInteger(message.createdAt.low) && $util.isInteger(message.createdAt.high)))
+                    return "createdAt: integer|Long expected";
+            if (message.likedUsernames != null && Object.hasOwnProperty.call(message, "likedUsernames")) {
+                if (!Array.isArray(message.likedUsernames))
+                    return "likedUsernames: array expected";
+                for (let i = 0; i < message.likedUsernames.length; ++i)
+                    if (!$util.isString(message.likedUsernames[i]))
+                        return "likedUsernames: string[] expected";
+            }
+            if (message.comments != null && Object.hasOwnProperty.call(message, "comments")) {
+                if (!Array.isArray(message.comments))
+                    return "comments: array expected";
+                for (let i = 0; i < message.comments.length; ++i) {
+                    let error = $root.proto.MomentComment.verify(message.comments[i], long + 1);
+                    if (error)
+                        return "comments." + error;
+                }
+            }
+            if (message.likedPlayerIds != null && Object.hasOwnProperty.call(message, "likedPlayerIds")) {
+                if (!Array.isArray(message.likedPlayerIds))
+                    return "likedPlayerIds: array expected";
+                for (let i = 0; i < message.likedPlayerIds.length; ++i)
+                    if (!$util.isInteger(message.likedPlayerIds[i]) && !(message.likedPlayerIds[i] && $util.isInteger(message.likedPlayerIds[i].low) && $util.isInteger(message.likedPlayerIds[i].high)))
+                        return "likedPlayerIds: integer|Long[] expected";
+            }
+            return null;
+        };
+
+        /**
+         * Creates a MomentPost message from a plain object. Also converts values to their respective internal types.
+         * @function fromObject
+         * @memberof proto.MomentPost
+         * @static
+         * @param {Object.<string,*>} object Plain object
+         * @returns {proto.MomentPost} MomentPost
+         */
+        MomentPost.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.MomentPost)
+                return object;
+            if (!$util.isObject(object))
+                throw TypeError(".proto.MomentPost: object expected");
+            if (long === undefined)
+                long = 0;
+            if (long > $util.recursionLimit)
+                throw Error("maximum nesting depth exceeded");
+            let message = new $root.proto.MomentPost();
+            if (object.postId != null)
+                if ($util.Long)
+                    message.postId = $util.Long.fromValue(object.postId, false);
+                else if (typeof object.postId === "string")
+                    message.postId = parseInt(object.postId, 10);
+                else if (typeof object.postId === "number")
+                    message.postId = object.postId;
+                else if (typeof object.postId === "object")
+                    message.postId = new $util.LongBits(object.postId.low >>> 0, object.postId.high >>> 0).toNumber();
+            if (object.authorPlayerId != null)
+                if ($util.Long)
+                    message.authorPlayerId = $util.Long.fromValue(object.authorPlayerId, false);
+                else if (typeof object.authorPlayerId === "string")
+                    message.authorPlayerId = parseInt(object.authorPlayerId, 10);
+                else if (typeof object.authorPlayerId === "number")
+                    message.authorPlayerId = object.authorPlayerId;
+                else if (typeof object.authorPlayerId === "object")
+                    message.authorPlayerId = new $util.LongBits(object.authorPlayerId.low >>> 0, object.authorPlayerId.high >>> 0).toNumber();
+            if (object.authorUsername != null)
+                message.authorUsername = String(object.authorUsername);
+            if (object.content != null)
+                message.content = String(object.content);
+            if (object.createdAt != null)
+                if ($util.Long)
+                    message.createdAt = $util.Long.fromValue(object.createdAt, false);
+                else if (typeof object.createdAt === "string")
+                    message.createdAt = parseInt(object.createdAt, 10);
+                else if (typeof object.createdAt === "number")
+                    message.createdAt = object.createdAt;
+                else if (typeof object.createdAt === "object")
+                    message.createdAt = new $util.LongBits(object.createdAt.low >>> 0, object.createdAt.high >>> 0).toNumber();
+            if (object.likedUsernames) {
+                if (!Array.isArray(object.likedUsernames))
+                    throw TypeError(".proto.MomentPost.likedUsernames: array expected");
+                message.likedUsernames = [];
+                for (let i = 0; i < object.likedUsernames.length; ++i)
+                    message.likedUsernames[i] = String(object.likedUsernames[i]);
+            }
+            if (object.comments) {
+                if (!Array.isArray(object.comments))
+                    throw TypeError(".proto.MomentPost.comments: array expected");
+                message.comments = [];
+                for (let i = 0; i < object.comments.length; ++i) {
+                    if (!$util.isObject(object.comments[i]))
+                        throw TypeError(".proto.MomentPost.comments: object expected");
+                    message.comments[i] = $root.proto.MomentComment.fromObject(object.comments[i], long + 1);
+                }
+            }
+            if (object.likedPlayerIds) {
+                if (!Array.isArray(object.likedPlayerIds))
+                    throw TypeError(".proto.MomentPost.likedPlayerIds: array expected");
+                message.likedPlayerIds = [];
+                for (let i = 0; i < object.likedPlayerIds.length; ++i)
+                    if ($util.Long)
+                        message.likedPlayerIds[i] = $util.Long.fromValue(object.likedPlayerIds[i], false);
+                    else if (typeof object.likedPlayerIds[i] === "string")
+                        message.likedPlayerIds[i] = parseInt(object.likedPlayerIds[i], 10);
+                    else if (typeof object.likedPlayerIds[i] === "number")
+                        message.likedPlayerIds[i] = object.likedPlayerIds[i];
+                    else if (typeof object.likedPlayerIds[i] === "object")
+                        message.likedPlayerIds[i] = new $util.LongBits(object.likedPlayerIds[i].low >>> 0, object.likedPlayerIds[i].high >>> 0).toNumber();
+            }
+            return message;
+        };
+
+        /**
+         * Creates a plain object from a MomentPost message. Also converts values to other types if specified.
+         * @function toObject
+         * @memberof proto.MomentPost
+         * @static
+         * @param {proto.MomentPost} message MomentPost
+         * @param {$protobuf.IConversionOptions} [options] Conversion options
+         * @returns {Object.<string,*>} Plain object
+         */
+        MomentPost.toObject = function toObject(message, options, q) {
+            if (!options)
+                options = {};
+            if (q === undefined)
+                q = 0;
+            if (q > $util.recursionLimit)
+                throw Error("max depth exceeded");
+            let object = {};
+            if (options.arrays || options.defaults) {
+                object.likedUsernames = [];
+                object.comments = [];
+                object.likedPlayerIds = [];
+            }
+            if (options.defaults) {
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.postId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.postId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.authorPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.authorPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                object.authorUsername = "";
+                object.content = "";
+                if ($util.Long) {
+                    let long = new $util.Long(0, 0, false);
+                    object.createdAt = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                } else
+                    object.createdAt = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+            }
+            if (message.postId != null && Object.hasOwnProperty.call(message, "postId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.postId = typeof message.postId === "number" ? BigInt(message.postId) : $util.Long.fromBits(message.postId.low >>> 0, message.postId.high >>> 0, false).toBigInt();
+                else if (typeof message.postId === "number")
+                    object.postId = options.longs === String ? String(message.postId) : message.postId;
+                else
+                    object.postId = options.longs === String ? $util.Long.prototype.toString.call(message.postId) : options.longs === Number ? new $util.LongBits(message.postId.low >>> 0, message.postId.high >>> 0).toNumber() : message.postId;
+            if (message.authorPlayerId != null && Object.hasOwnProperty.call(message, "authorPlayerId"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.authorPlayerId = typeof message.authorPlayerId === "number" ? BigInt(message.authorPlayerId) : $util.Long.fromBits(message.authorPlayerId.low >>> 0, message.authorPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.authorPlayerId === "number")
+                    object.authorPlayerId = options.longs === String ? String(message.authorPlayerId) : message.authorPlayerId;
+                else
+                    object.authorPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.authorPlayerId) : options.longs === Number ? new $util.LongBits(message.authorPlayerId.low >>> 0, message.authorPlayerId.high >>> 0).toNumber() : message.authorPlayerId;
+            if (message.authorUsername != null && Object.hasOwnProperty.call(message, "authorUsername"))
+                object.authorUsername = message.authorUsername;
+            if (message.content != null && Object.hasOwnProperty.call(message, "content"))
+                object.content = message.content;
+            if (message.createdAt != null && Object.hasOwnProperty.call(message, "createdAt"))
+                if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                    object.createdAt = typeof message.createdAt === "number" ? BigInt(message.createdAt) : $util.Long.fromBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0, false).toBigInt();
+                else if (typeof message.createdAt === "number")
+                    object.createdAt = options.longs === String ? String(message.createdAt) : message.createdAt;
+                else
+                    object.createdAt = options.longs === String ? $util.Long.prototype.toString.call(message.createdAt) : options.longs === Number ? new $util.LongBits(message.createdAt.low >>> 0, message.createdAt.high >>> 0).toNumber() : message.createdAt;
+            if (message.likedUsernames && message.likedUsernames.length) {
+                object.likedUsernames = [];
+                for (let j = 0; j < message.likedUsernames.length; ++j)
+                    object.likedUsernames[j] = message.likedUsernames[j];
+            }
+            if (message.comments && message.comments.length) {
+                object.comments = [];
+                for (let j = 0; j < message.comments.length; ++j)
+                    object.comments[j] = $root.proto.MomentComment.toObject(message.comments[j], options, q + 1);
+            }
+            if (message.likedPlayerIds && message.likedPlayerIds.length) {
+                object.likedPlayerIds = [];
+                for (let j = 0; j < message.likedPlayerIds.length; ++j)
+                    if (typeof BigInt !== "undefined" && options.longs === BigInt)
+                        object.likedPlayerIds[j] = typeof message.likedPlayerIds[j] === "number" ? BigInt(message.likedPlayerIds[j]) : $util.Long.fromBits(message.likedPlayerIds[j].low >>> 0, message.likedPlayerIds[j].high >>> 0, false).toBigInt();
+                    else if (typeof message.likedPlayerIds[j] === "number")
+                        object.likedPlayerIds[j] = options.longs === String ? String(message.likedPlayerIds[j]) : message.likedPlayerIds[j];
+                    else
+                        object.likedPlayerIds[j] = options.longs === String ? $util.Long.prototype.toString.call(message.likedPlayerIds[j]) : options.longs === Number ? new $util.LongBits(message.likedPlayerIds[j].low >>> 0, message.likedPlayerIds[j].high >>> 0).toNumber() : message.likedPlayerIds[j];
+            }
+            return object;
+        };
+
+        /**
+         * Converts this MomentPost to JSON.
+         * @function toJSON
+         * @memberof proto.MomentPost
+         * @instance
+         * @returns {Object.<string,*>} JSON object
+         */
+        MomentPost.prototype.toJSON = function toJSON() {
+            return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
+        };
+
+        /**
+         * Gets the default type url for MomentPost
+         * @function getTypeUrl
+         * @memberof proto.MomentPost
+         * @static
+         * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns {string} The default type url
+         */
+        MomentPost.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+            if (typeUrlPrefix === undefined) {
+                typeUrlPrefix = "type.googleapis.com";
+            }
+            return typeUrlPrefix + "/proto.MomentPost";
+        };
+
+        return MomentPost;
     })();
 
     proto.HeartBeatReq = (function() {
@@ -16185,11 +16321,11 @@ export const proto = $root.proto = (() => {
          * @interface ILoginResp
          * @property {proto.ErrorCode|null} [code] LoginResp code
          * @property {string|null} [message] LoginResp message
-         * @property {proto.IUserBrief|null} [self] LoginResp self
+         * @property {proto.IPlayerBrief|null} [self] LoginResp self
          * @property {Array.<proto.IRoomBrief>|null} [rooms] LoginResp rooms
-         * @property {Array.<proto.IUserBrief>|null} [onlineUsers] LoginResp onlineUsers
+         * @property {Array.<proto.IPlayerBrief>|null} [onlinePlayers] LoginResp onlinePlayers
          * @property {Array.<proto.IChatMessage>|null} [lobbyHistory] LoginResp lobbyHistory
-         * @property {Array.<proto.IUserBrief>|null} [lobbyMembers] LoginResp lobbyMembers
+         * @property {Array.<proto.IPlayerBrief>|null} [lobbyMembers] LoginResp lobbyMembers
          * @property {string|null} [accountId] LoginResp accountId
          * @property {Array.<string>|null} [recentPrivatePeers] LoginResp recentPrivatePeers
          */
@@ -16204,7 +16340,7 @@ export const proto = $root.proto = (() => {
          */
         function LoginResp(properties) {
             this.rooms = [];
-            this.onlineUsers = [];
+            this.onlinePlayers = [];
             this.lobbyHistory = [];
             this.lobbyMembers = [];
             this.recentPrivatePeers = [];
@@ -16232,7 +16368,7 @@ export const proto = $root.proto = (() => {
 
         /**
          * LoginResp self.
-         * @member {proto.IUserBrief|null|undefined} self
+         * @member {proto.IPlayerBrief|null|undefined} self
          * @memberof proto.LoginResp
          * @instance
          */
@@ -16247,12 +16383,12 @@ export const proto = $root.proto = (() => {
         LoginResp.prototype.rooms = $util.emptyArray;
 
         /**
-         * LoginResp onlineUsers.
-         * @member {Array.<proto.IUserBrief>} onlineUsers
+         * LoginResp onlinePlayers.
+         * @member {Array.<proto.IPlayerBrief>} onlinePlayers
          * @memberof proto.LoginResp
          * @instance
          */
-        LoginResp.prototype.onlineUsers = $util.emptyArray;
+        LoginResp.prototype.onlinePlayers = $util.emptyArray;
 
         /**
          * LoginResp lobbyHistory.
@@ -16264,7 +16400,7 @@ export const proto = $root.proto = (() => {
 
         /**
          * LoginResp lobbyMembers.
-         * @member {Array.<proto.IUserBrief>} lobbyMembers
+         * @member {Array.<proto.IPlayerBrief>} lobbyMembers
          * @memberof proto.LoginResp
          * @instance
          */
@@ -16319,19 +16455,19 @@ export const proto = $root.proto = (() => {
             if (message.message != null && Object.hasOwnProperty.call(message, "message"))
                 writer.uint32(/* id 2, wireType 2 =*/18).string(message.message);
             if (message.self != null && Object.hasOwnProperty.call(message, "self"))
-                $root.proto.UserBrief.encode(message.self, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
+                $root.proto.PlayerBrief.encode(message.self, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
             if (message.rooms != null && message.rooms.length)
                 for (let i = 0; i < message.rooms.length; ++i)
                     $root.proto.RoomBrief.encode(message.rooms[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
-            if (message.onlineUsers != null && message.onlineUsers.length)
-                for (let i = 0; i < message.onlineUsers.length; ++i)
-                    $root.proto.UserBrief.encode(message.onlineUsers[i], writer.uint32(/* id 5, wireType 2 =*/42).fork(), q + 1).ldelim();
+            if (message.onlinePlayers != null && message.onlinePlayers.length)
+                for (let i = 0; i < message.onlinePlayers.length; ++i)
+                    $root.proto.PlayerBrief.encode(message.onlinePlayers[i], writer.uint32(/* id 5, wireType 2 =*/42).fork(), q + 1).ldelim();
             if (message.lobbyHistory != null && message.lobbyHistory.length)
                 for (let i = 0; i < message.lobbyHistory.length; ++i)
                     $root.proto.ChatMessage.encode(message.lobbyHistory[i], writer.uint32(/* id 6, wireType 2 =*/50).fork(), q + 1).ldelim();
             if (message.lobbyMembers != null && message.lobbyMembers.length)
                 for (let i = 0; i < message.lobbyMembers.length; ++i)
-                    $root.proto.UserBrief.encode(message.lobbyMembers[i], writer.uint32(/* id 7, wireType 2 =*/58).fork(), q + 1).ldelim();
+                    $root.proto.PlayerBrief.encode(message.lobbyMembers[i], writer.uint32(/* id 7, wireType 2 =*/58).fork(), q + 1).ldelim();
             if (message.accountId != null && Object.hasOwnProperty.call(message, "accountId"))
                 writer.uint32(/* id 8, wireType 2 =*/66).string(message.accountId);
             if (message.recentPrivatePeers != null && message.recentPrivatePeers.length)
@@ -16396,7 +16532,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 3: {
-                        message.self = $root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1);
+                        message.self = $root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
@@ -16406,9 +16542,9 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 5: {
-                        if (!(message.onlineUsers && message.onlineUsers.length))
-                            message.onlineUsers = [];
-                        message.onlineUsers.push($root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1));
+                        if (!(message.onlinePlayers && message.onlinePlayers.length))
+                            message.onlinePlayers = [];
+                        message.onlinePlayers.push($root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 6: {
@@ -16420,7 +16556,7 @@ export const proto = $root.proto = (() => {
                 case 7: {
                         if (!(message.lobbyMembers && message.lobbyMembers.length))
                             message.lobbyMembers = [];
-                        message.lobbyMembers.push($root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1));
+                        message.lobbyMembers.push($root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 8: {
@@ -16505,7 +16641,7 @@ export const proto = $root.proto = (() => {
                 if (!$util.isString(message.message))
                     return "message: string expected";
             if (message.self != null && Object.hasOwnProperty.call(message, "self")) {
-                let error = $root.proto.UserBrief.verify(message.self, long + 1);
+                let error = $root.proto.PlayerBrief.verify(message.self, long + 1);
                 if (error)
                     return "self." + error;
             }
@@ -16518,13 +16654,13 @@ export const proto = $root.proto = (() => {
                         return "rooms." + error;
                 }
             }
-            if (message.onlineUsers != null && Object.hasOwnProperty.call(message, "onlineUsers")) {
-                if (!Array.isArray(message.onlineUsers))
-                    return "onlineUsers: array expected";
-                for (let i = 0; i < message.onlineUsers.length; ++i) {
-                    let error = $root.proto.UserBrief.verify(message.onlineUsers[i], long + 1);
+            if (message.onlinePlayers != null && Object.hasOwnProperty.call(message, "onlinePlayers")) {
+                if (!Array.isArray(message.onlinePlayers))
+                    return "onlinePlayers: array expected";
+                for (let i = 0; i < message.onlinePlayers.length; ++i) {
+                    let error = $root.proto.PlayerBrief.verify(message.onlinePlayers[i], long + 1);
                     if (error)
-                        return "onlineUsers." + error;
+                        return "onlinePlayers." + error;
                 }
             }
             if (message.lobbyHistory != null && Object.hasOwnProperty.call(message, "lobbyHistory")) {
@@ -16540,7 +16676,7 @@ export const proto = $root.proto = (() => {
                 if (!Array.isArray(message.lobbyMembers))
                     return "lobbyMembers: array expected";
                 for (let i = 0; i < message.lobbyMembers.length; ++i) {
-                    let error = $root.proto.UserBrief.verify(message.lobbyMembers[i], long + 1);
+                    let error = $root.proto.PlayerBrief.verify(message.lobbyMembers[i], long + 1);
                     if (error)
                         return "lobbyMembers." + error;
                 }
@@ -16623,7 +16759,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -16661,7 +16797,7 @@ export const proto = $root.proto = (() => {
             if (object.self != null) {
                 if (!$util.isObject(object.self))
                     throw TypeError(".proto.LoginResp.self: object expected");
-                message.self = $root.proto.UserBrief.fromObject(object.self, long + 1);
+                message.self = $root.proto.PlayerBrief.fromObject(object.self, long + 1);
             }
             if (object.rooms) {
                 if (!Array.isArray(object.rooms))
@@ -16673,14 +16809,14 @@ export const proto = $root.proto = (() => {
                     message.rooms[i] = $root.proto.RoomBrief.fromObject(object.rooms[i], long + 1);
                 }
             }
-            if (object.onlineUsers) {
-                if (!Array.isArray(object.onlineUsers))
-                    throw TypeError(".proto.LoginResp.onlineUsers: array expected");
-                message.onlineUsers = [];
-                for (let i = 0; i < object.onlineUsers.length; ++i) {
-                    if (!$util.isObject(object.onlineUsers[i]))
-                        throw TypeError(".proto.LoginResp.onlineUsers: object expected");
-                    message.onlineUsers[i] = $root.proto.UserBrief.fromObject(object.onlineUsers[i], long + 1);
+            if (object.onlinePlayers) {
+                if (!Array.isArray(object.onlinePlayers))
+                    throw TypeError(".proto.LoginResp.onlinePlayers: array expected");
+                message.onlinePlayers = [];
+                for (let i = 0; i < object.onlinePlayers.length; ++i) {
+                    if (!$util.isObject(object.onlinePlayers[i]))
+                        throw TypeError(".proto.LoginResp.onlinePlayers: object expected");
+                    message.onlinePlayers[i] = $root.proto.PlayerBrief.fromObject(object.onlinePlayers[i], long + 1);
                 }
             }
             if (object.lobbyHistory) {
@@ -16700,7 +16836,7 @@ export const proto = $root.proto = (() => {
                 for (let i = 0; i < object.lobbyMembers.length; ++i) {
                     if (!$util.isObject(object.lobbyMembers[i]))
                         throw TypeError(".proto.LoginResp.lobbyMembers: object expected");
-                    message.lobbyMembers[i] = $root.proto.UserBrief.fromObject(object.lobbyMembers[i], long + 1);
+                    message.lobbyMembers[i] = $root.proto.PlayerBrief.fromObject(object.lobbyMembers[i], long + 1);
                 }
             }
             if (object.accountId != null)
@@ -16734,7 +16870,7 @@ export const proto = $root.proto = (() => {
             let object = {};
             if (options.arrays || options.defaults) {
                 object.rooms = [];
-                object.onlineUsers = [];
+                object.onlinePlayers = [];
                 object.lobbyHistory = [];
                 object.lobbyMembers = [];
                 object.recentPrivatePeers = [];
@@ -16750,16 +16886,16 @@ export const proto = $root.proto = (() => {
             if (message.message != null && Object.hasOwnProperty.call(message, "message"))
                 object.message = message.message;
             if (message.self != null && Object.hasOwnProperty.call(message, "self"))
-                object.self = $root.proto.UserBrief.toObject(message.self, options, q + 1);
+                object.self = $root.proto.PlayerBrief.toObject(message.self, options, q + 1);
             if (message.rooms && message.rooms.length) {
                 object.rooms = [];
                 for (let j = 0; j < message.rooms.length; ++j)
                     object.rooms[j] = $root.proto.RoomBrief.toObject(message.rooms[j], options, q + 1);
             }
-            if (message.onlineUsers && message.onlineUsers.length) {
-                object.onlineUsers = [];
-                for (let j = 0; j < message.onlineUsers.length; ++j)
-                    object.onlineUsers[j] = $root.proto.UserBrief.toObject(message.onlineUsers[j], options, q + 1);
+            if (message.onlinePlayers && message.onlinePlayers.length) {
+                object.onlinePlayers = [];
+                for (let j = 0; j < message.onlinePlayers.length; ++j)
+                    object.onlinePlayers[j] = $root.proto.PlayerBrief.toObject(message.onlinePlayers[j], options, q + 1);
             }
             if (message.lobbyHistory && message.lobbyHistory.length) {
                 object.lobbyHistory = [];
@@ -16769,7 +16905,7 @@ export const proto = $root.proto = (() => {
             if (message.lobbyMembers && message.lobbyMembers.length) {
                 object.lobbyMembers = [];
                 for (let j = 0; j < message.lobbyMembers.length; ++j)
-                    object.lobbyMembers[j] = $root.proto.UserBrief.toObject(message.lobbyMembers[j], options, q + 1);
+                    object.lobbyMembers[j] = $root.proto.PlayerBrief.toObject(message.lobbyMembers[j], options, q + 1);
             }
             if (message.accountId != null && Object.hasOwnProperty.call(message, "accountId"))
                 object.accountId = message.accountId;
@@ -17284,7 +17420,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -17377,24 +17513,6 @@ export const proto = $root.proto = (() => {
         };
 
         return LogoutResp;
-    })();
-
-    /**
-     * LogoutReason enum.
-     * @name proto.LogoutReason
-     * @enum {number}
-     * @property {number} LogoutUnknown=0 LogoutUnknown value
-     * @property {number} LogoutDuplicateConflict=1 LogoutDuplicateConflict value
-     * @property {number} LogoutServerUnavailable=2 LogoutServerUnavailable value
-     * @property {number} LogoutSystemKick=3 LogoutSystemKick value
-     */
-    proto.LogoutReason = (function() {
-        const valuesById = {}, values = Object.create(valuesById);
-        values[valuesById[0] = "LogoutUnknown"] = 0;
-        values[valuesById[1] = "LogoutDuplicateConflict"] = 1;
-        values[valuesById[2] = "LogoutServerUnavailable"] = 2;
-        values[valuesById[3] = "LogoutSystemKick"] = 3;
-        return values;
     })();
 
     proto.AccountLogoutPush = (function() {
@@ -17692,25 +17810,25 @@ export const proto = $root.proto = (() => {
         return AccountLogoutPush;
     })();
 
-    proto.UserOnlinePush = (function() {
+    proto.PlayerOnlinePush = (function() {
 
         /**
-         * Properties of a UserOnlinePush.
+         * Properties of a PlayerOnlinePush.
          * @memberof proto
-         * @interface IUserOnlinePush
-         * @property {proto.IUserBrief|null} [user] UserOnlinePush user
-         * @property {boolean|null} [online] UserOnlinePush online
+         * @interface IPlayerOnlinePush
+         * @property {proto.IPlayerBrief|null} [player] PlayerOnlinePush player
+         * @property {boolean|null} [online] PlayerOnlinePush online
          */
 
         /**
-         * Constructs a new UserOnlinePush.
+         * Constructs a new PlayerOnlinePush.
          * @memberof proto
-         * @classdesc Represents a UserOnlinePush.
-         * @implements IUserOnlinePush
+         * @classdesc Represents a PlayerOnlinePush.
+         * @implements IPlayerOnlinePush
          * @constructor
-         * @param {proto.IUserOnlinePush=} [properties] Properties to set
+         * @param {proto.IPlayerOnlinePush=} [properties] Properties to set
          */
-        function UserOnlinePush(properties) {
+        function PlayerOnlinePush(properties) {
             if (properties)
                 for (let keys = Object.keys(properties), i = 0; i < keys.length; ++i)
                     if (properties[keys[i]] != null && keys[i] !== "__proto__")
@@ -17718,81 +17836,81 @@ export const proto = $root.proto = (() => {
         }
 
         /**
-         * UserOnlinePush user.
-         * @member {proto.IUserBrief|null|undefined} user
-         * @memberof proto.UserOnlinePush
+         * PlayerOnlinePush player.
+         * @member {proto.IPlayerBrief|null|undefined} player
+         * @memberof proto.PlayerOnlinePush
          * @instance
          */
-        UserOnlinePush.prototype.user = null;
+        PlayerOnlinePush.prototype.player = null;
 
         /**
-         * UserOnlinePush online.
+         * PlayerOnlinePush online.
          * @member {boolean} online
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @instance
          */
-        UserOnlinePush.prototype.online = false;
+        PlayerOnlinePush.prototype.online = false;
 
         /**
-         * Creates a new UserOnlinePush instance using the specified properties.
+         * Creates a new PlayerOnlinePush instance using the specified properties.
          * @function create
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
-         * @param {proto.IUserOnlinePush=} [properties] Properties to set
-         * @returns {proto.UserOnlinePush} UserOnlinePush instance
+         * @param {proto.IPlayerOnlinePush=} [properties] Properties to set
+         * @returns {proto.PlayerOnlinePush} PlayerOnlinePush instance
          */
-        UserOnlinePush.create = function create(properties) {
-            return new UserOnlinePush(properties);
+        PlayerOnlinePush.create = function create(properties) {
+            return new PlayerOnlinePush(properties);
         };
 
         /**
-         * Encodes the specified UserOnlinePush message. Does not implicitly {@link proto.UserOnlinePush.verify|verify} messages.
+         * Encodes the specified PlayerOnlinePush message. Does not implicitly {@link proto.PlayerOnlinePush.verify|verify} messages.
          * @function encode
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
-         * @param {proto.IUserOnlinePush} message UserOnlinePush message or plain object to encode
+         * @param {proto.IPlayerOnlinePush} message PlayerOnlinePush message or plain object to encode
          * @param {$protobuf.Writer} [writer] Writer to encode to
          * @returns {$protobuf.Writer} Writer
          */
-        UserOnlinePush.encode = function encode(message, writer, q) {
+        PlayerOnlinePush.encode = function encode(message, writer, q) {
             if (!writer)
                 writer = $Writer.create();
             if (q === undefined)
                 q = 0;
             if (q > $util.recursionLimit)
                 throw Error("max depth exceeded");
-            if (message.user != null && Object.hasOwnProperty.call(message, "user"))
-                $root.proto.UserBrief.encode(message.user, writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
+            if (message.player != null && Object.hasOwnProperty.call(message, "player"))
+                $root.proto.PlayerBrief.encode(message.player, writer.uint32(/* id 1, wireType 2 =*/10).fork(), q + 1).ldelim();
             if (message.online != null && Object.hasOwnProperty.call(message, "online"))
                 writer.uint32(/* id 2, wireType 0 =*/16).bool(message.online);
             return writer;
         };
 
         /**
-         * Encodes the specified UserOnlinePush message, length delimited. Does not implicitly {@link proto.UserOnlinePush.verify|verify} messages.
+         * Encodes the specified PlayerOnlinePush message, length delimited. Does not implicitly {@link proto.PlayerOnlinePush.verify|verify} messages.
          * @function encodeDelimited
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
-         * @param {proto.IUserOnlinePush} message UserOnlinePush message or plain object to encode
+         * @param {proto.IPlayerOnlinePush} message PlayerOnlinePush message or plain object to encode
          * @param {$protobuf.Writer} [writer] Writer to encode to
          * @returns {$protobuf.Writer} Writer
          */
-        UserOnlinePush.encodeDelimited = function encodeDelimited(message, writer) {
+        PlayerOnlinePush.encodeDelimited = function encodeDelimited(message, writer) {
             return this.encode(message, writer && writer.len ? writer.fork() : writer).ldelim();
         };
 
         /**
-         * Decodes a UserOnlinePush message from the specified reader or buffer.
+         * Decodes a PlayerOnlinePush message from the specified reader or buffer.
          * @function decode
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
          * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
          * @param {number} [length] Message length if known beforehand
-         * @returns {proto.UserOnlinePush} UserOnlinePush
+         * @returns {proto.PlayerOnlinePush} PlayerOnlinePush
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UserOnlinePush.decode = function decode(reader, length, error, long) {
+        PlayerOnlinePush.decode = function decode(reader, length, error, long) {
             if (!(reader instanceof $Reader))
                 reader = $Reader.create(reader);
             if (long === undefined)
@@ -17809,14 +17927,14 @@ export const proto = $root.proto = (() => {
                 length = reader.len;
                 reader.len = end;
             }
-            message = new $root.proto.UserOnlinePush();
+            message = new $root.proto.PlayerOnlinePush();
             while (reader.pos < end) {
                 let tag = reader.uint32();
                 if (tag === error)
                     break;
                 switch (tag >>> 3) {
                 case 1: {
-                        message.user = $root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1);
+                        message.player = $root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 2: {
@@ -17837,40 +17955,40 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Decodes a UserOnlinePush message from the specified reader or buffer, length delimited.
+         * Decodes a PlayerOnlinePush message from the specified reader or buffer, length delimited.
          * @function decodeDelimited
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
          * @param {$protobuf.Reader|Uint8Array} reader Reader or buffer to decode from
-         * @returns {proto.UserOnlinePush} UserOnlinePush
+         * @returns {proto.PlayerOnlinePush} PlayerOnlinePush
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        UserOnlinePush.decodeDelimited = function decodeDelimited(reader) {
+        PlayerOnlinePush.decodeDelimited = function decodeDelimited(reader) {
             if (!(reader instanceof $Reader))
                 reader = new $Reader(reader);
             return this.decode(reader, reader.uint32());
         };
 
         /**
-         * Verifies a UserOnlinePush message.
+         * Verifies a PlayerOnlinePush message.
          * @function verify
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
          * @param {Object.<string,*>} message Plain object to verify
          * @returns {string|null} `null` if valid, otherwise the reason why it is not
          */
-        UserOnlinePush.verify = function verify(message, long) {
+        PlayerOnlinePush.verify = function verify(message, long) {
             if (typeof message !== "object" || message === null)
                 return "object expected";
             if (long === undefined)
                 long = 0;
             if (long > $util.recursionLimit)
                 return "maximum nesting depth exceeded";
-            if (message.user != null && Object.hasOwnProperty.call(message, "user")) {
-                let error = $root.proto.UserBrief.verify(message.user, long + 1);
+            if (message.player != null && Object.hasOwnProperty.call(message, "player")) {
+                let error = $root.proto.PlayerBrief.verify(message.player, long + 1);
                 if (error)
-                    return "user." + error;
+                    return "player." + error;
             }
             if (message.online != null && Object.hasOwnProperty.call(message, "online"))
                 if (typeof message.online !== "boolean")
@@ -17879,27 +17997,27 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Creates a UserOnlinePush message from a plain object. Also converts values to their respective internal types.
+         * Creates a PlayerOnlinePush message from a plain object. Also converts values to their respective internal types.
          * @function fromObject
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
          * @param {Object.<string,*>} object Plain object
-         * @returns {proto.UserOnlinePush} UserOnlinePush
+         * @returns {proto.PlayerOnlinePush} PlayerOnlinePush
          */
-        UserOnlinePush.fromObject = function fromObject(object, long) {
-            if (object instanceof $root.proto.UserOnlinePush)
+        PlayerOnlinePush.fromObject = function fromObject(object, long) {
+            if (object instanceof $root.proto.PlayerOnlinePush)
                 return object;
             if (!$util.isObject(object))
-                throw TypeError(".proto.UserOnlinePush: object expected");
+                throw TypeError(".proto.PlayerOnlinePush: object expected");
             if (long === undefined)
                 long = 0;
             if (long > $util.recursionLimit)
                 throw Error("maximum nesting depth exceeded");
-            let message = new $root.proto.UserOnlinePush();
-            if (object.user != null) {
-                if (!$util.isObject(object.user))
-                    throw TypeError(".proto.UserOnlinePush.user: object expected");
-                message.user = $root.proto.UserBrief.fromObject(object.user, long + 1);
+            let message = new $root.proto.PlayerOnlinePush();
+            if (object.player != null) {
+                if (!$util.isObject(object.player))
+                    throw TypeError(".proto.PlayerOnlinePush.player: object expected");
+                message.player = $root.proto.PlayerBrief.fromObject(object.player, long + 1);
             }
             if (object.online != null)
                 message.online = Boolean(object.online);
@@ -17907,15 +18025,15 @@ export const proto = $root.proto = (() => {
         };
 
         /**
-         * Creates a plain object from a UserOnlinePush message. Also converts values to other types if specified.
+         * Creates a plain object from a PlayerOnlinePush message. Also converts values to other types if specified.
          * @function toObject
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
-         * @param {proto.UserOnlinePush} message UserOnlinePush
+         * @param {proto.PlayerOnlinePush} message PlayerOnlinePush
          * @param {$protobuf.IConversionOptions} [options] Conversion options
          * @returns {Object.<string,*>} Plain object
          */
-        UserOnlinePush.toObject = function toObject(message, options, q) {
+        PlayerOnlinePush.toObject = function toObject(message, options, q) {
             if (!options)
                 options = {};
             if (q === undefined)
@@ -17924,43 +18042,61 @@ export const proto = $root.proto = (() => {
                 throw Error("max depth exceeded");
             let object = {};
             if (options.defaults) {
-                object.user = null;
+                object.player = null;
                 object.online = false;
             }
-            if (message.user != null && Object.hasOwnProperty.call(message, "user"))
-                object.user = $root.proto.UserBrief.toObject(message.user, options, q + 1);
+            if (message.player != null && Object.hasOwnProperty.call(message, "player"))
+                object.player = $root.proto.PlayerBrief.toObject(message.player, options, q + 1);
             if (message.online != null && Object.hasOwnProperty.call(message, "online"))
                 object.online = message.online;
             return object;
         };
 
         /**
-         * Converts this UserOnlinePush to JSON.
+         * Converts this PlayerOnlinePush to JSON.
          * @function toJSON
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @instance
          * @returns {Object.<string,*>} JSON object
          */
-        UserOnlinePush.prototype.toJSON = function toJSON() {
+        PlayerOnlinePush.prototype.toJSON = function toJSON() {
             return this.constructor.toObject(this, $protobuf.util.toJSONOptions);
         };
 
         /**
-         * Gets the default type url for UserOnlinePush
+         * Gets the default type url for PlayerOnlinePush
          * @function getTypeUrl
-         * @memberof proto.UserOnlinePush
+         * @memberof proto.PlayerOnlinePush
          * @static
          * @param {string} [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns {string} The default type url
          */
-        UserOnlinePush.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
+        PlayerOnlinePush.getTypeUrl = function getTypeUrl(typeUrlPrefix) {
             if (typeUrlPrefix === undefined) {
                 typeUrlPrefix = "type.googleapis.com";
             }
-            return typeUrlPrefix + "/proto.UserOnlinePush";
+            return typeUrlPrefix + "/proto.PlayerOnlinePush";
         };
 
-        return UserOnlinePush;
+        return PlayerOnlinePush;
+    })();
+
+    /**
+     * LogoutReason enum.
+     * @name proto.LogoutReason
+     * @enum {number}
+     * @property {number} LogoutUnknown=0 LogoutUnknown value
+     * @property {number} LogoutDuplicateConflict=1 LogoutDuplicateConflict value
+     * @property {number} LogoutServerUnavailable=2 LogoutServerUnavailable value
+     * @property {number} LogoutSystemKick=3 LogoutSystemKick value
+     */
+    proto.LogoutReason = (function() {
+        const valuesById = {}, values = Object.create(valuesById);
+        values[valuesById[0] = "LogoutUnknown"] = 0;
+        values[valuesById[1] = "LogoutDuplicateConflict"] = 1;
+        values[valuesById[2] = "LogoutServerUnavailable"] = 2;
+        values[valuesById[3] = "LogoutSystemKick"] = 3;
+        return values;
     })();
 
     proto.RoomListReq = (function() {
@@ -18465,7 +18601,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -18828,7 +18964,7 @@ export const proto = $root.proto = (() => {
          * @property {proto.ErrorCode|null} [code] RoomCreateResp code
          * @property {string|null} [message] RoomCreateResp message
          * @property {proto.IRoomBrief|null} [room] RoomCreateResp room
-         * @property {Array.<proto.IUserBrief>|null} [members] RoomCreateResp members
+         * @property {Array.<proto.IPlayerBrief>|null} [members] RoomCreateResp members
          * @property {Array.<proto.IChatMessage>|null} [history] RoomCreateResp history
          * @property {Array.<proto.IRoomMemberBrief>|null} [detailedMembers] RoomCreateResp detailedMembers
          */
@@ -18877,7 +19013,7 @@ export const proto = $root.proto = (() => {
 
         /**
          * RoomCreateResp members.
-         * @member {Array.<proto.IUserBrief>} members
+         * @member {Array.<proto.IPlayerBrief>} members
          * @memberof proto.RoomCreateResp
          * @instance
          */
@@ -18935,7 +19071,7 @@ export const proto = $root.proto = (() => {
                 $root.proto.RoomBrief.encode(message.room, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
             if (message.members != null && message.members.length)
                 for (let i = 0; i < message.members.length; ++i)
-                    $root.proto.UserBrief.encode(message.members[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
+                    $root.proto.PlayerBrief.encode(message.members[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
             if (message.history != null && message.history.length)
                 for (let i = 0; i < message.history.length; ++i)
                     $root.proto.ChatMessage.encode(message.history[i], writer.uint32(/* id 5, wireType 2 =*/42).fork(), q + 1).ldelim();
@@ -19007,7 +19143,7 @@ export const proto = $root.proto = (() => {
                 case 4: {
                         if (!(message.members && message.members.length))
                             message.members = [];
-                        message.members.push($root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1));
+                        message.members.push($root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 5: {
@@ -19102,7 +19238,7 @@ export const proto = $root.proto = (() => {
                 if (!Array.isArray(message.members))
                     return "members: array expected";
                 for (let i = 0; i < message.members.length; ++i) {
-                    let error = $root.proto.UserBrief.verify(message.members[i], long + 1);
+                    let error = $root.proto.PlayerBrief.verify(message.members[i], long + 1);
                     if (error)
                         return "members." + error;
                 }
@@ -19193,7 +19329,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -19240,7 +19376,7 @@ export const proto = $root.proto = (() => {
                 for (let i = 0; i < object.members.length; ++i) {
                     if (!$util.isObject(object.members[i]))
                         throw TypeError(".proto.RoomCreateResp.members: object expected");
-                    message.members[i] = $root.proto.UserBrief.fromObject(object.members[i], long + 1);
+                    message.members[i] = $root.proto.PlayerBrief.fromObject(object.members[i], long + 1);
                 }
             }
             if (object.history) {
@@ -19302,7 +19438,7 @@ export const proto = $root.proto = (() => {
             if (message.members && message.members.length) {
                 object.members = [];
                 for (let j = 0; j < message.members.length; ++j)
-                    object.members[j] = $root.proto.UserBrief.toObject(message.members[j], options, q + 1);
+                    object.members[j] = $root.proto.PlayerBrief.toObject(message.members[j], options, q + 1);
             }
             if (message.history && message.history.length) {
                 object.history = [];
@@ -19613,7 +19749,7 @@ export const proto = $root.proto = (() => {
          * @property {proto.ErrorCode|null} [code] RoomJoinResp code
          * @property {string|null} [message] RoomJoinResp message
          * @property {proto.IRoomBrief|null} [room] RoomJoinResp room
-         * @property {Array.<proto.IUserBrief>|null} [members] RoomJoinResp members
+         * @property {Array.<proto.IPlayerBrief>|null} [members] RoomJoinResp members
          * @property {Array.<proto.IChatMessage>|null} [history] RoomJoinResp history
          * @property {Array.<proto.IRoomMemberBrief>|null} [detailedMembers] RoomJoinResp detailedMembers
          */
@@ -19662,7 +19798,7 @@ export const proto = $root.proto = (() => {
 
         /**
          * RoomJoinResp members.
-         * @member {Array.<proto.IUserBrief>} members
+         * @member {Array.<proto.IPlayerBrief>} members
          * @memberof proto.RoomJoinResp
          * @instance
          */
@@ -19720,7 +19856,7 @@ export const proto = $root.proto = (() => {
                 $root.proto.RoomBrief.encode(message.room, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
             if (message.members != null && message.members.length)
                 for (let i = 0; i < message.members.length; ++i)
-                    $root.proto.UserBrief.encode(message.members[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
+                    $root.proto.PlayerBrief.encode(message.members[i], writer.uint32(/* id 4, wireType 2 =*/34).fork(), q + 1).ldelim();
             if (message.history != null && message.history.length)
                 for (let i = 0; i < message.history.length; ++i)
                     $root.proto.ChatMessage.encode(message.history[i], writer.uint32(/* id 5, wireType 2 =*/42).fork(), q + 1).ldelim();
@@ -19792,7 +19928,7 @@ export const proto = $root.proto = (() => {
                 case 4: {
                         if (!(message.members && message.members.length))
                             message.members = [];
-                        message.members.push($root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1));
+                        message.members.push($root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1));
                         break;
                     }
                 case 5: {
@@ -19887,7 +20023,7 @@ export const proto = $root.proto = (() => {
                 if (!Array.isArray(message.members))
                     return "members: array expected";
                 for (let i = 0; i < message.members.length; ++i) {
-                    let error = $root.proto.UserBrief.verify(message.members[i], long + 1);
+                    let error = $root.proto.PlayerBrief.verify(message.members[i], long + 1);
                     if (error)
                         return "members." + error;
                 }
@@ -19978,7 +20114,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -20025,7 +20161,7 @@ export const proto = $root.proto = (() => {
                 for (let i = 0; i < object.members.length; ++i) {
                     if (!$util.isObject(object.members[i]))
                         throw TypeError(".proto.RoomJoinResp.members: object expected");
-                    message.members[i] = $root.proto.UserBrief.fromObject(object.members[i], long + 1);
+                    message.members[i] = $root.proto.PlayerBrief.fromObject(object.members[i], long + 1);
                 }
             }
             if (object.history) {
@@ -20087,7 +20223,7 @@ export const proto = $root.proto = (() => {
             if (message.members && message.members.length) {
                 object.members = [];
                 for (let j = 0; j < message.members.length; ++j)
-                    object.members[j] = $root.proto.UserBrief.toObject(message.members[j], options, q + 1);
+                    object.members[j] = $root.proto.PlayerBrief.toObject(message.members[j], options, q + 1);
             }
             if (message.history && message.history.length) {
                 object.history = [];
@@ -20677,7 +20813,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -21369,7 +21505,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -21496,7 +21632,7 @@ export const proto = $root.proto = (() => {
          * @memberof proto
          * @interface IRoomSetRoleReq
          * @property {number|Long|null} [roomId] RoomSetRoleReq roomId
-         * @property {number|Long|null} [targetUserId] RoomSetRoleReq targetUserId
+         * @property {number|Long|null} [targetPlayerId] RoomSetRoleReq targetPlayerId
          * @property {proto.RoomRole|null} [role] RoomSetRoleReq role
          */
 
@@ -21524,12 +21660,12 @@ export const proto = $root.proto = (() => {
         RoomSetRoleReq.prototype.roomId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * RoomSetRoleReq targetUserId.
-         * @member {number|Long} targetUserId
+         * RoomSetRoleReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.RoomSetRoleReq
          * @instance
          */
-        RoomSetRoleReq.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        RoomSetRoleReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * RoomSetRoleReq role.
@@ -21569,8 +21705,8 @@ export const proto = $root.proto = (() => {
                 throw Error("max depth exceeded");
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 writer.uint32(/* id 1, wireType 0 =*/8).int64(message.roomId);
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.targetPlayerId);
             if (message.role != null && Object.hasOwnProperty.call(message, "role"))
                 writer.uint32(/* id 3, wireType 0 =*/24).int32(message.role);
             return writer;
@@ -21628,7 +21764,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 2: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 case 3: {
@@ -21682,9 +21818,9 @@ export const proto = $root.proto = (() => {
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 if (!$util.isInteger(message.roomId) && !(message.roomId && $util.isInteger(message.roomId.low) && $util.isInteger(message.roomId.high)))
                     return "roomId: integer|Long expected";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             if (message.role != null && Object.hasOwnProperty.call(message, "role"))
                 switch (message.role) {
                 default:
@@ -21724,15 +21860,15 @@ export const proto = $root.proto = (() => {
                     message.roomId = object.roomId;
                 else if (typeof object.roomId === "object")
                     message.roomId = new $util.LongBits(object.roomId.low >>> 0, object.roomId.high >>> 0).toNumber();
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             switch (object.role) {
             default:
                 if (typeof object.role === "number") {
@@ -21781,9 +21917,9 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.role = options.enums === String ? "RoomRoleMember" : 0;
             }
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
@@ -21793,13 +21929,13 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? String(message.roomId) : message.roomId;
                 else
                     object.roomId = options.longs === String ? $util.Long.prototype.toString.call(message.roomId) : options.longs === Number ? new $util.LongBits(message.roomId.low >>> 0, message.roomId.high >>> 0).toNumber() : message.roomId;
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             if (message.role != null && Object.hasOwnProperty.call(message, "role"))
                 object.role = options.enums === String ? $root.proto.RoomRole[message.role] === undefined ? message.role : $root.proto.RoomRole[message.role] : message.role;
             return object;
@@ -22150,7 +22286,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -22290,7 +22426,7 @@ export const proto = $root.proto = (() => {
          * @memberof proto
          * @interface IRoomKickReq
          * @property {number|Long|null} [roomId] RoomKickReq roomId
-         * @property {number|Long|null} [targetUserId] RoomKickReq targetUserId
+         * @property {number|Long|null} [targetPlayerId] RoomKickReq targetPlayerId
          */
 
         /**
@@ -22317,12 +22453,12 @@ export const proto = $root.proto = (() => {
         RoomKickReq.prototype.roomId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
-         * RoomKickReq targetUserId.
-         * @member {number|Long} targetUserId
+         * RoomKickReq targetPlayerId.
+         * @member {number|Long} targetPlayerId
          * @memberof proto.RoomKickReq
          * @instance
          */
-        RoomKickReq.prototype.targetUserId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
+        RoomKickReq.prototype.targetPlayerId = $util.Long ? $util.Long.fromBits(0,0,false) : 0;
 
         /**
          * Creates a new RoomKickReq instance using the specified properties.
@@ -22354,8 +22490,8 @@ export const proto = $root.proto = (() => {
                 throw Error("max depth exceeded");
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 writer.uint32(/* id 1, wireType 0 =*/8).int64(message.roomId);
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.targetUserId);
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                writer.uint32(/* id 2, wireType 0 =*/16).int64(message.targetPlayerId);
             return writer;
         };
 
@@ -22411,7 +22547,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 2: {
-                        message.targetUserId = reader.int64();
+                        message.targetPlayerId = reader.int64();
                         break;
                     }
                 default:
@@ -22461,9 +22597,9 @@ export const proto = $root.proto = (() => {
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 if (!$util.isInteger(message.roomId) && !(message.roomId && $util.isInteger(message.roomId.low) && $util.isInteger(message.roomId.high)))
                     return "roomId: integer|Long expected";
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
-                if (!$util.isInteger(message.targetUserId) && !(message.targetUserId && $util.isInteger(message.targetUserId.low) && $util.isInteger(message.targetUserId.high)))
-                    return "targetUserId: integer|Long expected";
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
+                if (!$util.isInteger(message.targetPlayerId) && !(message.targetPlayerId && $util.isInteger(message.targetPlayerId.low) && $util.isInteger(message.targetPlayerId.high)))
+                    return "targetPlayerId: integer|Long expected";
             return null;
         };
 
@@ -22494,15 +22630,15 @@ export const proto = $root.proto = (() => {
                     message.roomId = object.roomId;
                 else if (typeof object.roomId === "object")
                     message.roomId = new $util.LongBits(object.roomId.low >>> 0, object.roomId.high >>> 0).toNumber();
-            if (object.targetUserId != null)
+            if (object.targetPlayerId != null)
                 if ($util.Long)
-                    message.targetUserId = $util.Long.fromValue(object.targetUserId, false);
-                else if (typeof object.targetUserId === "string")
-                    message.targetUserId = parseInt(object.targetUserId, 10);
-                else if (typeof object.targetUserId === "number")
-                    message.targetUserId = object.targetUserId;
-                else if (typeof object.targetUserId === "object")
-                    message.targetUserId = new $util.LongBits(object.targetUserId.low >>> 0, object.targetUserId.high >>> 0).toNumber();
+                    message.targetPlayerId = $util.Long.fromValue(object.targetPlayerId, false);
+                else if (typeof object.targetPlayerId === "string")
+                    message.targetPlayerId = parseInt(object.targetPlayerId, 10);
+                else if (typeof object.targetPlayerId === "number")
+                    message.targetPlayerId = object.targetPlayerId;
+                else if (typeof object.targetPlayerId === "object")
+                    message.targetPlayerId = new $util.LongBits(object.targetPlayerId.low >>> 0, object.targetPlayerId.high >>> 0).toNumber();
             return message;
         };
 
@@ -22531,9 +22667,9 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 if ($util.Long) {
                     let long = new $util.Long(0, 0, false);
-                    object.targetUserId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
+                    object.targetPlayerId = options.longs === String ? long.toString() : options.longs === Number ? long.toNumber() : typeof BigInt !== "undefined" && options.longs === BigInt ? long.toBigInt() : long;
                 } else
-                    object.targetUserId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
+                    object.targetPlayerId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
             }
             if (message.roomId != null && Object.hasOwnProperty.call(message, "roomId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
@@ -22542,13 +22678,13 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? String(message.roomId) : message.roomId;
                 else
                     object.roomId = options.longs === String ? $util.Long.prototype.toString.call(message.roomId) : options.longs === Number ? new $util.LongBits(message.roomId.low >>> 0, message.roomId.high >>> 0).toNumber() : message.roomId;
-            if (message.targetUserId != null && Object.hasOwnProperty.call(message, "targetUserId"))
+            if (message.targetPlayerId != null && Object.hasOwnProperty.call(message, "targetPlayerId"))
                 if (typeof BigInt !== "undefined" && options.longs === BigInt)
-                    object.targetUserId = typeof message.targetUserId === "number" ? BigInt(message.targetUserId) : $util.Long.fromBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0, false).toBigInt();
-                else if (typeof message.targetUserId === "number")
-                    object.targetUserId = options.longs === String ? String(message.targetUserId) : message.targetUserId;
+                    object.targetPlayerId = typeof message.targetPlayerId === "number" ? BigInt(message.targetPlayerId) : $util.Long.fromBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0, false).toBigInt();
+                else if (typeof message.targetPlayerId === "number")
+                    object.targetPlayerId = options.longs === String ? String(message.targetPlayerId) : message.targetPlayerId;
                 else
-                    object.targetUserId = options.longs === String ? $util.Long.prototype.toString.call(message.targetUserId) : options.longs === Number ? new $util.LongBits(message.targetUserId.low >>> 0, message.targetUserId.high >>> 0).toNumber() : message.targetUserId;
+                    object.targetPlayerId = options.longs === String ? $util.Long.prototype.toString.call(message.targetPlayerId) : options.longs === Number ? new $util.LongBits(message.targetPlayerId.low >>> 0, message.targetPlayerId.high >>> 0).toNumber() : message.targetPlayerId;
             return object;
         };
 
@@ -22897,7 +23033,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -23602,7 +23738,7 @@ export const proto = $root.proto = (() => {
             case 2005:
                 message.code = 2005;
                 break;
-            case "ErrTargetUserOffline":
+            case "ErrTargetPlayerOffline":
             case 3001:
                 message.code = 3001;
                 break;
@@ -23984,7 +24120,7 @@ export const proto = $root.proto = (() => {
          * @interface IRoomMemberEventPush
          * @property {number|Long|null} [roomId] RoomMemberEventPush roomId
          * @property {string|null} [roomName] RoomMemberEventPush roomName
-         * @property {proto.IUserBrief|null} [user] RoomMemberEventPush user
+         * @property {proto.IPlayerBrief|null} [player] RoomMemberEventPush player
          * @property {boolean|null} [joined] RoomMemberEventPush joined
          * @property {number|null} [memberCount] RoomMemberEventPush memberCount
          * @property {proto.IChatMessage|null} [systemMessage] RoomMemberEventPush systemMessage
@@ -24022,12 +24158,12 @@ export const proto = $root.proto = (() => {
         RoomMemberEventPush.prototype.roomName = "";
 
         /**
-         * RoomMemberEventPush user.
-         * @member {proto.IUserBrief|null|undefined} user
+         * RoomMemberEventPush player.
+         * @member {proto.IPlayerBrief|null|undefined} player
          * @memberof proto.RoomMemberEventPush
          * @instance
          */
-        RoomMemberEventPush.prototype.user = null;
+        RoomMemberEventPush.prototype.player = null;
 
         /**
          * RoomMemberEventPush joined.
@@ -24085,8 +24221,8 @@ export const proto = $root.proto = (() => {
                 writer.uint32(/* id 1, wireType 0 =*/8).int64(message.roomId);
             if (message.roomName != null && Object.hasOwnProperty.call(message, "roomName"))
                 writer.uint32(/* id 2, wireType 2 =*/18).string(message.roomName);
-            if (message.user != null && Object.hasOwnProperty.call(message, "user"))
-                $root.proto.UserBrief.encode(message.user, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
+            if (message.player != null && Object.hasOwnProperty.call(message, "player"))
+                $root.proto.PlayerBrief.encode(message.player, writer.uint32(/* id 3, wireType 2 =*/26).fork(), q + 1).ldelim();
             if (message.joined != null && Object.hasOwnProperty.call(message, "joined"))
                 writer.uint32(/* id 4, wireType 0 =*/32).bool(message.joined);
             if (message.memberCount != null && Object.hasOwnProperty.call(message, "memberCount"))
@@ -24152,7 +24288,7 @@ export const proto = $root.proto = (() => {
                         break;
                     }
                 case 3: {
-                        message.user = $root.proto.UserBrief.decode(reader, reader.uint32(), undefined, long + 1);
+                        message.player = $root.proto.PlayerBrief.decode(reader, reader.uint32(), undefined, long + 1);
                         break;
                     }
                 case 4: {
@@ -24217,10 +24353,10 @@ export const proto = $root.proto = (() => {
             if (message.roomName != null && Object.hasOwnProperty.call(message, "roomName"))
                 if (!$util.isString(message.roomName))
                     return "roomName: string expected";
-            if (message.user != null && Object.hasOwnProperty.call(message, "user")) {
-                let error = $root.proto.UserBrief.verify(message.user, long + 1);
+            if (message.player != null && Object.hasOwnProperty.call(message, "player")) {
+                let error = $root.proto.PlayerBrief.verify(message.player, long + 1);
                 if (error)
-                    return "user." + error;
+                    return "player." + error;
             }
             if (message.joined != null && Object.hasOwnProperty.call(message, "joined"))
                 if (typeof message.joined !== "boolean")
@@ -24265,10 +24401,10 @@ export const proto = $root.proto = (() => {
                     message.roomId = new $util.LongBits(object.roomId.low >>> 0, object.roomId.high >>> 0).toNumber();
             if (object.roomName != null)
                 message.roomName = String(object.roomName);
-            if (object.user != null) {
-                if (!$util.isObject(object.user))
-                    throw TypeError(".proto.RoomMemberEventPush.user: object expected");
-                message.user = $root.proto.UserBrief.fromObject(object.user, long + 1);
+            if (object.player != null) {
+                if (!$util.isObject(object.player))
+                    throw TypeError(".proto.RoomMemberEventPush.player: object expected");
+                message.player = $root.proto.PlayerBrief.fromObject(object.player, long + 1);
             }
             if (object.joined != null)
                 message.joined = Boolean(object.joined);
@@ -24306,7 +24442,7 @@ export const proto = $root.proto = (() => {
                 } else
                     object.roomId = options.longs === String ? "0" : typeof BigInt !== "undefined" && options.longs === BigInt ? BigInt("0") : 0;
                 object.roomName = "";
-                object.user = null;
+                object.player = null;
                 object.joined = false;
                 object.memberCount = 0;
                 object.systemMessage = null;
@@ -24320,8 +24456,8 @@ export const proto = $root.proto = (() => {
                     object.roomId = options.longs === String ? $util.Long.prototype.toString.call(message.roomId) : options.longs === Number ? new $util.LongBits(message.roomId.low >>> 0, message.roomId.high >>> 0).toNumber() : message.roomId;
             if (message.roomName != null && Object.hasOwnProperty.call(message, "roomName"))
                 object.roomName = message.roomName;
-            if (message.user != null && Object.hasOwnProperty.call(message, "user"))
-                object.user = $root.proto.UserBrief.toObject(message.user, options, q + 1);
+            if (message.player != null && Object.hasOwnProperty.call(message, "player"))
+                object.player = $root.proto.PlayerBrief.toObject(message.player, options, q + 1);
             if (message.joined != null && Object.hasOwnProperty.call(message, "joined"))
                 object.joined = message.joined;
             if (message.memberCount != null && Object.hasOwnProperty.call(message, "memberCount"))

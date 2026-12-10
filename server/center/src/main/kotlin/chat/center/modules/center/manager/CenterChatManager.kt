@@ -51,7 +51,7 @@ object CenterChatManager : IService {
                         .setResponse(ChatSendResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("目标群聊不存在"))
                         .build()
 
-                if (!route.onlineMemberIds.contains(sender.userId)) {
+                if (!route.onlineMemberIds.contains(sender.playerId)) {
                     return CenterChatSendAnswer.newBuilder()
                         .setResponse(ChatSendResp.newBuilder().setCode(ErrorCode.ErrNotInRoom).setMessage("请先加入群聊后再发言"))
                         .build()
@@ -61,7 +61,7 @@ object CenterChatManager : IService {
                     stub.sendMessage(
                         ChatRoomSendAsk.newBuilder()
                             .setRoomId(route.roomId)
-                            .setSenderId(sender.userId)
+                            .setSenderPlayerId(sender.playerId)
                             .setSenderName(sender.username)
                             .setContent(content)
                             .build(),
@@ -85,20 +85,20 @@ object CenterChatManager : IService {
             ChatChannel.ChatChannelPrivate -> {
                 val targetName = req.targetUsername.trim()
                 val resolvedTarget = when {
-                    req.targetUserId > 0L -> state.resolveUserById(req.targetUserId)
-                        ?: targetName.takeIf { it.isNotEmpty() }?.let { state.resolveUserByName(it) }
-                    targetName.isNotEmpty() -> state.resolveUserByName(targetName)
+                    req.targetPlayerId > 0L -> state.resolvePlayerById(req.targetPlayerId)
+                        ?: targetName.takeIf { it.isNotEmpty() }?.let { state.resolvePlayerByName(it) }
+                    targetName.isNotEmpty() -> state.resolvePlayerByName(targetName)
                     else -> null
                 } ?: return CenterChatSendAnswer.newBuilder()
                     .setResponse(
                         ChatSendResp.newBuilder()
-                            .setCode(ErrorCode.ErrTargetUserOffline)
+                            .setCode(ErrorCode.ErrTargetPlayerOffline)
                             .setMessage("私聊对象不存在"),
                     )
                     .build()
 
-                val (targetUserId, targetUsername) = resolvedTarget
-                if (targetUserId == sender.userId || targetUsername == sender.username) {
+                val (targetPlayerId, targetUsername) = resolvedTarget
+                if (targetPlayerId == sender.playerId || targetUsername == sender.username) {
                     return CenterChatSendAnswer.newBuilder()
                         .setResponse(
                             ChatSendResp.newBuilder()
@@ -113,9 +113,9 @@ object CenterChatManager : IService {
                     .setChannel(ChatChannel.ChatChannelPrivate)
                     .setMessageType(ChatMessageType.ChatMessageText)
                     .setRoomId(0L)
-                    .setSenderId(sender.userId)
+                    .setSenderPlayerId(sender.playerId)
                     .setSenderName(sender.username)
-                    .setTargetUserId(targetUserId)
+                    .setTargetPlayerId(targetPlayerId)
                     .setTargetUsername(targetUsername)
                     .setContent(content)
                     .setTimestamp(System.currentTimeMillis())
@@ -125,7 +125,7 @@ object CenterChatManager : IService {
 
                 val recipients = buildList {
                     add(sender)
-                    state.onlineUsersById[targetUserId]?.let { add(it) }
+                    state.onlineUsersById[targetPlayerId]?.let { add(it) }
                 }
                 val push = ChatMessagePush.newBuilder().setChatMessage(chatMsg).build()
                 state.broadcastToUsers(recipients, MsgId.MsgChatMessagePush, push)
@@ -164,7 +164,7 @@ object CenterChatManager : IService {
                         )
                         .build()
 
-                if (!route.onlineMemberIds.contains(user.userId)) {
+                if (!route.onlineMemberIds.contains(user.playerId)) {
                     return CenterChatHistoryAnswer.newBuilder()
                         .setResponse(
                             ChatHistoryResp.newBuilder()
@@ -192,7 +192,7 @@ object CenterChatManager : IService {
                     stub.getHistory(
                         ChatRoomHistoryAsk.newBuilder()
                             .setRoomId(route.roomId)
-                            .setRequesterUserId(user.userId)
+                            .setRequesterPlayerId(user.playerId)
                             .setLimit(limit)
                             .build(),
                     )
@@ -222,9 +222,14 @@ object CenterChatManager : IService {
             }
 
             ChatChannel.ChatChannelPrivate -> {
-                val peerName = req.targetUsername.trim().ifEmpty {
-                    state.resolveUserById(req.targetUserId)?.second.orEmpty()
+                val resolvedPeer = when {
+                    req.targetPlayerId > 0L -> state.resolvePlayerById(req.targetPlayerId)
+                        ?: req.targetUsername.trim().takeIf { it.isNotEmpty() }?.let { state.resolvePlayerByName(it) }
+                    req.targetUsername.trim().isNotEmpty() -> state.resolvePlayerByName(req.targetUsername.trim())
+                    else -> null
                 }
+                val peerPlayerId = resolvedPeer?.first ?: req.targetPlayerId
+                val peerName = resolvedPeer?.second ?: req.targetUsername.trim()
                 if (peerName.isEmpty()) {
                     return CenterChatHistoryAnswer.newBuilder()
                         .setResponse(
@@ -235,7 +240,7 @@ object CenterChatManager : IService {
                         )
                         .build()
                 }
-                if (peerName == user.username) {
+                if (peerName == user.username || (peerPlayerId > 0L && peerPlayerId == user.playerId)) {
                     return CenterChatHistoryAnswer.newBuilder()
                         .setResponse(
                             ChatHistoryResp.newBuilder()
@@ -253,6 +258,7 @@ object CenterChatManager : IService {
                         ChatHistoryResp.newBuilder()
                             .setCode(ErrorCode.ErrOk)
                             .setChannel(ChatChannel.ChatChannelPrivate)
+                            .setTargetPlayerId(peerPlayerId)
                             .setTargetUsername(peerName)
                             .addAllMessages(messages),
                     )

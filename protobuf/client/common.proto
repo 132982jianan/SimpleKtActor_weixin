@@ -41,10 +41,10 @@ enum ChatMessageType {
   ChatMessageSystem = 1; // 系统通知消息
 }
 
-// 用户简要信息
-message UserBrief {
-  int64 userId = 1;    // 用户唯一 ID
-  string username = 2; // 用户名/昵称
+// 玩家简要信息
+message PlayerBrief {
+  int64 playerId = 1;  // 玩家唯一 ID
+  string username = 2; // 玩家用户名/昵称
   string gameId = 3;   // 当前接入的 Game 节点标识
   bool online = 4;     // 当前是否在线
   int64 loginTime = 5; // 最近登录时间戳（毫秒）
@@ -52,21 +52,21 @@ message UserBrief {
 
 // 群成员信息（含职级与在线态）
 message RoomMemberBrief {
-  UserBrief user = 1; // 群成员用户简要信息
-  RoomRole role = 2;  // 成员在群内的职级
+  PlayerBrief player = 1; // 群成员玩家简要信息
+  RoomRole role = 2;      // 成员在群内的职级
 }
 
 // 房间/群聊简要信息
 message RoomBrief {
-  int64 roomId = 1;        // 群聊唯一 ID
-  string roomName = 2;     // 群聊名称
-  bool isLobby = 3;        // 是否为常驻公共大厅
-  int32 memberCount = 4;   // 当前群成员总数
-  bool joined = 5;         // 当前请求用户是否已加入该群
-  int64 creatorUserId = 6; // 群主/创建者用户 ID
-  string creatorName = 7;  // 群主/创建者用户名
-  int64 createdAt = 8;     // 群聊创建时间戳（毫秒）
-  string notice = 9;       // 群置顶公告内容
+  int64 roomId = 1;          // 群聊唯一 ID
+  string roomName = 2;       // 群聊名称
+  bool isLobby = 3;          // 是否为常驻公共大厅
+  int32 memberCount = 4;     // 当前群成员总数
+  bool joined = 5;           // 当前请求玩家是否已加入该群
+  int64 creatorPlayerId = 6; // 群主/创建者玩家 ID
+  string creatorName = 7;    // 群主/创建者用户名
+  int64 createdAt = 8;       // 群聊创建时间戳（毫秒）
+  string notice = 9;         // 群置顶公告内容
 }
 
 // 聊天消息实体
@@ -75,9 +75,9 @@ message ChatMessage {
   ChatChannel channel = 2;         // 所属聊天频道
   ChatMessageType messageType = 3; // 消息类型（文本或系统通知）
   int64 roomId = 4;                // 目标群聊 ID（私聊消息为 0）
-  int64 senderId = 5;              // 发送方用户 ID（系统消息可为 0）
+  int64 senderPlayerId = 5;        // 发送方玩家 ID（系统消息可为 0）
   string senderName = 6;           // 发送方用户名
-  int64 targetUserId = 7;          // 私聊目标用户 ID（群聊消息为 0）
+  int64 targetPlayerId = 7;        // 私聊目标玩家 ID（群聊消息为 0）
   string targetUsername = 8;       // 私聊目标用户名（群聊消息为空）
   string content = 9;              // 聊天文本内容
   int64 timestamp = 10;            // 服务端记录的发送时间戳（毫秒）

@@ -1,10 +1,10 @@
 package chat.center.modules.center.model
 
-import chat.proto.UserBrief
+import chat.proto.PlayerBrief
 import chat.rpc.proto.ChatMemberRef
 
 class OnlineUser(
-    val userId: Long,
+    val playerId: Long,
     val accountId: String,
     val username: String,
     val gameId: String,
@@ -14,9 +14,9 @@ class OnlineUser(
 ) {
     val sessionKey: SessionKey get() = SessionKey(gameId, sessionId)
 
-    fun toBrief(online: Boolean = true): UserBrief =
-        UserBrief.newBuilder()
-            .setUserId(userId)
+    fun toBrief(online: Boolean = true): PlayerBrief =
+        PlayerBrief.newBuilder()
+            .setPlayerId(playerId)
             .setUsername(username)
             .setGameId(gameId)
             .setOnline(online)
@@ -25,7 +25,7 @@ class OnlineUser(
 
     fun toMemberRef(): ChatMemberRef =
         ChatMemberRef.newBuilder()
-            .setUserId(userId)
+            .setPlayerId(playerId)
             .setUsername(username)
             .setGameId(gameId)
             .setSessionId(sessionId)

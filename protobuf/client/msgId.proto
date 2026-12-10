@@ -18,7 +18,7 @@ enum MsgId {
   MsgLogoutResp = 106;    // 主动退出登录响应
 
   MsgAccountLogoutPush = 150; // 服务端强制下线或顶号互踢推送
-  MsgUserOnlinePush = 152;    // 全服用户上线或下线状态广播推送
+  MsgPlayerOnlinePush = 152;  // 全服玩家上线或下线状态广播推送
 
   // ==================== 群聊与群管理 (200~299) ====================
   MsgRoomListReq = 201;          // 获取全部群聊列表请求

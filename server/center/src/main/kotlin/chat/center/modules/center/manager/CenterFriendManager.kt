@@ -36,7 +36,6 @@ import chat.rpc.proto.CenterFriendHandleApplyAnswer
 import chat.rpc.proto.CenterFriendHandleApplyAsk
 import chat.rpc.proto.CenterFriendMoveGroupAnswer
 import chat.rpc.proto.CenterFriendMoveGroupAsk
-import java.util.UUID
 
 /**
  * Center 好友关系、好友申请与好友分组管理器（由 CenterService 对外暴露）。
@@ -49,7 +48,7 @@ object CenterFriendManager : IService {
                 .setResponse(FriendDataResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
 
-        val profile = state.loadFriendProfile(user.userId, user.username)
+        val profile = state.loadFriendProfile(user.playerId, user.username)
         val sync = buildSyncPush(state, profile, "")
         return CenterFriendDataAnswer.newBuilder()
             .setResponse(
@@ -70,27 +69,31 @@ object CenterFriendManager : IService {
                 .build()
 
         val targetName = ask.request.targetUsername.trim()
-        if (targetName.isEmpty()) {
+        val reqTargetPlayerId = ask.request.targetPlayerId
+        if (reqTargetPlayerId <= 0L && targetName.isEmpty()) {
             return CenterFriendApplyAnswer.newBuilder()
-                .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("请输入对方用户名"))
+                .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("请指定对方玩家 ID 或用户名"))
                 .build()
         }
 
-        val resolved = state.resolveUserByName(targetName)
-            ?: return CenterFriendApplyAnswer.newBuilder()
-                .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("用户「$targetName」不存在"))
-                .build()
+        val resolved = when {
+            reqTargetPlayerId > 0L -> state.resolvePlayerById(reqTargetPlayerId)
+                ?: targetName.takeIf { it.isNotEmpty() }?.let { state.resolvePlayerByName(it) }
+            else -> state.resolvePlayerByName(targetName)
+        } ?: return CenterFriendApplyAnswer.newBuilder()
+            .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("目标玩家不存在"))
+            .build()
 
-        val (targetUserId, targetUsername) = resolved
-        if (targetUserId == user.userId) {
+        val (targetPlayerId, targetUsername) = resolved
+        if (targetPlayerId == user.playerId) {
             return CenterFriendApplyAnswer.newBuilder()
                 .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendCannotSelf).setMessage("不能添加自己为好友"))
                 .build()
         }
 
         val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
-        if (myProfile.friends.containsKey(targetUserId.toString())) {
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
+        if (myProfile.friends.containsKey(targetPlayerId.toString())) {
             return CenterFriendApplyAnswer.newBuilder()
                 .setResponse(FriendApplyResp.newBuilder().setCode(ErrorCode.ErrFriendAlready).setMessage("「$targetUsername」已经是您的好友"))
                 .build()
@@ -101,22 +104,21 @@ object CenterFriendManager : IService {
         }
         val remark = ask.request.remark.trim().take(100)
         val apply = DbFriendApply(
-            applyId = UUID.randomUUID().toString().replace("-", ""),
-            fromUserId = user.userId,
+            fromPlayerId = user.playerId,
             fromUsername = user.username,
-            toUserId = targetUserId,
+            toPlayerId = targetPlayerId,
             toUsername = targetUsername,
             remark = remark.ifEmpty { "你好，我是 ${user.username}" },
             fromGroupName = chosenGroup,
             createdAt = System.currentTimeMillis(),
         )
 
-        val targetProfile = state.loadFriendProfile(targetUserId, targetUsername)
+        val targetProfile = state.loadFriendProfile(targetPlayerId, targetUsername)
         val updatedMyProfile = myProfile.copy(
-            outgoingApplies = myProfile.outgoingApplies.filterNot { it.toUserId == targetUserId } + apply,
+            outgoingApplies = myProfile.outgoingApplies.filterNot { it.toPlayerId == targetPlayerId } + apply,
         )
         val updatedTargetProfile = targetProfile.copy(
-            incomingApplies = targetProfile.incomingApplies.filterNot { it.fromUserId == user.userId } + apply,
+            incomingApplies = targetProfile.incomingApplies.filterNot { it.fromPlayerId == user.playerId } + apply,
         )
         state.saveFriendProfile(updatedMyProfile)
         state.saveFriendProfile(updatedTargetProfile)
@@ -138,34 +140,35 @@ object CenterFriendManager : IService {
                 .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
 
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
-        val apply = myProfile.incomingApplies.firstOrNull { it.applyId == ask.request.applyId }
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
+        val fromPlayerId = ask.request.fromPlayerId
+        val apply = myProfile.incomingApplies.firstOrNull { it.fromPlayerId == fromPlayerId }
             ?: return CenterFriendHandleApplyAnswer.newBuilder()
                 .setResponse(FriendHandleApplyResp.newBuilder().setCode(ErrorCode.ErrFriendApplyNotFound).setMessage("好友申请不存在或已处理"))
                 .build()
 
-        val senderProfile = state.loadFriendProfile(apply.fromUserId, apply.fromUsername)
+        val senderProfile = state.loadFriendProfile(apply.fromPlayerId, apply.fromUsername)
         val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
         val myGroup = ask.request.groupName.trim().let { candidate ->
             if (candidate.isNotEmpty() && myProfile.groups.contains(candidate)) candidate else defaultGroup
         }
         val senderGroup = if (senderProfile.groups.contains(apply.fromGroupName)) apply.fromGroupName else defaultGroup
 
-        val myRemainingIncoming = myProfile.incomingApplies.filterNot { it.applyId == apply.applyId }
-        val senderRemainingOutgoing = senderProfile.outgoingApplies.filterNot { it.applyId == apply.applyId }
+        val myRemainingIncoming = myProfile.incomingApplies.filterNot { it.fromPlayerId == apply.fromPlayerId }
+        val senderRemainingOutgoing = senderProfile.outgoingApplies.filterNot { it.toPlayerId == user.playerId }
 
         if (ask.request.accept) {
             val now = System.currentTimeMillis()
             val myFriends = myProfile.friends.toMutableMap()
-            myFriends[apply.fromUserId.toString()] = DbFriendEntry(
-                friendUserId = apply.fromUserId,
+            myFriends[apply.fromPlayerId.toString()] = DbFriendEntry(
+                friendPlayerId = apply.fromPlayerId,
                 friendUsername = apply.fromUsername,
                 groupName = myGroup,
                 addedAt = now,
             )
             val senderFriends = senderProfile.friends.toMutableMap()
-            senderFriends[user.userId.toString()] = DbFriendEntry(
-                friendUserId = user.userId,
+            senderFriends[user.playerId.toString()] = DbFriendEntry(
+                friendPlayerId = user.playerId,
                 friendUsername = user.username,
                 groupName = senderGroup,
                 addedAt = now,
@@ -173,12 +176,12 @@ object CenterFriendManager : IService {
             val updatedMy = myProfile.copy(
                 friends = myFriends,
                 incomingApplies = myRemainingIncoming,
-                outgoingApplies = myProfile.outgoingApplies.filterNot { it.toUserId == apply.fromUserId },
+                outgoingApplies = myProfile.outgoingApplies.filterNot { it.toPlayerId == apply.fromPlayerId },
             )
             val updatedSender = senderProfile.copy(
                 friends = senderFriends,
                 outgoingApplies = senderRemainingOutgoing,
-                incomingApplies = senderProfile.incomingApplies.filterNot { it.fromUserId == user.userId },
+                incomingApplies = senderProfile.incomingApplies.filterNot { it.fromPlayerId == user.playerId },
             )
             state.saveFriendProfile(updatedMy)
             state.saveFriendProfile(updatedSender)
@@ -210,8 +213,8 @@ object CenterFriendManager : IService {
                 .setResponse(FriendDeleteResp.newBuilder().setCode(ErrorCode.ErrNotLoggedIn).setMessage("请先登录"))
                 .build()
 
-        val targetId = ask.request.targetUserId
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
+        val targetId = ask.request.targetPlayerId
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
         val existingEntry = myProfile.friends[targetId.toString()]
             ?: return CenterFriendDeleteAnswer.newBuilder()
                 .setResponse(FriendDeleteResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("对方不在您的好友列表中"))
@@ -219,7 +222,7 @@ object CenterFriendManager : IService {
 
         val updatedMy = myProfile.copy(friends = myProfile.friends - targetId.toString())
         val targetProfile = state.loadFriendProfile(targetId, existingEntry.friendUsername)
-        val updatedTarget = targetProfile.copy(friends = targetProfile.friends - user.userId.toString())
+        val updatedTarget = targetProfile.copy(friends = targetProfile.friends - user.playerId.toString())
         state.saveFriendProfile(updatedMy)
         state.saveFriendProfile(updatedTarget)
 
@@ -252,7 +255,7 @@ object CenterFriendManager : IService {
                 .build()
         }
 
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
         if (myProfile.groups.contains(groupName)) {
             return CenterFriendGroupCreateAnswer.newBuilder()
                 .setResponse(FriendGroupCreateResp.newBuilder().setCode(ErrorCode.ErrFriendGroupExists).setMessage("分组「$groupName」已存在"))
@@ -299,7 +302,7 @@ object CenterFriendManager : IService {
                 .build()
         }
 
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
         if (!myProfile.groups.contains(oldName)) {
             return CenterFriendGroupRenameAnswer.newBuilder()
                 .setResponse(FriendGroupRenameResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("原分组不存在"))
@@ -345,7 +348,7 @@ object CenterFriendManager : IService {
                 .build()
         }
 
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
         if (!myProfile.groups.contains(groupName)) {
             return CenterFriendGroupDeleteAnswer.newBuilder()
                 .setResponse(FriendGroupDeleteResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("分组不存在"))
@@ -375,8 +378,8 @@ object CenterFriendManager : IService {
                 .build()
 
         val targetGroupName = ask.request.targetGroupName.trim()
-        val myProfile = state.loadFriendProfile(user.userId, user.username)
-        val key = ask.request.targetUserId.toString()
+        val myProfile = state.loadFriendProfile(user.playerId, user.username)
+        val key = ask.request.targetPlayerId.toString()
         val existing = myProfile.friends[key]
             ?: return CenterFriendMoveGroupAnswer.newBuilder()
                 .setResponse(FriendMoveGroupResp.newBuilder().setCode(ErrorCode.ErrFriendNotFound).setMessage("对方不是您的好友"))
@@ -408,9 +411,9 @@ object CenterFriendManager : IService {
         val friendItems = profile.friends.values
             .sortedBy { it.addedAt }
             .map { entry ->
-                val onlineUser = state.onlineUsersById[entry.friendUserId]
+                val onlineUser = state.onlineUsersById[entry.friendPlayerId]
                 FriendItem.newBuilder()
-                    .setUserId(entry.friendUserId)
+                    .setPlayerId(entry.friendPlayerId)
                     .setUsername(onlineUser?.username ?: entry.friendUsername)
                     .setGroupName(entry.groupName)
                     .setOnline(onlineUser != null)
@@ -431,10 +434,9 @@ object CenterFriendManager : IService {
 
     private fun DbFriendApply.toProto(): FriendApplyItem =
         FriendApplyItem.newBuilder()
-            .setApplyId(applyId)
-            .setFromUserId(fromUserId)
+            .setFromPlayerId(fromPlayerId)
             .setFromUsername(fromUsername)
-            .setToUserId(toUserId)
+            .setToPlayerId(toPlayerId)
             .setToUsername(toUsername)
             .setRemark(remark)
             .setCreatedAt(createdAt)

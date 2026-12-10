@@ -3,7 +3,7 @@ package chat.server.modules.actorHandler
 import chat.common.actor.ActorManagerService
 import chat.common.service.IActorHandler
 import chat.common.service.SingletonFactory
-import chat.rpc.proto.ActorAnswer
+import chat.rpc.proto.ActorShutdownAnswer
 import chat.rpc.proto.ActorShutdownAsk
 import chat.rpc.proto.ChatCreateRoomAnswer
 import chat.rpc.proto.ChatCreateRoomAsk
@@ -63,9 +63,9 @@ class ChatRoomActorHandler : IActorHandler {
 
             /*******************停服清理*******************/
 
-            protoRequest<ActorShutdownAsk, ActorAnswer> { actor ->
+            protoRequest<ActorShutdownAsk, ActorShutdownAnswer> { actor ->
                 actor.close()
-                ActorAnswer.newBuilder().setOk(true).build()
+                ActorShutdownAnswer.newBuilder().setOk(true).build()
             }
         }
     }

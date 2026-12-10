@@ -6,14 +6,17 @@ import chat.common.service.SingletonFactory
 import chat.game.modules.session.SessionService
 import chat.game.modules.session.model.SessionActorId
 import chat.game.modules.session.model.SessionActorState
-import chat.rpc.proto.ActorAnswer
+import chat.rpc.proto.SessionClientMsgAnswer
 import chat.rpc.proto.SessionClientMsgAsk
+import chat.rpc.proto.SessionConnectedAnswer
 import chat.rpc.proto.SessionConnectedAsk
+import chat.rpc.proto.SessionDisconnectedAnswer
 import chat.rpc.proto.SessionDisconnectedAsk
 import chat.rpc.proto.SessionKickAnswer
 import chat.rpc.proto.SessionKickAsk
 import chat.rpc.proto.SessionPushAnswer
 import chat.rpc.proto.SessionPushAsk
+import chat.rpc.proto.SessionShutdownAnswer
 import chat.rpc.proto.SessionShutdownAsk
 import io.github.oshai.kotlinlogging.KotlinLogging
 
@@ -35,17 +38,17 @@ class SessionActorHandler : IActorHandler {
             /*******************玩家请求*******************/
 
             // 功能：（WebSocket 上行）心跳/登录走 Session Handler，其余已登录业务投递 AccountActor。
-            protoRequest<SessionClientMsgAsk, ActorAnswer> { actor ->
+            protoRequest<SessionClientMsgAsk, SessionClientMsgAnswer> { actor ->
                 sessionService.dispatchSessionRequest(actor, this)
-                ActorAnswer.newBuilder().setOk(true).build()
+                SessionClientMsgAnswer.newBuilder().setOk(true).build()
             }
 
             /*******************非玩家请求*******************/
 
             // 功能：（GameClientHandler.channelActive -> SessionActor）启动绑定 Netty 连接的本地会话 Actor。
-            protoSpawn<SessionConnectedAsk, ActorAnswer> { actor ->
+            protoSpawn<SessionConnectedAsk, SessionConnectedAnswer> { actor ->
                 logger.debug { "SessionActor 上线: ${actor.actorId}" }
-                ActorAnswer.newBuilder().setOk(true).build()
+                SessionConnectedAnswer.newBuilder().setOk(true).build()
             }
 
             // 功能：（GameRpc / PlayerActor -> SessionActor）将下行协议帧写到客户端连接。
@@ -61,15 +64,15 @@ class SessionActorHandler : IActorHandler {
             }
 
             // 功能：（GameClientHandler.channelInactive -> SessionActor）连接关闭时释放账号并结束会话 Actor。
-            protoRequest<SessionDisconnectedAsk, ActorAnswer> { actor ->
+            protoRequest<SessionDisconnectedAsk, SessionDisconnectedAnswer> { actor ->
                 sessionService.closeDisconnectedSession(actor, reason)
-                ActorAnswer.newBuilder().setOk(true).build()
+                SessionDisconnectedAnswer.newBuilder().setOk(true).build()
             }
 
             // 功能：（停服或中心服不可用 -> SessionActor）通知客户端下线并关闭会话 Actor。
-            protoRequest<SessionShutdownAsk, ActorAnswer> { actor ->
+            protoRequest<SessionShutdownAsk, SessionShutdownAnswer> { actor ->
                 sessionService.shutdownSession(actor, reason)
-                ActorAnswer.newBuilder().setOk(true).build()
+                SessionShutdownAnswer.newBuilder().setOk(true).build()
             }
         }
     }

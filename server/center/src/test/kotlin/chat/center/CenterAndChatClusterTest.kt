@@ -286,7 +286,7 @@ class CenterAndChatClusterTest {
         assertEquals(listOf(cfg.lobbyRoomName, "技术茶馆"), snap.roomNamesList)
 
         // game2 下线后清空 Bob
-        actorManager.callProto<CenterActorId, CenterGameOfflineAsk, chat.rpc.proto.ActorAnswer>(
+        actorManager.callProto<CenterActorId, CenterGameOfflineAsk, chat.rpc.proto.CenterGameOfflineAnswer>(
             CenterActorId,
             CenterGameOfflineAsk.newBuilder().setGameId("game2").build(),
         )
@@ -327,7 +327,7 @@ class CenterAndChatClusterTest {
                 CenterActorId,
                 CenterRoomSetRoleAsk.newBuilder()
                     .setGameId("game1").setSessionId(10L).setPlayerId(20001L)
-                    .setRequest(RoomSetRoleReq.newBuilder().setRoomId(roomId).setTargetUserId(20002L).setRole(RoomRole.RoomRoleAdmin))
+                    .setRequest(RoomSetRoleReq.newBuilder().setRoomId(roomId).setTargetPlayerId(20002L).setRole(RoomRole.RoomRoleAdmin))
                     .build(),
             ),
         )
@@ -351,7 +351,7 @@ class CenterAndChatClusterTest {
                 CenterActorId,
                 CenterRoomKickAsk.newBuilder()
                     .setGameId("game2").setSessionId(20L).setPlayerId(20002L)
-                    .setRequest(RoomKickReq.newBuilder().setRoomId(roomId).setTargetUserId(20003L))
+                    .setRequest(RoomKickReq.newBuilder().setRoomId(roomId).setTargetPlayerId(20003L))
                     .build(),
             ),
         )
@@ -389,14 +389,15 @@ class CenterAndChatClusterTest {
             ),
         )
         assertEquals(1, bobData.response.incomingAppliesCount)
-        val applyId = bobData.response.getIncomingApplies(0).applyId
+        val applyFromPlayerId = bobData.response.getIncomingApplies(0).fromPlayerId
+        assertEquals(20001L, applyFromPlayerId)
 
         val acceptResp = checkNotNull(
             actorManager.callProto<CenterActorId, CenterFriendHandleApplyAsk, CenterFriendHandleApplyAnswer>(
                 CenterActorId,
                 CenterFriendHandleApplyAsk.newBuilder()
                     .setGameId("game2").setSessionId(20L).setPlayerId(20002L)
-                    .setRequest(FriendHandleApplyReq.newBuilder().setApplyId(applyId).setAccept(true))
+                    .setRequest(FriendHandleApplyReq.newBuilder().setFromPlayerId(applyFromPlayerId).setAccept(true))
                     .build(),
             ),
         )
@@ -422,7 +423,7 @@ class CenterAndChatClusterTest {
                     CenterActorId,
                     CenterFriendMoveGroupAsk.newBuilder()
                         .setGameId("game1").setSessionId(10L).setPlayerId(20001L)
-                        .setRequest(FriendMoveGroupReq.newBuilder().setTargetUserId(20002L).setTargetGroupName("核心团队"))
+                        .setRequest(FriendMoveGroupReq.newBuilder().setTargetPlayerId(20002L).setTargetGroupName("核心团队"))
                         .build(),
                 ),
             ).response.code,
@@ -513,6 +514,7 @@ class CenterAndChatClusterTest {
             ),
         )
         assertEquals(listOf("Bob"), likeResp.response.post.likedUsernamesList)
+        assertEquals(listOf(20002L), likeResp.response.post.likedPlayerIdsList)
 
         val commentResp = checkNotNull(
             actorManager.callProto<CenterActorId, CenterMomentCommentAsk, CenterMomentCommentAnswer>(
@@ -568,7 +570,7 @@ class CenterAndChatClusterTest {
                 .build(),
         )
         assertEquals(ErrorCode.ErrOk, offlineSend.response.code)
-        assertEquals(30002L, offlineSend.response.chatMessage.targetUserId)
+        assertEquals(30002L, offlineSend.response.chatMessage.targetPlayerId)
         assertEquals("Bob", offlineSend.response.chatMessage.targetUsername)
         assertEquals("你离线时给你发的消息", offlineSend.response.chatMessage.content)
 
@@ -583,7 +585,7 @@ class CenterAndChatClusterTest {
                 .setContent("hello")
                 .build(),
         )
-        assertEquals(ErrorCode.ErrTargetUserOffline, unknownSend.response.code)
+        assertEquals(ErrorCode.ErrTargetPlayerOffline, unknownSend.response.code)
 
         // Bob 重新上线：登录响应的 recentPrivatePeers 包含 Alice，且可拉取离线消息
         val bobRelogin = callLogin("game2", 103L, 30002L, "Bob")

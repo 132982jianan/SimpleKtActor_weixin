@@ -130,12 +130,12 @@ object CenterRoomManager : IService {
             roomName = roomName,
             isLobby = false,
             chatNodeId = targetChatNode.nodeId,
-            creatorUserId = user.userId,
+            creatorPlayerId = user.playerId,
             creatorName = user.username,
             createdAt = System.currentTimeMillis(),
-            persistedMemberIds = linkedSetOf(user.userId),
-            onlineMemberIds = linkedSetOf(user.userId),
-            memberNames = linkedMapOf(user.userId to user.username),
+            persistedMemberIds = linkedSetOf(user.playerId),
+            onlineMemberIds = linkedSetOf(user.playerId),
+            memberNames = linkedMapOf(user.playerId to user.username),
         )
         user.joinedRoomIds.add(roomId)
         state.rooms[roomId] = route
@@ -146,7 +146,7 @@ object CenterRoomManager : IService {
             .setRoom(route.toBrief(joined = false))
             .setDeleted(false)
             .build()
-        state.broadcastToUsers(state.onlineUsersById.values.filter { it.userId != user.userId }, MsgId.MsgRoomUpdatePush, updatePush)
+        state.broadcastToUsers(state.onlineUsersById.values.filter { it.playerId != user.playerId }, MsgId.MsgRoomUpdatePush, updatePush)
 
         logger.info {
             "Center 创建并持久化群聊完成: roomId=$roomId, roomName=$roomName, chatNode=${targetChatNode.processName}, creator=${user.username}"
@@ -200,9 +200,9 @@ object CenterRoomManager : IService {
                 .build()
         }
 
-        val newlyJoined = route.onlineMemberIds.add(user.userId)
-        val membershipAdded = route.persistedMemberIds.add(user.userId)
-        route.memberNames[user.userId] = user.username
+        val newlyJoined = route.onlineMemberIds.add(user.playerId)
+        val membershipAdded = route.persistedMemberIds.add(user.playerId)
+        route.memberNames[user.playerId] = user.username
         user.joinedRoomIds.add(route.roomId)
         if (membershipAdded) {
             state.persistRoom(route)
@@ -213,7 +213,7 @@ object CenterRoomManager : IService {
                 .setRoom(route.toBrief(joined = false))
                 .setDeleted(false)
                 .build()
-            state.broadcastToUsers(state.onlineUsersById.values.filter { it.userId != user.userId }, MsgId.MsgRoomUpdatePush, updatePush)
+            state.broadcastToUsers(state.onlineUsersById.values.filter { it.playerId != user.playerId }, MsgId.MsgRoomUpdatePush, updatePush)
         }
 
         return CenterRoomJoinAnswer.newBuilder()
@@ -251,7 +251,7 @@ object CenterRoomManager : IService {
                 .build()
         }
 
-        if (!route.isMember(user.userId)) {
+        if (!route.isMember(user.playerId)) {
             return CenterRoomLeaveAnswer.newBuilder()
                 .setResponse(
                     RoomLeaveResp.newBuilder()
@@ -262,7 +262,7 @@ object CenterRoomManager : IService {
                 .build()
         }
 
-        state.leaveRoomRoute(user, route, userStillOnline = true, removeMembership = true)
+        state.leaveRoomRoute(user, route, playerStillOnline = true, removeMembership = true)
         return CenterRoomLeaveAnswer.newBuilder()
             .setResponse(
                 RoomLeaveResp.newBuilder()
@@ -289,7 +289,7 @@ object CenterRoomManager : IService {
             .setResponse(
                 RoomMembersResp.newBuilder()
                     .setCode(ErrorCode.ErrOk)
-                    .setRoom(route.toBrief(joined = route.isMember(user.userId)))
+                    .setRoom(route.toBrief(joined = route.isMember(user.playerId)))
                     .addAllMembers(route.toDetailedMembers(state.onlineUsersById)),
             )
             .build()
@@ -306,14 +306,14 @@ object CenterRoomManager : IService {
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
 
-        if (route.isLobby || route.roleOf(user.userId) != RoomRole.RoomRoleOwner) {
+        if (route.isLobby || route.roleOf(user.playerId) != RoomRole.RoomRoleOwner) {
             return CenterRoomSetRoleAnswer.newBuilder()
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("仅群主可以任命或撤销管理员"))
                 .build()
         }
 
-        val targetId = ask.request.targetUserId
-        if (targetId == user.userId || !route.isMember(targetId)) {
+        val targetId = ask.request.targetPlayerId
+        if (targetId == user.playerId || !route.isMember(targetId)) {
             return CenterRoomSetRoleAnswer.newBuilder()
                 .setResponse(RoomSetRoleResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("目标群成员无效"))
                 .build()
@@ -327,13 +327,13 @@ object CenterRoomManager : IService {
         }
 
         if (targetRole == RoomRole.RoomRoleAdmin) {
-            route.adminUserIds.add(targetId)
+            route.adminPlayerIds.add(targetId)
         } else {
-            route.adminUserIds.remove(targetId)
+            route.adminPlayerIds.remove(targetId)
         }
         state.persistRoom(route)
 
-        val targetName = state.onlineUsersById[targetId]?.username ?: route.memberNames[targetId] ?: "用户$targetId"
+        val targetName = state.onlineUsersById[targetId]?.username ?: route.memberNames[targetId] ?: "玩家$targetId"
         val actionDesc = if (targetRole == RoomRole.RoomRoleAdmin) "设为管理员" else "取消了管理员身份"
         val sysMsg = buildRoomSystemMsg(state, route.roomId, "群主「${user.username}」将「$targetName」$actionDesc")
         val detailedMembers = route.toDetailedMembers(state.onlineUsersById)
@@ -377,14 +377,14 @@ object CenterRoomManager : IService {
                 .build()
         }
 
-        val targetId = ask.request.targetUserId
-        if (targetId == user.userId || !route.isMember(targetId)) {
+        val targetId = ask.request.targetPlayerId
+        if (targetId == user.playerId || !route.isMember(targetId)) {
             return CenterRoomKickAnswer.newBuilder()
                 .setResponse(RoomKickResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("目标群成员无效"))
                 .build()
         }
 
-        val operatorRole = route.roleOf(user.userId)
+        val operatorRole = route.roleOf(user.playerId)
         val targetRole = route.roleOf(targetId)
         if (operatorRole == RoomRole.RoomRoleMember || operatorRole.number <= targetRole.number) {
             return CenterRoomKickAnswer.newBuilder()
@@ -393,11 +393,11 @@ object CenterRoomManager : IService {
         }
 
         val targetOnline = state.onlineUsersById[targetId]
-        val targetName = targetOnline?.username ?: route.memberNames[targetId] ?: "用户$targetId"
+        val targetName = targetOnline?.username ?: route.memberNames[targetId] ?: "玩家$targetId"
 
         route.onlineMemberIds.remove(targetId)
         route.persistedMemberIds.remove(targetId)
-        route.adminUserIds.remove(targetId)
+        route.adminPlayerIds.remove(targetId)
         route.memberNames.remove(targetId)
         state.persistRoom(route)
 
@@ -407,9 +407,9 @@ object CenterRoomManager : IService {
                 stub.leaveRoom(
                     ChatLeaveRoomAsk.newBuilder()
                         .setRoomId(route.roomId)
-                        .setUserId(targetId)
+                        .setPlayerId(targetId)
                         .setUsername(targetName)
-                        .setUserStillOnline(true)
+                        .setPlayerStillOnline(true)
                         .build(),
                 )
             }
@@ -472,7 +472,7 @@ object CenterRoomManager : IService {
                 .setResponse(RoomUpdateNoticeResp.newBuilder().setCode(ErrorCode.ErrRoomNotFound).setMessage("群聊不存在"))
                 .build()
 
-        val role = route.roleOf(user.userId)
+        val role = route.roleOf(user.playerId)
         if (route.isLobby || (role != RoomRole.RoomRoleOwner && role != RoomRole.RoomRoleAdmin)) {
             return CenterRoomUpdateNoticeAnswer.newBuilder()
                 .setResponse(RoomUpdateNoticeResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("仅群主或管理员可以发布群公告"))
@@ -534,7 +534,7 @@ object CenterRoomManager : IService {
             .setChannel(ChatChannel.ChatChannelRoom)
             .setMessageType(ChatMessageType.ChatMessageSystem)
             .setRoomId(roomId)
-            .setSenderId(0L)
+            .setSenderPlayerId(0L)
             .setSenderName("系统")
             .setContent(content)
             .setTimestamp(System.currentTimeMillis())

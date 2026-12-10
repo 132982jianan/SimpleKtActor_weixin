@@ -13,9 +13,9 @@ import chat.proto.ChatChannel
 import chat.proto.ChatMessage
 import chat.proto.ErrorCode
 import chat.proto.MsgId
+import chat.proto.PlayerOnlinePush
 import chat.proto.RoomBrief
 import chat.proto.RoomUpdatePush
-import chat.proto.UserOnlinePush
 import chat.rpc.proto.ChatCreateRoomAsk
 import chat.rpc.proto.ChatLeaveRoomAsk
 import chat.rpc.proto.GameBatchPushAsk
@@ -44,7 +44,7 @@ class CenterActorState : ActorStateBase<CenterActorId> {
     val momentPosts = linkedMapOf<Long, DbMomentPost>()
 
     var restoredFromDb: Boolean = false
-    var nextFallbackUserId = 10001L
+    var nextFallbackPlayerId = 10001L
     var nextRoomId = GlobalConfigModule.global.lobbyRoomId + 1L
     var nextFallbackPrivateMsgId = 1L
     var nextFallbackMomentId = 1L
@@ -69,28 +69,28 @@ class CenterActorState : ActorStateBase<CenterActorId> {
             } ?: continue
             val memberNames = linkedMapOf<Long, String>()
             for ((k, v) in doc.memberNames) {
-                k.toLongOrNull()?.let { uid -> memberNames[uid] = v }
+                k.toLongOrNull()?.let { pid -> memberNames[pid] = v }
             }
-            if (doc.creatorUserId > 0L && doc.creatorName.isNotBlank()) {
-                memberNames.putIfAbsent(doc.creatorUserId, doc.creatorName)
+            if (doc.creatorPlayerId > 0L && doc.creatorName.isNotBlank()) {
+                memberNames.putIfAbsent(doc.creatorPlayerId, doc.creatorName)
             }
             val route = RoomRoute(
                 roomId = doc._id,
                 roomName = doc.roomName,
                 isLobby = doc.isLobby,
                 chatNodeId = chatNode.nodeId,
-                creatorUserId = doc.creatorUserId,
+                creatorPlayerId = doc.creatorPlayerId,
                 creatorName = doc.creatorName,
                 createdAt = doc.createdAt,
                 notice = doc.notice,
-                adminUserIds = LinkedHashSet(doc.adminUserIds),
-                persistedMemberIds = LinkedHashSet(doc.memberUserIds),
+                adminPlayerIds = LinkedHashSet(doc.adminPlayerIds),
+                persistedMemberIds = LinkedHashSet(doc.memberPlayerIds),
                 memberNames = memberNames,
             )
             rooms[doc._id] = route
             roomNameIndex[doc.roomName] = doc._id
             logger.info {
-                "从 MongoDB 恢复群聊: roomId=${doc._id}, name=${doc.roomName}, members=${doc.memberUserIds.size}, chatNode=${chatNode.processName}"
+                "从 MongoDB 恢复群聊: roomId=${doc._id}, name=${doc.roomName}, members=${doc.memberPlayerIds.size}, chatNode=${chatNode.processName}"
             }
         }
         nextRoomId = maxOf(nextRoomId, maxRoomId + 1L)
@@ -133,7 +133,7 @@ class CenterActorState : ActorStateBase<CenterActorId> {
             roomName = cfg.lobbyRoomName,
             isLobby = true,
             chatNodeId = chatNode.nodeId,
-            creatorUserId = 0L,
+            creatorPlayerId = 0L,
             creatorName = "系统",
             createdAt = System.currentTimeMillis(),
             notice = "欢迎来到分布式聊天室公共大厅！支持群聊、私聊、好友分组与朋友圈。",
@@ -178,16 +178,16 @@ class CenterActorState : ActorStateBase<CenterActorId> {
             nextFallbackMomentId++
         }
 
-    suspend fun loadFriendProfile(userId: Long, username: String): DbFriendProfile {
+    suspend fun loadFriendProfile(playerId: Long, username: String): DbFriendProfile {
         val defaultGroup = GlobalConfigModule.global.defaultFriendGroupName
-        val existing = friendProfiles[userId] ?: if (Db.initialized) {
-            Db.dbFriendProfile.findOne(userId)
+        val existing = friendProfiles[playerId] ?: if (Db.initialized) {
+            Db.dbFriendProfile.findOne(playerId)
         } else {
             null
         }
         val normalized = if (existing == null) {
             DbFriendProfile(
-                _id = userId,
+                _id = playerId,
                 username = username,
                 groups = listOf(defaultGroup),
             )
@@ -201,7 +201,7 @@ class CenterActorState : ActorStateBase<CenterActorId> {
                 groups = groups,
             )
         }
-        friendProfiles[userId] = normalized
+        friendProfiles[playerId] = normalized
         if (existing == null && Db.initialized) {
             Db.dbFriendProfile.replace(normalized)
         }
@@ -215,12 +215,12 @@ class CenterActorState : ActorStateBase<CenterActorId> {
         }
     }
 
-    suspend fun resolveUserById(userId: Long): Pair<Long, String>? {
-        if (userId <= 0L) return null
-        onlineUsersById[userId]?.let { return it.userId to it.username }
-        knownUsersById[userId]?.let { return userId to it }
+    suspend fun resolvePlayerById(playerId: Long): Pair<Long, String>? {
+        if (playerId <= 0L) return null
+        onlineUsersById[playerId]?.let { return it.playerId to it.username }
+        knownUsersById[playerId]?.let { return playerId to it }
         if (Db.initialized) {
-            val player = Db.dbPlayer.findOne(userId)
+            val player = Db.dbPlayer.findOne(playerId)
             if (player != null) {
                 knownUsersById[player._id] = player.username
                 knownUsersByName[player.username] = player._id
@@ -230,8 +230,8 @@ class CenterActorState : ActorStateBase<CenterActorId> {
         return null
     }
 
-    suspend fun resolveUserByName(username: String): Pair<Long, String>? {
-        onlineUsersByName[username]?.let { return it.userId to it.username }
+    suspend fun resolvePlayerByName(username: String): Pair<Long, String>? {
+        onlineUsersByName[username]?.let { return it.playerId to it.username }
         knownUsersByName[username]?.let { return it to username }
         if (Db.initialized) {
             val player = Db.dbPlayer.findFirst(Filters.eq("username", username))
@@ -245,7 +245,7 @@ class CenterActorState : ActorStateBase<CenterActorId> {
     }
 
     suspend fun removeUserAndBroadcast(user: OnlineUser, reason: String) {
-        if (onlineUsersById.remove(user.userId) == null) {
+        if (onlineUsersById.remove(user.playerId) == null) {
             return
         }
         onlineUsersByName.remove(user.username, user)
@@ -254,29 +254,29 @@ class CenterActorState : ActorStateBase<CenterActorId> {
         for (roomId in user.joinedRoomIds.toList()) {
             val route = rooms[roomId] ?: continue
             // 离线仅移出在线成员集合，不移出 persistedMemberIds，重启或重登后自动恢复群聊
-            leaveRoomRoute(user, route, userStillOnline = false, removeMembership = false)
+            leaveRoomRoute(user, route, playerStillOnline = false, removeMembership = false)
         }
 
-        val offlinePush = UserOnlinePush.newBuilder()
-            .setUser(user.toBrief(online = false))
+        val offlinePush = PlayerOnlinePush.newBuilder()
+            .setPlayer(user.toBrief(online = false))
             .setOnline(false)
             .build()
-        broadcastToUsers(onlineUsersById.values, MsgId.MsgUserOnlinePush, offlinePush)
-        logger.debug { "Center 完成玩家下线清理: username=${user.username}, reason=$reason, remainingOnline=${onlineUsersById.size}" }
+        broadcastToUsers(onlineUsersById.values, MsgId.MsgPlayerOnlinePush, offlinePush)
+        logger.debug { "Center 完成玩家下线清理: playerId=${user.playerId}, username=${user.username}, reason=$reason, remainingOnline=${onlineUsersById.size}" }
     }
 
     suspend fun leaveRoomRoute(
         user: OnlineUser,
         route: RoomRoute,
-        userStillOnline: Boolean,
+        playerStillOnline: Boolean,
         removeMembership: Boolean,
     ) {
-        route.onlineMemberIds.remove(user.userId)
+        route.onlineMemberIds.remove(user.playerId)
         user.joinedRoomIds.remove(route.roomId)
         if (removeMembership) {
-            route.persistedMemberIds.remove(user.userId)
-            route.adminUserIds.remove(user.userId)
-            route.memberNames.remove(user.userId)
+            route.persistedMemberIds.remove(user.playerId)
+            route.adminPlayerIds.remove(user.playerId)
+            route.memberNames.remove(user.playerId)
             persistRoom(route)
         }
 
@@ -284,9 +284,9 @@ class CenterActorState : ActorStateBase<CenterActorId> {
             stub.leaveRoom(
                 ChatLeaveRoomAsk.newBuilder()
                     .setRoomId(route.roomId)
-                    .setUserId(user.userId)
+                    .setPlayerId(user.playerId)
                     .setUsername(user.username)
-                    .setUserStillOnline(userStillOnline)
+                    .setPlayerStillOnline(playerStillOnline)
                     .build(),
             )
         }
@@ -302,7 +302,7 @@ class CenterActorState : ActorStateBase<CenterActorId> {
         rooms.values
             .sortedWith(compareByDescending<RoomRoute> { it.isLobby }.thenBy { it.roomId })
             .map { route ->
-                val joined = route.isMember(user.userId)
+                val joined = route.isMember(user.playerId)
                 route.toBrief(joined = joined)
             }
 

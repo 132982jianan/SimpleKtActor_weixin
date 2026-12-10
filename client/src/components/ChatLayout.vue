@@ -94,8 +94,8 @@ function isPeerOnline(username: string): boolean {
   return store.onlineUsers.some((u) => u.username === username)
 }
 
-function isFriend(userId: number): boolean {
-  return store.friends.some((f) => f.userId === userId)
+function isFriend(playerId: number): boolean {
+  return store.friends.some((f) => f.playerId === playerId)
 }
 
 function lastRoomPreview(roomId: number, fallbackNotice: string): string {
@@ -126,12 +126,12 @@ function roleLabel(role: number): string {
 function canSetAdmin(member: RoomMemberItem): boolean {
   if (!store.activeRoom || store.activeRoom.isLobby) return false
   if (store.myActiveRoomRole !== proto.RoomRole.RoomRoleOwner) return false
-  return member.user.userId !== store.selfUser?.userId && member.role !== proto.RoomRole.RoomRoleOwner
+  return member.player.playerId !== store.selfUser?.playerId && member.role !== proto.RoomRole.RoomRoleOwner
 }
 
 function canKickMember(member: RoomMemberItem): boolean {
   if (!store.activeRoom || store.activeRoom.isLobby) return false
-  if (member.user.userId === store.selfUser?.userId) return false
+  if (member.player.playerId === store.selfUser?.playerId) return false
   return store.myActiveRoomRole > member.role && store.myActiveRoomRole >= proto.RoomRole.RoomRoleAdmin
 }
 
@@ -512,21 +512,21 @@ function openAddFriend(username = '') {
             <div class="drawer-member-list">
               <div
                 v-for="m in store.activeRoomMembers"
-                :key="m.user.userId"
+                :key="m.player.playerId"
                 class="drawer-member-item"
-                :class="{ 'is-self': m.user.userId === store.selfUser?.userId }"
+                :class="{ 'is-self': m.player.playerId === store.selfUser?.playerId }"
               >
                 <div class="drawer-member-top">
                   <div class="avatar-wrap small">
                     <div class="avatar small-avatar">
-                      {{ (m.user.username || '?').slice(0, 1).toUpperCase() }}
+                      {{ (m.player.username || '?').slice(0, 1).toUpperCase() }}
                     </div>
                     <span
                       class="avatar-dot small-dot"
-                      :class="m.user.online ? 'dot-online' : 'dot-offline'"
+                      :class="m.player.online ? 'dot-online' : 'dot-offline'"
                     />
                   </div>
-                  <span class="drawer-member-name">{{ m.user.username }}</span>
+                  <span class="drawer-member-name">{{ m.player.username }}</span>
                   <span
                     v-if="roleLabel(m.role)"
                     class="role-badge"
@@ -534,22 +534,22 @@ function openAddFriend(username = '') {
                   >
                     {{ roleLabel(m.role) }}
                   </span>
-                  <span v-else-if="m.user.userId === store.selfUser?.userId" class="self-tag">我</span>
+                  <span v-else-if="m.player.playerId === store.selfUser?.playerId" class="self-tag">我</span>
                 </div>
 
-                <div v-if="m.user.userId !== store.selfUser?.userId" class="drawer-member-actions">
+                <div v-if="m.player.playerId !== store.selfUser?.playerId" class="drawer-member-actions">
                   <button
                     type="button"
                     class="mini-action"
-                    @click="store.openPrivateChat(m.user.username)"
+                    @click="store.openPrivateChat(m.player.username)"
                   >
                     私聊
                   </button>
                   <button
-                    v-if="!isFriend(m.user.userId)"
+                    v-if="!isFriend(m.player.playerId)"
                     type="button"
                     class="mini-action"
-                    @click="openAddFriend(m.user.username)"
+                    @click="openAddFriend(m.player.username)"
                   >
                     +好友
                   </button>
@@ -560,7 +560,7 @@ function openAddFriend(username = '') {
                     @click="
                       store.setRoomRole(
                         store.activeRoom!.roomId,
-                        m.user.userId,
+                        m.player.playerId,
                         m.role === proto.RoomRole.RoomRoleAdmin
                           ? proto.RoomRole.RoomRoleMember
                           : proto.RoomRole.RoomRoleAdmin,
@@ -573,7 +573,7 @@ function openAddFriend(username = '') {
                     v-if="canKickMember(m)"
                     type="button"
                     class="mini-action danger"
-                    @click="store.kickRoomMember(store.activeRoom!.roomId, m.user.userId)"
+                    @click="store.kickRoomMember(store.activeRoom!.roomId, m.player.playerId)"
                   >
                     移出
                   </button>

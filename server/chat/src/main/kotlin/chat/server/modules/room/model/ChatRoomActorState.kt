@@ -19,7 +19,7 @@ class ChatRoomActorState(
     val roomId: Long,
     val roomName: String,
     val isLobby: Boolean,
-    val creatorUserId: Long,
+    val creatorPlayerId: Long,
     val creatorName: String,
     val createdAt: Long,
 ) : ActorStateBase<ChatRoomActorId> {
@@ -34,7 +34,7 @@ class ChatRoomActorState(
             .setIsLobby(isLobby)
             .setMemberCount(members.size)
             .setJoined(joined)
-            .setCreatorUserId(creatorUserId)
+            .setCreatorPlayerId(creatorPlayerId)
             .setCreatorName(creatorName)
             .setCreatedAt(createdAt)
             .build()
@@ -59,7 +59,7 @@ class ChatRoomActorState(
             .setChannel(ChatChannel.ChatChannelRoom)
             .setMessageType(ChatMessageType.ChatMessageSystem)
             .setRoomId(roomId)
-            .setSenderId(0L)
+            .setSenderPlayerId(0L)
             .setSenderName("系统")
             .setContent(text)
             .setTimestamp(System.currentTimeMillis())
@@ -69,13 +69,13 @@ class ChatRoomActorState(
         return msg
     }
 
-    suspend fun appendTextMessage(senderId: Long, senderName: String, content: String): ChatMessage {
+    suspend fun appendTextMessage(senderPlayerId: Long, senderName: String, content: String): ChatMessage {
         val msg = ChatMessage.newBuilder()
             .setMessageId(nextMessageId())
             .setChannel(ChatChannel.ChatChannelRoom)
             .setMessageType(ChatMessageType.ChatMessageText)
             .setRoomId(roomId)
-            .setSenderId(senderId)
+            .setSenderPlayerId(senderPlayerId)
             .setSenderName(senderName)
             .setContent(content)
             .setTimestamp(System.currentTimeMillis())

@@ -8,9 +8,9 @@ import chat.center.modules.center.manager.CenterRoomManager
 import chat.center.modules.center.model.CenterActorState
 import chat.common.service.IService
 import chat.common.service.SingletonFactory
-import chat.rpc.proto.ActorAnswer
 import chat.rpc.proto.CenterChatHistoryAnswer
 import chat.rpc.proto.CenterChatHistoryAsk
+import chat.rpc.proto.CenterChatNodeOfflineAnswer
 import chat.rpc.proto.CenterChatNodeOfflineAsk
 import chat.rpc.proto.CenterChatSendAnswer
 import chat.rpc.proto.CenterChatSendAsk
@@ -30,6 +30,7 @@ import chat.rpc.proto.CenterFriendHandleApplyAnswer
 import chat.rpc.proto.CenterFriendHandleApplyAsk
 import chat.rpc.proto.CenterFriendMoveGroupAnswer
 import chat.rpc.proto.CenterFriendMoveGroupAsk
+import chat.rpc.proto.CenterGameOfflineAnswer
 import chat.rpc.proto.CenterGameOfflineAsk
 import chat.rpc.proto.CenterLoginAnswer
 import chat.rpc.proto.CenterLoginAsk
@@ -91,10 +92,10 @@ object CenterService : IService {
         ask: CenterSessionDisconnectedAsk,
     ): CenterSessionDisconnectedAnswer = loginManager.handleSessionDisconnected(state, ask)
 
-    suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): ActorAnswer =
+    suspend fun handleGameOffline(state: CenterActorState, ask: CenterGameOfflineAsk): CenterGameOfflineAnswer =
         loginManager.handleGameOffline(state, ask)
 
-    suspend fun handleChatNodeOffline(state: CenterActorState, ask: CenterChatNodeOfflineAsk): ActorAnswer =
+    suspend fun handleChatNodeOffline(state: CenterActorState, ask: CenterChatNodeOfflineAsk): CenterChatNodeOfflineAnswer =
         loginManager.handleChatNodeOffline(state, ask)
 
     fun handleRoomList(state: CenterActorState, ask: CenterRoomListAsk): CenterRoomListAnswer =

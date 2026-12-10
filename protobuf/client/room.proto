@@ -25,7 +25,7 @@ message RoomCreateResp {
   ErrorCode code = 1;                           // 错误码（ErrOk 表示创建成功）
   string message = 2;                           // 错误提示信息
   RoomBrief room = 3;                           // 新建成功的群聊简要信息
-  repeated UserBrief members = 4;               // 群成员基础信息列表
+  repeated PlayerBrief members = 4;             // 群成员基础信息列表
   repeated ChatMessage history = 5;             // 群聊历史消息列表
   repeated RoomMemberBrief detailedMembers = 6; // 含职级与在线态的群成员列表
 }
@@ -38,7 +38,7 @@ message RoomJoinResp {
   ErrorCode code = 1;                           // 错误码（ErrOk 表示加入成功）
   string message = 2;                           // 错误提示信息
   RoomBrief room = 3;                           // 加入后的群聊简要信息
-  repeated UserBrief members = 4;               // 群成员基础信息列表
+  repeated PlayerBrief members = 4;             // 群成员基础信息列表
   repeated ChatMessage history = 5;             // 群聊最近历史消息列表
   repeated RoomMemberBrief detailedMembers = 6; // 含职级与在线态的群成员列表
 }
@@ -66,9 +66,9 @@ message RoomMembersResp {
 
 // 群主设置或取消管理员
 message RoomSetRoleReq {
-  int64 roomId = 1;       // 目标群聊 ID
-  int64 targetUserId = 2; // 目标群成员用户 ID
-  RoomRole role = 3;      // 目标职级（RoomRoleAdmin 或 RoomRoleMember）
+  int64 roomId = 1;         // 目标群聊 ID
+  int64 targetPlayerId = 2; // 目标群成员玩家 ID
+  RoomRole role = 3;        // 目标职级（RoomRoleAdmin 或 RoomRoleMember）
 }
 message RoomSetRoleResp {
   ErrorCode code = 1;                   // 错误码（ErrOk 表示设置成功）
@@ -79,8 +79,8 @@ message RoomSetRoleResp {
 
 // 群主或管理员移出群成员
 message RoomKickReq {
-  int64 roomId = 1;       // 目标群聊 ID
-  int64 targetUserId = 2; // 被移出的目标群成员用户 ID
+  int64 roomId = 1;         // 目标群聊 ID
+  int64 targetPlayerId = 2; // 被移出的目标群成员玩家 ID
 }
 message RoomKickResp {
   ErrorCode code = 1;                   // 错误码（ErrOk 表示移出成功）
@@ -110,7 +110,7 @@ message RoomUpdatePush {
 message RoomMemberEventPush {
   int64 roomId = 1;              // 发生事件的群聊 ID
   string roomName = 2;           // 发生事件的群聊名称
-  UserBrief user = 3;            // 进群或退群的用户简要信息
+  PlayerBrief player = 3;        // 进群或退群的玩家简要信息
   bool joined = 4;               // 事件类型（true=进入群聊 false=离开群聊）
   int32 memberCount = 5;         // 变更后的当前群成员总数
   ChatMessage systemMessage = 6; // 对应的群内系统提示消息
@@ -121,7 +121,7 @@ message RoomNoticePush {
   int64 roomId = 1;                     // 目标群聊 ID
   string notice = 2;                    // 最新群公告内容
   string operatorName = 3;              // 执行本次管理操作的用户名
-  bool kickedSelf = 4;                  // 当前收包用户是否被移出该群
+  bool kickedSelf = 4;                  // 当前收包玩家是否被移出该群
   repeated RoomMemberBrief members = 5; // 最新群成员与职级列表
   ChatMessage systemMessage = 6;        // 对应的群内系统提示消息
 }

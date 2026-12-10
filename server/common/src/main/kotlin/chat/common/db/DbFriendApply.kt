@@ -4,10 +4,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class DbFriendApply(
-    val applyId: String,
-    val fromUserId: Long,
+    val fromPlayerId: Long,
     val fromUsername: String,
-    val toUserId: Long,
+    val toPlayerId: Long,
     val toUsername: String,
     val remark: String,
     val fromGroupName: String,

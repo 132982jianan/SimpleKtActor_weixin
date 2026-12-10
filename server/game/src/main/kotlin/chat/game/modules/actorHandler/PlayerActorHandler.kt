@@ -6,12 +6,13 @@ import chat.common.service.SingletonFactory
 import chat.game.modules.player.PlayerService
 import chat.game.modules.player.model.Player
 import chat.game.modules.player.model.PlayerActorId
-import chat.rpc.proto.ActorAnswer
+import chat.rpc.proto.ActorShutdownAnswer
 import chat.rpc.proto.ActorShutdownAsk
 import chat.rpc.proto.GamePlayerLoginAnswer
 import chat.rpc.proto.GamePlayerLoginAsk
 import chat.rpc.proto.GamePlayerOfflineAnswer
 import chat.rpc.proto.GamePlayerOfflineAsk
+import chat.rpc.proto.PlayerClientMsgAnswer
 import chat.rpc.proto.PlayerClientMsgAsk
 
 /*
@@ -35,9 +36,9 @@ class PlayerActorHandler : IActorHandler {
             }
 
             // 功能：（AccountActor -> PlayerActor）通过 PlayerRequestRegistry 自动分发至对应 Msg*Handler。
-            protoRequest<PlayerClientMsgAsk, ActorAnswer> { actor ->
+            protoRequest<PlayerClientMsgAsk, PlayerClientMsgAnswer> { actor ->
                 playerService.dispatchPlayerClientMsg(actor, this)
-                ActorAnswer.newBuilder().setOk(true).build()
+                PlayerClientMsgAnswer.newBuilder().setOk(true).build()
             }
 
             /*******************非玩家请求*******************/
@@ -47,9 +48,9 @@ class PlayerActorHandler : IActorHandler {
                 playerService.handlePlayerOffline(actor, this)
             }
 
-            protoRequest<ActorShutdownAsk, ActorAnswer> { actor ->
+            protoRequest<ActorShutdownAsk, ActorShutdownAnswer> { actor ->
                 actor.close()
-                ActorAnswer.newBuilder().setOk(true).build()
+                ActorShutdownAnswer.newBuilder().setOk(true).build()
             }
         }
     }

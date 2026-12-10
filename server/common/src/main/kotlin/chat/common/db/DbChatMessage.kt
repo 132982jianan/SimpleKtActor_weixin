@@ -16,9 +16,9 @@ data class DbChatMessage(
     val channel: Int,
     val messageType: Int,
     val roomId: Long,
-    val senderId: Long,
+    val senderPlayerId: Long,
     val senderName: String,
-    val targetUserId: Long,
+    val targetPlayerId: Long,
     val targetUsername: String,
     val content: String,
     val timestamp: Long,
@@ -29,9 +29,9 @@ data class DbChatMessage(
             .setChannel(ChatChannel.forNumber(channel) ?: ChatChannel.ChatChannelUnknown)
             .setMessageType(ChatMessageType.forNumber(messageType) ?: ChatMessageType.ChatMessageText)
             .setRoomId(roomId)
-            .setSenderId(senderId)
+            .setSenderPlayerId(senderPlayerId)
             .setSenderName(senderName)
-            .setTargetUserId(targetUserId)
+            .setTargetPlayerId(targetPlayerId)
             .setTargetUsername(targetUsername)
             .setContent(content)
             .setTimestamp(timestamp)
@@ -45,9 +45,9 @@ data class DbChatMessage(
                 channel = msg.channel.number,
                 messageType = msg.messageType.number,
                 roomId = msg.roomId,
-                senderId = msg.senderId,
+                senderPlayerId = msg.senderPlayerId,
                 senderName = msg.senderName,
-                targetUserId = msg.targetUserId,
+                targetPlayerId = msg.targetPlayerId,
                 targetUsername = msg.targetUsername,
                 content = msg.content,
                 timestamp = msg.timestamp,

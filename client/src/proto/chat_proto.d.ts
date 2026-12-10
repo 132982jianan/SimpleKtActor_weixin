@@ -12,8 +12,8 @@ export namespace proto {
         /** ChatSendReq roomId */
         roomId?: (number|Long|null);
 
-        /** ChatSendReq targetUserId */
-        targetUserId?: (number|Long|null);
+        /** ChatSendReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
 
         /** ChatSendReq targetUsername */
         targetUsername?: (string|null);
@@ -37,8 +37,8 @@ export namespace proto {
         /** ChatSendReq roomId. */
         public roomId: (number|Long);
 
-        /** ChatSendReq targetUserId. */
-        public targetUserId: (number|Long);
+        /** ChatSendReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /** ChatSendReq targetUsername. */
         public targetUsername: string;
@@ -242,8 +242,8 @@ export namespace proto {
         /** ChatHistoryReq roomId */
         roomId?: (number|Long|null);
 
-        /** ChatHistoryReq targetUserId */
-        targetUserId?: (number|Long|null);
+        /** ChatHistoryReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
 
         /** ChatHistoryReq targetUsername */
         targetUsername?: (string|null);
@@ -267,8 +267,8 @@ export namespace proto {
         /** ChatHistoryReq roomId. */
         public roomId: (number|Long);
 
-        /** ChatHistoryReq targetUserId. */
-        public targetUserId: (number|Long);
+        /** ChatHistoryReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /** ChatHistoryReq targetUsername. */
         public targetUsername: string;
@@ -374,6 +374,9 @@ export namespace proto {
 
         /** ChatHistoryResp messages */
         messages?: (proto.IChatMessage[]|null);
+
+        /** ChatHistoryResp targetPlayerId */
+        targetPlayerId?: (number|Long|null);
     }
 
     /** Represents a ChatHistoryResp. */
@@ -402,6 +405,9 @@ export namespace proto {
 
         /** ChatHistoryResp messages. */
         public messages: proto.IChatMessage[];
+
+        /** ChatHistoryResp targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /**
          * Creates a new ChatHistoryResp instance using the specified properties.
@@ -694,121 +700,134 @@ export namespace proto {
         RoomRoleOwner = 2
     }
 
-    /** Properties of a UserBrief. */
-    interface IUserBrief {
+    /** ChatChannel enum. */
+    enum ChatChannel {
+        ChatChannelUnknown = 0,
+        ChatChannelRoom = 1,
+        ChatChannelPrivate = 2
+    }
 
-        /** UserBrief userId */
-        userId?: (number|Long|null);
+    /** ChatMessageType enum. */
+    enum ChatMessageType {
+        ChatMessageText = 0,
+        ChatMessageSystem = 1
+    }
 
-        /** UserBrief username */
+    /** Properties of a PlayerBrief. */
+    interface IPlayerBrief {
+
+        /** PlayerBrief playerId */
+        playerId?: (number|Long|null);
+
+        /** PlayerBrief username */
         username?: (string|null);
 
-        /** UserBrief gameId */
+        /** PlayerBrief gameId */
         gameId?: (string|null);
 
-        /** UserBrief online */
+        /** PlayerBrief online */
         online?: (boolean|null);
 
-        /** UserBrief loginTime */
+        /** PlayerBrief loginTime */
         loginTime?: (number|Long|null);
     }
 
-    /** Represents a UserBrief. */
-    class UserBrief implements IUserBrief {
+    /** Represents a PlayerBrief. */
+    class PlayerBrief implements IPlayerBrief {
 
         /**
-         * Constructs a new UserBrief.
+         * Constructs a new PlayerBrief.
          * @param [properties] Properties to set
          */
-        constructor(properties?: proto.IUserBrief);
+        constructor(properties?: proto.IPlayerBrief);
 
-        /** UserBrief userId. */
-        public userId: (number|Long);
+        /** PlayerBrief playerId. */
+        public playerId: (number|Long);
 
-        /** UserBrief username. */
+        /** PlayerBrief username. */
         public username: string;
 
-        /** UserBrief gameId. */
+        /** PlayerBrief gameId. */
         public gameId: string;
 
-        /** UserBrief online. */
+        /** PlayerBrief online. */
         public online: boolean;
 
-        /** UserBrief loginTime. */
+        /** PlayerBrief loginTime. */
         public loginTime: (number|Long);
 
         /**
-         * Creates a new UserBrief instance using the specified properties.
+         * Creates a new PlayerBrief instance using the specified properties.
          * @param [properties] Properties to set
-         * @returns UserBrief instance
+         * @returns PlayerBrief instance
          */
-        public static create(properties?: proto.IUserBrief): proto.UserBrief;
+        public static create(properties?: proto.IPlayerBrief): proto.PlayerBrief;
 
         /**
-         * Encodes the specified UserBrief message. Does not implicitly {@link proto.UserBrief.verify|verify} messages.
-         * @param message UserBrief message or plain object to encode
+         * Encodes the specified PlayerBrief message. Does not implicitly {@link proto.PlayerBrief.verify|verify} messages.
+         * @param message PlayerBrief message or plain object to encode
          * @param [writer] Writer to encode to
          * @returns Writer
          */
-        public static encode(message: proto.IUserBrief, writer?: $protobuf.Writer): $protobuf.Writer;
+        public static encode(message: proto.IPlayerBrief, writer?: $protobuf.Writer): $protobuf.Writer;
 
         /**
-         * Encodes the specified UserBrief message, length delimited. Does not implicitly {@link proto.UserBrief.verify|verify} messages.
-         * @param message UserBrief message or plain object to encode
+         * Encodes the specified PlayerBrief message, length delimited. Does not implicitly {@link proto.PlayerBrief.verify|verify} messages.
+         * @param message PlayerBrief message or plain object to encode
          * @param [writer] Writer to encode to
          * @returns Writer
          */
-        public static encodeDelimited(message: proto.IUserBrief, writer?: $protobuf.Writer): $protobuf.Writer;
+        public static encodeDelimited(message: proto.IPlayerBrief, writer?: $protobuf.Writer): $protobuf.Writer;
 
         /**
-         * Decodes a UserBrief message from the specified reader or buffer.
+         * Decodes a PlayerBrief message from the specified reader or buffer.
          * @param reader Reader or buffer to decode from
          * @param [length] Message length if known beforehand
-         * @returns UserBrief
+         * @returns PlayerBrief
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.UserBrief;
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.PlayerBrief;
 
         /**
-         * Decodes a UserBrief message from the specified reader or buffer, length delimited.
+         * Decodes a PlayerBrief message from the specified reader or buffer, length delimited.
          * @param reader Reader or buffer to decode from
-         * @returns UserBrief
+         * @returns PlayerBrief
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.UserBrief;
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.PlayerBrief;
 
         /**
-         * Verifies a UserBrief message.
+         * Verifies a PlayerBrief message.
          * @param message Plain object to verify
          * @returns `null` if valid, otherwise the reason why it is not
          */
         public static verify(message: { [k: string]: any }): (string|null);
 
         /**
-         * Creates a UserBrief message from a plain object. Also converts values to their respective internal types.
+         * Creates a PlayerBrief message from a plain object. Also converts values to their respective internal types.
          * @param object Plain object
-         * @returns UserBrief
+         * @returns PlayerBrief
          */
-        public static fromObject(object: { [k: string]: any }): proto.UserBrief;
+        public static fromObject(object: { [k: string]: any }): proto.PlayerBrief;
 
         /**
-         * Creates a plain object from a UserBrief message. Also converts values to other types if specified.
-         * @param message UserBrief
+         * Creates a plain object from a PlayerBrief message. Also converts values to other types if specified.
+         * @param message PlayerBrief
          * @param [options] Conversion options
          * @returns Plain object
          */
-        public static toObject(message: proto.UserBrief, options?: $protobuf.IConversionOptions): { [k: string]: any };
+        public static toObject(message: proto.PlayerBrief, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
         /**
-         * Converts this UserBrief to JSON.
+         * Converts this PlayerBrief to JSON.
          * @returns JSON object
          */
         public toJSON(): { [k: string]: any };
 
         /**
-         * Gets the default type url for UserBrief
+         * Gets the default type url for PlayerBrief
          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns The default type url
          */
@@ -818,8 +837,8 @@ export namespace proto {
     /** Properties of a RoomMemberBrief. */
     interface IRoomMemberBrief {
 
-        /** RoomMemberBrief user */
-        user?: (proto.IUserBrief|null);
+        /** RoomMemberBrief player */
+        player?: (proto.IPlayerBrief|null);
 
         /** RoomMemberBrief role */
         role?: (proto.RoomRole|null);
@@ -834,8 +853,8 @@ export namespace proto {
          */
         constructor(properties?: proto.IRoomMemberBrief);
 
-        /** RoomMemberBrief user. */
-        public user?: (proto.IUserBrief|null);
+        /** RoomMemberBrief player. */
+        public player?: (proto.IPlayerBrief|null);
 
         /** RoomMemberBrief role. */
         public role: proto.RoomRole;
@@ -936,8 +955,8 @@ export namespace proto {
         /** RoomBrief joined */
         joined?: (boolean|null);
 
-        /** RoomBrief creatorUserId */
-        creatorUserId?: (number|Long|null);
+        /** RoomBrief creatorPlayerId */
+        creatorPlayerId?: (number|Long|null);
 
         /** RoomBrief creatorName */
         creatorName?: (string|null);
@@ -973,8 +992,8 @@ export namespace proto {
         /** RoomBrief joined. */
         public joined: boolean;
 
-        /** RoomBrief creatorUserId. */
-        public creatorUserId: (number|Long);
+        /** RoomBrief creatorPlayerId. */
+        public creatorPlayerId: (number|Long);
 
         /** RoomBrief creatorName. */
         public creatorName: string;
@@ -1063,19 +1082,6 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
-    /** ChatChannel enum. */
-    enum ChatChannel {
-        ChatChannelUnknown = 0,
-        ChatChannelRoom = 1,
-        ChatChannelPrivate = 2
-    }
-
-    /** ChatMessageType enum. */
-    enum ChatMessageType {
-        ChatMessageText = 0,
-        ChatMessageSystem = 1
-    }
-
     /** Properties of a ChatMessage. */
     interface IChatMessage {
 
@@ -1091,14 +1097,14 @@ export namespace proto {
         /** ChatMessage roomId */
         roomId?: (number|Long|null);
 
-        /** ChatMessage senderId */
-        senderId?: (number|Long|null);
+        /** ChatMessage senderPlayerId */
+        senderPlayerId?: (number|Long|null);
 
         /** ChatMessage senderName */
         senderName?: (string|null);
 
-        /** ChatMessage targetUserId */
-        targetUserId?: (number|Long|null);
+        /** ChatMessage targetPlayerId */
+        targetPlayerId?: (number|Long|null);
 
         /** ChatMessage targetUsername */
         targetUsername?: (string|null);
@@ -1131,14 +1137,14 @@ export namespace proto {
         /** ChatMessage roomId. */
         public roomId: (number|Long);
 
-        /** ChatMessage senderId. */
-        public senderId: (number|Long);
+        /** ChatMessage senderPlayerId. */
+        public senderPlayerId: (number|Long);
 
         /** ChatMessage senderName. */
         public senderName: string;
 
-        /** ChatMessage targetUserId. */
-        public targetUserId: (number|Long);
+        /** ChatMessage targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /** ChatMessage targetUsername. */
         public targetUsername: string;
@@ -1237,7 +1243,7 @@ export namespace proto {
         MsgLogoutReq = 105,
         MsgLogoutResp = 106,
         MsgAccountLogoutPush = 150,
-        MsgUserOnlinePush = 152,
+        MsgPlayerOnlinePush = 152,
         MsgRoomListReq = 201,
         MsgRoomListResp = 202,
         MsgRoomCreateReq = 203,
@@ -1304,7 +1310,7 @@ export namespace proto {
         ErrRoomCannotLeaveLobby = 2003,
         ErrNotInRoom = 2004,
         ErrNoPermission = 2005,
-        ErrTargetUserOffline = 3001,
+        ErrTargetPlayerOffline = 3001,
         ErrCannotPrivateSelf = 3002,
         ErrFriendNotFound = 4001,
         ErrFriendAlready = 4002,
@@ -1312,266 +1318,6 @@ export namespace proto {
         ErrFriendApplyNotFound = 4004,
         ErrFriendGroupExists = 4005,
         ErrFriendGroupCannotDeleteDefault = 4006
-    }
-
-    /** Properties of a FriendItem. */
-    interface IFriendItem {
-
-        /** FriendItem userId */
-        userId?: (number|Long|null);
-
-        /** FriendItem username */
-        username?: (string|null);
-
-        /** FriendItem groupName */
-        groupName?: (string|null);
-
-        /** FriendItem online */
-        online?: (boolean|null);
-
-        /** FriendItem gameId */
-        gameId?: (string|null);
-
-        /** FriendItem addedAt */
-        addedAt?: (number|Long|null);
-    }
-
-    /** Represents a FriendItem. */
-    class FriendItem implements IFriendItem {
-
-        /**
-         * Constructs a new FriendItem.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: proto.IFriendItem);
-
-        /** FriendItem userId. */
-        public userId: (number|Long);
-
-        /** FriendItem username. */
-        public username: string;
-
-        /** FriendItem groupName. */
-        public groupName: string;
-
-        /** FriendItem online. */
-        public online: boolean;
-
-        /** FriendItem gameId. */
-        public gameId: string;
-
-        /** FriendItem addedAt. */
-        public addedAt: (number|Long);
-
-        /**
-         * Creates a new FriendItem instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns FriendItem instance
-         */
-        public static create(properties?: proto.IFriendItem): proto.FriendItem;
-
-        /**
-         * Encodes the specified FriendItem message. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
-         * @param message FriendItem message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(message: proto.IFriendItem, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified FriendItem message, length delimited. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
-         * @param message FriendItem message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.IFriendItem, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a FriendItem message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns FriendItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.FriendItem;
-
-        /**
-         * Decodes a FriendItem message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns FriendItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.FriendItem;
-
-        /**
-         * Verifies a FriendItem message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a FriendItem message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns FriendItem
-         */
-        public static fromObject(object: { [k: string]: any }): proto.FriendItem;
-
-        /**
-         * Creates a plain object from a FriendItem message. Also converts values to other types if specified.
-         * @param message FriendItem
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(message: proto.FriendItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this FriendItem to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for FriendItem
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
-    }
-
-    /** Properties of a FriendApplyItem. */
-    interface IFriendApplyItem {
-
-        /** FriendApplyItem applyId */
-        applyId?: (string|null);
-
-        /** FriendApplyItem fromUserId */
-        fromUserId?: (number|Long|null);
-
-        /** FriendApplyItem fromUsername */
-        fromUsername?: (string|null);
-
-        /** FriendApplyItem toUserId */
-        toUserId?: (number|Long|null);
-
-        /** FriendApplyItem toUsername */
-        toUsername?: (string|null);
-
-        /** FriendApplyItem remark */
-        remark?: (string|null);
-
-        /** FriendApplyItem createdAt */
-        createdAt?: (number|Long|null);
-    }
-
-    /** Represents a FriendApplyItem. */
-    class FriendApplyItem implements IFriendApplyItem {
-
-        /**
-         * Constructs a new FriendApplyItem.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: proto.IFriendApplyItem);
-
-        /** FriendApplyItem applyId. */
-        public applyId: string;
-
-        /** FriendApplyItem fromUserId. */
-        public fromUserId: (number|Long);
-
-        /** FriendApplyItem fromUsername. */
-        public fromUsername: string;
-
-        /** FriendApplyItem toUserId. */
-        public toUserId: (number|Long);
-
-        /** FriendApplyItem toUsername. */
-        public toUsername: string;
-
-        /** FriendApplyItem remark. */
-        public remark: string;
-
-        /** FriendApplyItem createdAt. */
-        public createdAt: (number|Long);
-
-        /**
-         * Creates a new FriendApplyItem instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns FriendApplyItem instance
-         */
-        public static create(properties?: proto.IFriendApplyItem): proto.FriendApplyItem;
-
-        /**
-         * Encodes the specified FriendApplyItem message. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
-         * @param message FriendApplyItem message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(message: proto.IFriendApplyItem, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified FriendApplyItem message, length delimited. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
-         * @param message FriendApplyItem message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.IFriendApplyItem, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a FriendApplyItem message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns FriendApplyItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.FriendApplyItem;
-
-        /**
-         * Decodes a FriendApplyItem message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns FriendApplyItem
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.FriendApplyItem;
-
-        /**
-         * Verifies a FriendApplyItem message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a FriendApplyItem message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns FriendApplyItem
-         */
-        public static fromObject(object: { [k: string]: any }): proto.FriendApplyItem;
-
-        /**
-         * Creates a plain object from a FriendApplyItem message. Also converts values to other types if specified.
-         * @param message FriendApplyItem
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(message: proto.FriendApplyItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this FriendApplyItem to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for FriendApplyItem
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
     /** Properties of a FriendDataReq. */
@@ -1795,6 +1541,9 @@ export namespace proto {
     /** Properties of a FriendApplyReq. */
     interface IFriendApplyReq {
 
+        /** FriendApplyReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
+
         /** FriendApplyReq targetUsername */
         targetUsername?: (string|null);
 
@@ -1813,6 +1562,9 @@ export namespace proto {
          * @param [properties] Properties to set
          */
         constructor(properties?: proto.IFriendApplyReq);
+
+        /** FriendApplyReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /** FriendApplyReq targetUsername. */
         public targetUsername: string;
@@ -2007,8 +1759,8 @@ export namespace proto {
     /** Properties of a FriendHandleApplyReq. */
     interface IFriendHandleApplyReq {
 
-        /** FriendHandleApplyReq applyId */
-        applyId?: (string|null);
+        /** FriendHandleApplyReq fromPlayerId */
+        fromPlayerId?: (number|Long|null);
 
         /** FriendHandleApplyReq accept */
         accept?: (boolean|null);
@@ -2026,8 +1778,8 @@ export namespace proto {
          */
         constructor(properties?: proto.IFriendHandleApplyReq);
 
-        /** FriendHandleApplyReq applyId. */
-        public applyId: string;
+        /** FriendHandleApplyReq fromPlayerId. */
+        public fromPlayerId: (number|Long);
 
         /** FriendHandleApplyReq accept. */
         public accept: boolean;
@@ -2219,8 +1971,8 @@ export namespace proto {
     /** Properties of a FriendDeleteReq. */
     interface IFriendDeleteReq {
 
-        /** FriendDeleteReq targetUserId */
-        targetUserId?: (number|Long|null);
+        /** FriendDeleteReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
     }
 
     /** Represents a FriendDeleteReq. */
@@ -2232,8 +1984,8 @@ export namespace proto {
          */
         constructor(properties?: proto.IFriendDeleteReq);
 
-        /** FriendDeleteReq targetUserId. */
-        public targetUserId: (number|Long);
+        /** FriendDeleteReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /**
          * Creates a new FriendDeleteReq instance using the specified properties.
@@ -3025,8 +2777,8 @@ export namespace proto {
     /** Properties of a FriendMoveGroupReq. */
     interface IFriendMoveGroupReq {
 
-        /** FriendMoveGroupReq targetUserId */
-        targetUserId?: (number|Long|null);
+        /** FriendMoveGroupReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
 
         /** FriendMoveGroupReq targetGroupName */
         targetGroupName?: (string|null);
@@ -3041,8 +2793,8 @@ export namespace proto {
          */
         constructor(properties?: proto.IFriendMoveGroupReq);
 
-        /** FriendMoveGroupReq targetUserId. */
-        public targetUserId: (number|Long);
+        /** FriendMoveGroupReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /** FriendMoveGroupReq targetGroupName. */
         public targetGroupName: string;
@@ -3222,381 +2974,6 @@ export namespace proto {
 
         /**
          * Gets the default type url for FriendMoveGroupResp
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
-    }
-
-    /** Properties of a FriendSyncPush. */
-    interface IFriendSyncPush {
-
-        /** FriendSyncPush groups */
-        groups?: (string[]|null);
-
-        /** FriendSyncPush friends */
-        friends?: (proto.IFriendItem[]|null);
-
-        /** FriendSyncPush incomingApplies */
-        incomingApplies?: (proto.IFriendApplyItem[]|null);
-
-        /** FriendSyncPush outgoingApplies */
-        outgoingApplies?: (proto.IFriendApplyItem[]|null);
-
-        /** FriendSyncPush notice */
-        notice?: (string|null);
-    }
-
-    /** Represents a FriendSyncPush. */
-    class FriendSyncPush implements IFriendSyncPush {
-
-        /**
-         * Constructs a new FriendSyncPush.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: proto.IFriendSyncPush);
-
-        /** FriendSyncPush groups. */
-        public groups: string[];
-
-        /** FriendSyncPush friends. */
-        public friends: proto.IFriendItem[];
-
-        /** FriendSyncPush incomingApplies. */
-        public incomingApplies: proto.IFriendApplyItem[];
-
-        /** FriendSyncPush outgoingApplies. */
-        public outgoingApplies: proto.IFriendApplyItem[];
-
-        /** FriendSyncPush notice. */
-        public notice: string;
-
-        /**
-         * Creates a new FriendSyncPush instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns FriendSyncPush instance
-         */
-        public static create(properties?: proto.IFriendSyncPush): proto.FriendSyncPush;
-
-        /**
-         * Encodes the specified FriendSyncPush message. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
-         * @param message FriendSyncPush message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(message: proto.IFriendSyncPush, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified FriendSyncPush message, length delimited. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
-         * @param message FriendSyncPush message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.IFriendSyncPush, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a FriendSyncPush message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns FriendSyncPush
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.FriendSyncPush;
-
-        /**
-         * Decodes a FriendSyncPush message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns FriendSyncPush
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.FriendSyncPush;
-
-        /**
-         * Verifies a FriendSyncPush message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a FriendSyncPush message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns FriendSyncPush
-         */
-        public static fromObject(object: { [k: string]: any }): proto.FriendSyncPush;
-
-        /**
-         * Creates a plain object from a FriendSyncPush message. Also converts values to other types if specified.
-         * @param message FriendSyncPush
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(message: proto.FriendSyncPush, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this FriendSyncPush to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for FriendSyncPush
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
-    }
-
-    /** Properties of a MomentComment. */
-    interface IMomentComment {
-
-        /** MomentComment commentId */
-        commentId?: (string|null);
-
-        /** MomentComment userId */
-        userId?: (number|Long|null);
-
-        /** MomentComment username */
-        username?: (string|null);
-
-        /** MomentComment content */
-        content?: (string|null);
-
-        /** MomentComment createdAt */
-        createdAt?: (number|Long|null);
-    }
-
-    /** Represents a MomentComment. */
-    class MomentComment implements IMomentComment {
-
-        /**
-         * Constructs a new MomentComment.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: proto.IMomentComment);
-
-        /** MomentComment commentId. */
-        public commentId: string;
-
-        /** MomentComment userId. */
-        public userId: (number|Long);
-
-        /** MomentComment username. */
-        public username: string;
-
-        /** MomentComment content. */
-        public content: string;
-
-        /** MomentComment createdAt. */
-        public createdAt: (number|Long);
-
-        /**
-         * Creates a new MomentComment instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns MomentComment instance
-         */
-        public static create(properties?: proto.IMomentComment): proto.MomentComment;
-
-        /**
-         * Encodes the specified MomentComment message. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
-         * @param message MomentComment message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(message: proto.IMomentComment, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified MomentComment message, length delimited. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
-         * @param message MomentComment message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.IMomentComment, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a MomentComment message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns MomentComment
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.MomentComment;
-
-        /**
-         * Decodes a MomentComment message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns MomentComment
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.MomentComment;
-
-        /**
-         * Verifies a MomentComment message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a MomentComment message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns MomentComment
-         */
-        public static fromObject(object: { [k: string]: any }): proto.MomentComment;
-
-        /**
-         * Creates a plain object from a MomentComment message. Also converts values to other types if specified.
-         * @param message MomentComment
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(message: proto.MomentComment, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this MomentComment to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for MomentComment
-         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
-         * @returns The default type url
-         */
-        public static getTypeUrl(typeUrlPrefix?: string): string;
-    }
-
-    /** Properties of a MomentPost. */
-    interface IMomentPost {
-
-        /** MomentPost postId */
-        postId?: (number|Long|null);
-
-        /** MomentPost authorUserId */
-        authorUserId?: (number|Long|null);
-
-        /** MomentPost authorUsername */
-        authorUsername?: (string|null);
-
-        /** MomentPost content */
-        content?: (string|null);
-
-        /** MomentPost createdAt */
-        createdAt?: (number|Long|null);
-
-        /** MomentPost likedUsernames */
-        likedUsernames?: (string[]|null);
-
-        /** MomentPost comments */
-        comments?: (proto.IMomentComment[]|null);
-    }
-
-    /** Represents a MomentPost. */
-    class MomentPost implements IMomentPost {
-
-        /**
-         * Constructs a new MomentPost.
-         * @param [properties] Properties to set
-         */
-        constructor(properties?: proto.IMomentPost);
-
-        /** MomentPost postId. */
-        public postId: (number|Long);
-
-        /** MomentPost authorUserId. */
-        public authorUserId: (number|Long);
-
-        /** MomentPost authorUsername. */
-        public authorUsername: string;
-
-        /** MomentPost content. */
-        public content: string;
-
-        /** MomentPost createdAt. */
-        public createdAt: (number|Long);
-
-        /** MomentPost likedUsernames. */
-        public likedUsernames: string[];
-
-        /** MomentPost comments. */
-        public comments: proto.IMomentComment[];
-
-        /**
-         * Creates a new MomentPost instance using the specified properties.
-         * @param [properties] Properties to set
-         * @returns MomentPost instance
-         */
-        public static create(properties?: proto.IMomentPost): proto.MomentPost;
-
-        /**
-         * Encodes the specified MomentPost message. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
-         * @param message MomentPost message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encode(message: proto.IMomentPost, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Encodes the specified MomentPost message, length delimited. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
-         * @param message MomentPost message or plain object to encode
-         * @param [writer] Writer to encode to
-         * @returns Writer
-         */
-        public static encodeDelimited(message: proto.IMomentPost, writer?: $protobuf.Writer): $protobuf.Writer;
-
-        /**
-         * Decodes a MomentPost message from the specified reader or buffer.
-         * @param reader Reader or buffer to decode from
-         * @param [length] Message length if known beforehand
-         * @returns MomentPost
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.MomentPost;
-
-        /**
-         * Decodes a MomentPost message from the specified reader or buffer, length delimited.
-         * @param reader Reader or buffer to decode from
-         * @returns MomentPost
-         * @throws {Error} If the payload is not a reader or valid buffer
-         * @throws {$protobuf.util.ProtocolError} If required fields are missing
-         */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.MomentPost;
-
-        /**
-         * Verifies a MomentPost message.
-         * @param message Plain object to verify
-         * @returns `null` if valid, otherwise the reason why it is not
-         */
-        public static verify(message: { [k: string]: any }): (string|null);
-
-        /**
-         * Creates a MomentPost message from a plain object. Also converts values to their respective internal types.
-         * @param object Plain object
-         * @returns MomentPost
-         */
-        public static fromObject(object: { [k: string]: any }): proto.MomentPost;
-
-        /**
-         * Creates a plain object from a MomentPost message. Also converts values to other types if specified.
-         * @param message MomentPost
-         * @param [options] Conversion options
-         * @returns Plain object
-         */
-        public static toObject(message: proto.MomentPost, options?: $protobuf.IConversionOptions): { [k: string]: any };
-
-        /**
-         * Converts this MomentPost to JSON.
-         * @returns JSON object
-         */
-        public toJSON(): { [k: string]: any };
-
-        /**
-         * Gets the default type url for MomentPost
          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns The default type url
          */
@@ -4639,6 +4016,127 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
+    /** Properties of a FriendSyncPush. */
+    interface IFriendSyncPush {
+
+        /** FriendSyncPush groups */
+        groups?: (string[]|null);
+
+        /** FriendSyncPush friends */
+        friends?: (proto.IFriendItem[]|null);
+
+        /** FriendSyncPush incomingApplies */
+        incomingApplies?: (proto.IFriendApplyItem[]|null);
+
+        /** FriendSyncPush outgoingApplies */
+        outgoingApplies?: (proto.IFriendApplyItem[]|null);
+
+        /** FriendSyncPush notice */
+        notice?: (string|null);
+    }
+
+    /** Represents a FriendSyncPush. */
+    class FriendSyncPush implements IFriendSyncPush {
+
+        /**
+         * Constructs a new FriendSyncPush.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: proto.IFriendSyncPush);
+
+        /** FriendSyncPush groups. */
+        public groups: string[];
+
+        /** FriendSyncPush friends. */
+        public friends: proto.IFriendItem[];
+
+        /** FriendSyncPush incomingApplies. */
+        public incomingApplies: proto.IFriendApplyItem[];
+
+        /** FriendSyncPush outgoingApplies. */
+        public outgoingApplies: proto.IFriendApplyItem[];
+
+        /** FriendSyncPush notice. */
+        public notice: string;
+
+        /**
+         * Creates a new FriendSyncPush instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendSyncPush instance
+         */
+        public static create(properties?: proto.IFriendSyncPush): proto.FriendSyncPush;
+
+        /**
+         * Encodes the specified FriendSyncPush message. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
+         * @param message FriendSyncPush message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(message: proto.IFriendSyncPush, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendSyncPush message, length delimited. Does not implicitly {@link proto.FriendSyncPush.verify|verify} messages.
+         * @param message FriendSyncPush message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IFriendSyncPush, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendSyncPush message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns FriendSyncPush
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.FriendSyncPush;
+
+        /**
+         * Decodes a FriendSyncPush message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns FriendSyncPush
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.FriendSyncPush;
+
+        /**
+         * Verifies a FriendSyncPush message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendSyncPush message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendSyncPush
+         */
+        public static fromObject(object: { [k: string]: any }): proto.FriendSyncPush;
+
+        /**
+         * Creates a plain object from a FriendSyncPush message. Also converts values to other types if specified.
+         * @param message FriendSyncPush
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(message: proto.FriendSyncPush, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendSyncPush to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for FriendSyncPush
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
     /** Properties of a MomentPush. */
     interface IMomentPush {
 
@@ -4742,6 +4240,520 @@ export namespace proto {
 
         /**
          * Gets the default type url for MomentPush
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a FriendItem. */
+    interface IFriendItem {
+
+        /** FriendItem playerId */
+        playerId?: (number|Long|null);
+
+        /** FriendItem username */
+        username?: (string|null);
+
+        /** FriendItem groupName */
+        groupName?: (string|null);
+
+        /** FriendItem online */
+        online?: (boolean|null);
+
+        /** FriendItem gameId */
+        gameId?: (string|null);
+
+        /** FriendItem addedAt */
+        addedAt?: (number|Long|null);
+    }
+
+    /** Represents a FriendItem. */
+    class FriendItem implements IFriendItem {
+
+        /**
+         * Constructs a new FriendItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: proto.IFriendItem);
+
+        /** FriendItem playerId. */
+        public playerId: (number|Long);
+
+        /** FriendItem username. */
+        public username: string;
+
+        /** FriendItem groupName. */
+        public groupName: string;
+
+        /** FriendItem online. */
+        public online: boolean;
+
+        /** FriendItem gameId. */
+        public gameId: string;
+
+        /** FriendItem addedAt. */
+        public addedAt: (number|Long);
+
+        /**
+         * Creates a new FriendItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendItem instance
+         */
+        public static create(properties?: proto.IFriendItem): proto.FriendItem;
+
+        /**
+         * Encodes the specified FriendItem message. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
+         * @param message FriendItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(message: proto.IFriendItem, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendItem message, length delimited. Does not implicitly {@link proto.FriendItem.verify|verify} messages.
+         * @param message FriendItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IFriendItem, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns FriendItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.FriendItem;
+
+        /**
+         * Decodes a FriendItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns FriendItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.FriendItem;
+
+        /**
+         * Verifies a FriendItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendItem
+         */
+        public static fromObject(object: { [k: string]: any }): proto.FriendItem;
+
+        /**
+         * Creates a plain object from a FriendItem message. Also converts values to other types if specified.
+         * @param message FriendItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(message: proto.FriendItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendItem to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for FriendItem
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a FriendApplyItem. */
+    interface IFriendApplyItem {
+
+        /** FriendApplyItem fromPlayerId */
+        fromPlayerId?: (number|Long|null);
+
+        /** FriendApplyItem fromUsername */
+        fromUsername?: (string|null);
+
+        /** FriendApplyItem toPlayerId */
+        toPlayerId?: (number|Long|null);
+
+        /** FriendApplyItem toUsername */
+        toUsername?: (string|null);
+
+        /** FriendApplyItem remark */
+        remark?: (string|null);
+
+        /** FriendApplyItem createdAt */
+        createdAt?: (number|Long|null);
+    }
+
+    /** Represents a FriendApplyItem. */
+    class FriendApplyItem implements IFriendApplyItem {
+
+        /**
+         * Constructs a new FriendApplyItem.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: proto.IFriendApplyItem);
+
+        /** FriendApplyItem fromPlayerId. */
+        public fromPlayerId: (number|Long);
+
+        /** FriendApplyItem fromUsername. */
+        public fromUsername: string;
+
+        /** FriendApplyItem toPlayerId. */
+        public toPlayerId: (number|Long);
+
+        /** FriendApplyItem toUsername. */
+        public toUsername: string;
+
+        /** FriendApplyItem remark. */
+        public remark: string;
+
+        /** FriendApplyItem createdAt. */
+        public createdAt: (number|Long);
+
+        /**
+         * Creates a new FriendApplyItem instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns FriendApplyItem instance
+         */
+        public static create(properties?: proto.IFriendApplyItem): proto.FriendApplyItem;
+
+        /**
+         * Encodes the specified FriendApplyItem message. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
+         * @param message FriendApplyItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(message: proto.IFriendApplyItem, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified FriendApplyItem message, length delimited. Does not implicitly {@link proto.FriendApplyItem.verify|verify} messages.
+         * @param message FriendApplyItem message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IFriendApplyItem, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a FriendApplyItem message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns FriendApplyItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.FriendApplyItem;
+
+        /**
+         * Decodes a FriendApplyItem message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns FriendApplyItem
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.FriendApplyItem;
+
+        /**
+         * Verifies a FriendApplyItem message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a FriendApplyItem message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns FriendApplyItem
+         */
+        public static fromObject(object: { [k: string]: any }): proto.FriendApplyItem;
+
+        /**
+         * Creates a plain object from a FriendApplyItem message. Also converts values to other types if specified.
+         * @param message FriendApplyItem
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(message: proto.FriendApplyItem, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this FriendApplyItem to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for FriendApplyItem
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a MomentComment. */
+    interface IMomentComment {
+
+        /** MomentComment commentId */
+        commentId?: (string|null);
+
+        /** MomentComment playerId */
+        playerId?: (number|Long|null);
+
+        /** MomentComment username */
+        username?: (string|null);
+
+        /** MomentComment content */
+        content?: (string|null);
+
+        /** MomentComment createdAt */
+        createdAt?: (number|Long|null);
+    }
+
+    /** Represents a MomentComment. */
+    class MomentComment implements IMomentComment {
+
+        /**
+         * Constructs a new MomentComment.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: proto.IMomentComment);
+
+        /** MomentComment commentId. */
+        public commentId: string;
+
+        /** MomentComment playerId. */
+        public playerId: (number|Long);
+
+        /** MomentComment username. */
+        public username: string;
+
+        /** MomentComment content. */
+        public content: string;
+
+        /** MomentComment createdAt. */
+        public createdAt: (number|Long);
+
+        /**
+         * Creates a new MomentComment instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MomentComment instance
+         */
+        public static create(properties?: proto.IMomentComment): proto.MomentComment;
+
+        /**
+         * Encodes the specified MomentComment message. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
+         * @param message MomentComment message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(message: proto.IMomentComment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MomentComment message, length delimited. Does not implicitly {@link proto.MomentComment.verify|verify} messages.
+         * @param message MomentComment message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IMomentComment, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MomentComment message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns MomentComment
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.MomentComment;
+
+        /**
+         * Decodes a MomentComment message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns MomentComment
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.MomentComment;
+
+        /**
+         * Verifies a MomentComment message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MomentComment message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MomentComment
+         */
+        public static fromObject(object: { [k: string]: any }): proto.MomentComment;
+
+        /**
+         * Creates a plain object from a MomentComment message. Also converts values to other types if specified.
+         * @param message MomentComment
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(message: proto.MomentComment, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MomentComment to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for MomentComment
+         * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
+         * @returns The default type url
+         */
+        public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** Properties of a MomentPost. */
+    interface IMomentPost {
+
+        /** MomentPost postId */
+        postId?: (number|Long|null);
+
+        /** MomentPost authorPlayerId */
+        authorPlayerId?: (number|Long|null);
+
+        /** MomentPost authorUsername */
+        authorUsername?: (string|null);
+
+        /** MomentPost content */
+        content?: (string|null);
+
+        /** MomentPost createdAt */
+        createdAt?: (number|Long|null);
+
+        /** MomentPost likedUsernames */
+        likedUsernames?: (string[]|null);
+
+        /** MomentPost comments */
+        comments?: (proto.IMomentComment[]|null);
+
+        /** MomentPost likedPlayerIds */
+        likedPlayerIds?: ((number|Long)[]|null);
+    }
+
+    /** Represents a MomentPost. */
+    class MomentPost implements IMomentPost {
+
+        /**
+         * Constructs a new MomentPost.
+         * @param [properties] Properties to set
+         */
+        constructor(properties?: proto.IMomentPost);
+
+        /** MomentPost postId. */
+        public postId: (number|Long);
+
+        /** MomentPost authorPlayerId. */
+        public authorPlayerId: (number|Long);
+
+        /** MomentPost authorUsername. */
+        public authorUsername: string;
+
+        /** MomentPost content. */
+        public content: string;
+
+        /** MomentPost createdAt. */
+        public createdAt: (number|Long);
+
+        /** MomentPost likedUsernames. */
+        public likedUsernames: string[];
+
+        /** MomentPost comments. */
+        public comments: proto.IMomentComment[];
+
+        /** MomentPost likedPlayerIds. */
+        public likedPlayerIds: (number|Long)[];
+
+        /**
+         * Creates a new MomentPost instance using the specified properties.
+         * @param [properties] Properties to set
+         * @returns MomentPost instance
+         */
+        public static create(properties?: proto.IMomentPost): proto.MomentPost;
+
+        /**
+         * Encodes the specified MomentPost message. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
+         * @param message MomentPost message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encode(message: proto.IMomentPost, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Encodes the specified MomentPost message, length delimited. Does not implicitly {@link proto.MomentPost.verify|verify} messages.
+         * @param message MomentPost message or plain object to encode
+         * @param [writer] Writer to encode to
+         * @returns Writer
+         */
+        public static encodeDelimited(message: proto.IMomentPost, writer?: $protobuf.Writer): $protobuf.Writer;
+
+        /**
+         * Decodes a MomentPost message from the specified reader or buffer.
+         * @param reader Reader or buffer to decode from
+         * @param [length] Message length if known beforehand
+         * @returns MomentPost
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.MomentPost;
+
+        /**
+         * Decodes a MomentPost message from the specified reader or buffer, length delimited.
+         * @param reader Reader or buffer to decode from
+         * @returns MomentPost
+         * @throws {Error} If the payload is not a reader or valid buffer
+         * @throws {$protobuf.util.ProtocolError} If required fields are missing
+         */
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.MomentPost;
+
+        /**
+         * Verifies a MomentPost message.
+         * @param message Plain object to verify
+         * @returns `null` if valid, otherwise the reason why it is not
+         */
+        public static verify(message: { [k: string]: any }): (string|null);
+
+        /**
+         * Creates a MomentPost message from a plain object. Also converts values to their respective internal types.
+         * @param object Plain object
+         * @returns MomentPost
+         */
+        public static fromObject(object: { [k: string]: any }): proto.MomentPost;
+
+        /**
+         * Creates a plain object from a MomentPost message. Also converts values to other types if specified.
+         * @param message MomentPost
+         * @param [options] Conversion options
+         * @returns Plain object
+         */
+        public static toObject(message: proto.MomentPost, options?: $protobuf.IConversionOptions): { [k: string]: any };
+
+        /**
+         * Converts this MomentPost to JSON.
+         * @returns JSON object
+         */
+        public toJSON(): { [k: string]: any };
+
+        /**
+         * Gets the default type url for MomentPost
          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns The default type url
          */
@@ -5067,19 +5079,19 @@ export namespace proto {
         message?: (string|null);
 
         /** LoginResp self */
-        self?: (proto.IUserBrief|null);
+        self?: (proto.IPlayerBrief|null);
 
         /** LoginResp rooms */
         rooms?: (proto.IRoomBrief[]|null);
 
-        /** LoginResp onlineUsers */
-        onlineUsers?: (proto.IUserBrief[]|null);
+        /** LoginResp onlinePlayers */
+        onlinePlayers?: (proto.IPlayerBrief[]|null);
 
         /** LoginResp lobbyHistory */
         lobbyHistory?: (proto.IChatMessage[]|null);
 
         /** LoginResp lobbyMembers */
-        lobbyMembers?: (proto.IUserBrief[]|null);
+        lobbyMembers?: (proto.IPlayerBrief[]|null);
 
         /** LoginResp accountId */
         accountId?: (string|null);
@@ -5104,19 +5116,19 @@ export namespace proto {
         public message: string;
 
         /** LoginResp self. */
-        public self?: (proto.IUserBrief|null);
+        public self?: (proto.IPlayerBrief|null);
 
         /** LoginResp rooms. */
         public rooms: proto.IRoomBrief[];
 
-        /** LoginResp onlineUsers. */
-        public onlineUsers: proto.IUserBrief[];
+        /** LoginResp onlinePlayers. */
+        public onlinePlayers: proto.IPlayerBrief[];
 
         /** LoginResp lobbyHistory. */
         public lobbyHistory: proto.IChatMessage[];
 
         /** LoginResp lobbyMembers. */
-        public lobbyMembers: proto.IUserBrief[];
+        public lobbyMembers: proto.IPlayerBrief[];
 
         /** LoginResp accountId. */
         public accountId: string;
@@ -5396,14 +5408,6 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
-    /** LogoutReason enum. */
-    enum LogoutReason {
-        LogoutUnknown = 0,
-        LogoutDuplicateConflict = 1,
-        LogoutServerUnavailable = 2,
-        LogoutSystemKick = 3
-    }
-
     /** Properties of an AccountLogoutPush. */
     interface IAccountLogoutPush {
 
@@ -5507,107 +5511,115 @@ export namespace proto {
         public static getTypeUrl(typeUrlPrefix?: string): string;
     }
 
-    /** Properties of a UserOnlinePush. */
-    interface IUserOnlinePush {
+    /** Properties of a PlayerOnlinePush. */
+    interface IPlayerOnlinePush {
 
-        /** UserOnlinePush user */
-        user?: (proto.IUserBrief|null);
+        /** PlayerOnlinePush player */
+        player?: (proto.IPlayerBrief|null);
 
-        /** UserOnlinePush online */
+        /** PlayerOnlinePush online */
         online?: (boolean|null);
     }
 
-    /** Represents a UserOnlinePush. */
-    class UserOnlinePush implements IUserOnlinePush {
+    /** Represents a PlayerOnlinePush. */
+    class PlayerOnlinePush implements IPlayerOnlinePush {
 
         /**
-         * Constructs a new UserOnlinePush.
+         * Constructs a new PlayerOnlinePush.
          * @param [properties] Properties to set
          */
-        constructor(properties?: proto.IUserOnlinePush);
+        constructor(properties?: proto.IPlayerOnlinePush);
 
-        /** UserOnlinePush user. */
-        public user?: (proto.IUserBrief|null);
+        /** PlayerOnlinePush player. */
+        public player?: (proto.IPlayerBrief|null);
 
-        /** UserOnlinePush online. */
+        /** PlayerOnlinePush online. */
         public online: boolean;
 
         /**
-         * Creates a new UserOnlinePush instance using the specified properties.
+         * Creates a new PlayerOnlinePush instance using the specified properties.
          * @param [properties] Properties to set
-         * @returns UserOnlinePush instance
+         * @returns PlayerOnlinePush instance
          */
-        public static create(properties?: proto.IUserOnlinePush): proto.UserOnlinePush;
+        public static create(properties?: proto.IPlayerOnlinePush): proto.PlayerOnlinePush;
 
         /**
-         * Encodes the specified UserOnlinePush message. Does not implicitly {@link proto.UserOnlinePush.verify|verify} messages.
-         * @param message UserOnlinePush message or plain object to encode
+         * Encodes the specified PlayerOnlinePush message. Does not implicitly {@link proto.PlayerOnlinePush.verify|verify} messages.
+         * @param message PlayerOnlinePush message or plain object to encode
          * @param [writer] Writer to encode to
          * @returns Writer
          */
-        public static encode(message: proto.IUserOnlinePush, writer?: $protobuf.Writer): $protobuf.Writer;
+        public static encode(message: proto.IPlayerOnlinePush, writer?: $protobuf.Writer): $protobuf.Writer;
 
         /**
-         * Encodes the specified UserOnlinePush message, length delimited. Does not implicitly {@link proto.UserOnlinePush.verify|verify} messages.
-         * @param message UserOnlinePush message or plain object to encode
+         * Encodes the specified PlayerOnlinePush message, length delimited. Does not implicitly {@link proto.PlayerOnlinePush.verify|verify} messages.
+         * @param message PlayerOnlinePush message or plain object to encode
          * @param [writer] Writer to encode to
          * @returns Writer
          */
-        public static encodeDelimited(message: proto.IUserOnlinePush, writer?: $protobuf.Writer): $protobuf.Writer;
+        public static encodeDelimited(message: proto.IPlayerOnlinePush, writer?: $protobuf.Writer): $protobuf.Writer;
 
         /**
-         * Decodes a UserOnlinePush message from the specified reader or buffer.
+         * Decodes a PlayerOnlinePush message from the specified reader or buffer.
          * @param reader Reader or buffer to decode from
          * @param [length] Message length if known beforehand
-         * @returns UserOnlinePush
+         * @returns PlayerOnlinePush
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.UserOnlinePush;
+        public static decode(reader: ($protobuf.Reader|Uint8Array), length?: number): proto.PlayerOnlinePush;
 
         /**
-         * Decodes a UserOnlinePush message from the specified reader or buffer, length delimited.
+         * Decodes a PlayerOnlinePush message from the specified reader or buffer, length delimited.
          * @param reader Reader or buffer to decode from
-         * @returns UserOnlinePush
+         * @returns PlayerOnlinePush
          * @throws {Error} If the payload is not a reader or valid buffer
          * @throws {$protobuf.util.ProtocolError} If required fields are missing
          */
-        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.UserOnlinePush;
+        public static decodeDelimited(reader: ($protobuf.Reader|Uint8Array)): proto.PlayerOnlinePush;
 
         /**
-         * Verifies a UserOnlinePush message.
+         * Verifies a PlayerOnlinePush message.
          * @param message Plain object to verify
          * @returns `null` if valid, otherwise the reason why it is not
          */
         public static verify(message: { [k: string]: any }): (string|null);
 
         /**
-         * Creates a UserOnlinePush message from a plain object. Also converts values to their respective internal types.
+         * Creates a PlayerOnlinePush message from a plain object. Also converts values to their respective internal types.
          * @param object Plain object
-         * @returns UserOnlinePush
+         * @returns PlayerOnlinePush
          */
-        public static fromObject(object: { [k: string]: any }): proto.UserOnlinePush;
+        public static fromObject(object: { [k: string]: any }): proto.PlayerOnlinePush;
 
         /**
-         * Creates a plain object from a UserOnlinePush message. Also converts values to other types if specified.
-         * @param message UserOnlinePush
+         * Creates a plain object from a PlayerOnlinePush message. Also converts values to other types if specified.
+         * @param message PlayerOnlinePush
          * @param [options] Conversion options
          * @returns Plain object
          */
-        public static toObject(message: proto.UserOnlinePush, options?: $protobuf.IConversionOptions): { [k: string]: any };
+        public static toObject(message: proto.PlayerOnlinePush, options?: $protobuf.IConversionOptions): { [k: string]: any };
 
         /**
-         * Converts this UserOnlinePush to JSON.
+         * Converts this PlayerOnlinePush to JSON.
          * @returns JSON object
          */
         public toJSON(): { [k: string]: any };
 
         /**
-         * Gets the default type url for UserOnlinePush
+         * Gets the default type url for PlayerOnlinePush
          * @param [typeUrlPrefix] your custom typeUrlPrefix(default "type.googleapis.com")
          * @returns The default type url
          */
         public static getTypeUrl(typeUrlPrefix?: string): string;
+    }
+
+    /** LogoutReason enum. */
+    enum LogoutReason {
+        LogoutUnknown = 0,
+        LogoutDuplicateConflict = 1,
+        LogoutServerUnavailable = 2,
+        LogoutSystemKick = 3
     }
 
     /** Properties of a RoomListReq. */
@@ -5920,7 +5932,7 @@ export namespace proto {
         room?: (proto.IRoomBrief|null);
 
         /** RoomCreateResp members */
-        members?: (proto.IUserBrief[]|null);
+        members?: (proto.IPlayerBrief[]|null);
 
         /** RoomCreateResp history */
         history?: (proto.IChatMessage[]|null);
@@ -5948,7 +5960,7 @@ export namespace proto {
         public room?: (proto.IRoomBrief|null);
 
         /** RoomCreateResp members. */
-        public members: proto.IUserBrief[];
+        public members: proto.IPlayerBrief[];
 
         /** RoomCreateResp history. */
         public history: proto.IChatMessage[];
@@ -6144,7 +6156,7 @@ export namespace proto {
         room?: (proto.IRoomBrief|null);
 
         /** RoomJoinResp members */
-        members?: (proto.IUserBrief[]|null);
+        members?: (proto.IPlayerBrief[]|null);
 
         /** RoomJoinResp history */
         history?: (proto.IChatMessage[]|null);
@@ -6172,7 +6184,7 @@ export namespace proto {
         public room?: (proto.IRoomBrief|null);
 
         /** RoomJoinResp members. */
-        public members: proto.IUserBrief[];
+        public members: proto.IPlayerBrief[];
 
         /** RoomJoinResp history. */
         public history: proto.IChatMessage[];
@@ -6682,8 +6694,8 @@ export namespace proto {
         /** RoomSetRoleReq roomId */
         roomId?: (number|Long|null);
 
-        /** RoomSetRoleReq targetUserId */
-        targetUserId?: (number|Long|null);
+        /** RoomSetRoleReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
 
         /** RoomSetRoleReq role */
         role?: (proto.RoomRole|null);
@@ -6701,8 +6713,8 @@ export namespace proto {
         /** RoomSetRoleReq roomId. */
         public roomId: (number|Long);
 
-        /** RoomSetRoleReq targetUserId. */
-        public targetUserId: (number|Long);
+        /** RoomSetRoleReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /** RoomSetRoleReq role. */
         public role: proto.RoomRole;
@@ -6906,8 +6918,8 @@ export namespace proto {
         /** RoomKickReq roomId */
         roomId?: (number|Long|null);
 
-        /** RoomKickReq targetUserId */
-        targetUserId?: (number|Long|null);
+        /** RoomKickReq targetPlayerId */
+        targetPlayerId?: (number|Long|null);
     }
 
     /** Represents a RoomKickReq. */
@@ -6922,8 +6934,8 @@ export namespace proto {
         /** RoomKickReq roomId. */
         public roomId: (number|Long);
 
-        /** RoomKickReq targetUserId. */
-        public targetUserId: (number|Long);
+        /** RoomKickReq targetPlayerId. */
+        public targetPlayerId: (number|Long);
 
         /**
          * Creates a new RoomKickReq instance using the specified properties.
@@ -7442,8 +7454,8 @@ export namespace proto {
         /** RoomMemberEventPush roomName */
         roomName?: (string|null);
 
-        /** RoomMemberEventPush user */
-        user?: (proto.IUserBrief|null);
+        /** RoomMemberEventPush player */
+        player?: (proto.IPlayerBrief|null);
 
         /** RoomMemberEventPush joined */
         joined?: (boolean|null);
@@ -7470,8 +7482,8 @@ export namespace proto {
         /** RoomMemberEventPush roomName. */
         public roomName: string;
 
-        /** RoomMemberEventPush user. */
-        public user?: (proto.IUserBrief|null);
+        /** RoomMemberEventPush player. */
+        public player?: (proto.IPlayerBrief|null);
 
         /** RoomMemberEventPush joined. */
         public joined: boolean;

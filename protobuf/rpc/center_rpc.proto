@@ -88,7 +88,7 @@ message CenterLoginAsk {
 message CenterLoginAnswer {
   proto.LoginResp response = 1; // 返回给客户端的登录响应体
   bool bindSession = 2;         // 是否需要 Game 绑定会话与玩家映射
-  int64 userId = 3;             // 登录确认后的用户 ID
+  int64 playerId = 3;           // 登录确认后的玩家 ID
   string username = 4;          // 登录确认后的用户名
   bool kickConnection = 5;      // 响应发送后是否强制断开连接（如顶号冲突）
 }

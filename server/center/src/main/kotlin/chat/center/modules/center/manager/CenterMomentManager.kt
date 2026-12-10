@@ -47,13 +47,13 @@ object CenterMomentManager : IService {
 
         val posts = if (Db.initialized) {
             Db.dbMomentPost.findSortedLimit(
-                filter = Filters.`in`("authorUserId", visibleAuthors),
+                filter = Filters.`in`("authorPlayerId", visibleAuthors),
                 sort = Sorts.descending("createdAt", "_id"),
                 limit = limit,
             )
         } else {
             state.momentPosts.values
-                .filter { visibleAuthors.contains(it.authorUserId) }
+                .filter { visibleAuthors.contains(it.authorPlayerId) }
                 .sortedWith(compareByDescending<DbMomentPost> { it.createdAt }.thenByDescending { it._id })
                 .take(limit)
         }
@@ -87,7 +87,7 @@ object CenterMomentManager : IService {
 
         val post = DbMomentPost(
             _id = state.allocateMomentId(),
-            authorUserId = user.userId,
+            authorPlayerId = user.playerId,
             authorUsername = user.username,
             content = content,
             createdAt = System.currentTimeMillis(),
@@ -97,7 +97,7 @@ object CenterMomentManager : IService {
         val proto = post.toProto()
         notifyAudience(
             state = state,
-            authorUserId = post.authorUserId,
+            authorPlayerId = post.authorPlayerId,
             authorUsername = post.authorUsername,
             push = MomentPush.newBuilder().setPost(proto).setDeleted(false).build(),
         )
@@ -130,16 +130,22 @@ object CenterMomentManager : IService {
         }
 
         val likes = post.likedUsernames.toMutableList()
-        if (!likes.remove(user.username)) {
+        val likeIds = post.likedPlayerIds.toMutableList()
+        val existed = likeIds.remove(user.playerId) || likes.remove(user.username)
+        if (existed) {
+            likes.remove(user.username)
+            likeIds.remove(user.playerId)
+        } else {
             likes.add(user.username)
+            likeIds.add(user.playerId)
         }
-        val updated = post.copy(likedUsernames = likes)
+        val updated = post.copy(likedUsernames = likes, likedPlayerIds = likeIds)
         savePost(state, updated)
 
         val proto = updated.toProto()
         notifyAudience(
             state = state,
-            authorUserId = updated.authorUserId,
+            authorPlayerId = updated.authorPlayerId,
             authorUsername = updated.authorUsername,
             push = MomentPush.newBuilder().setPost(proto).setDeleted(false).build(),
         )
@@ -180,7 +186,7 @@ object CenterMomentManager : IService {
 
         val comment = DbMomentComment(
             commentId = UUID.randomUUID().toString().replace("-", ""),
-            userId = user.userId,
+            playerId = user.playerId,
             username = user.username,
             content = content,
             createdAt = System.currentTimeMillis(),
@@ -191,7 +197,7 @@ object CenterMomentManager : IService {
         val proto = updated.toProto()
         notifyAudience(
             state = state,
-            authorUserId = updated.authorUserId,
+            authorPlayerId = updated.authorPlayerId,
             authorUsername = updated.authorUsername,
             push = MomentPush.newBuilder().setPost(proto).setDeleted(false).build(),
         )
@@ -212,7 +218,7 @@ object CenterMomentManager : IService {
                 .setResponse(MomentDeleteResp.newBuilder().setCode(ErrorCode.ErrInvalidParam).setMessage("该朋友圈动态不存在"))
                 .build()
 
-        if (post.authorUserId != user.userId) {
+        if (post.authorPlayerId != user.playerId) {
             return CenterMomentDeleteAnswer.newBuilder()
                 .setResponse(MomentDeleteResp.newBuilder().setCode(ErrorCode.ErrNoPermission).setMessage("只能删除自己发布的朋友圈"))
                 .build()
@@ -225,7 +231,7 @@ object CenterMomentManager : IService {
 
         notifyAudience(
             state = state,
-            authorUserId = post.authorUserId,
+            authorPlayerId = post.authorPlayerId,
             authorUsername = post.authorUsername,
             push = MomentPush.newBuilder().setDeleted(true).setDeletedPostId(post._id).build(),
         )
@@ -236,17 +242,17 @@ object CenterMomentManager : IService {
     }
 
     private suspend fun visibleAuthorIds(state: CenterActorState, user: OnlineUser): Set<Long> {
-        val profile = state.loadFriendProfile(user.userId, user.username)
+        val profile = state.loadFriendProfile(user.playerId, user.username)
         val ids = LinkedHashSet<Long>()
-        ids.add(user.userId)
+        ids.add(user.playerId)
         for (friend in profile.friends.values) {
-            ids.add(friend.friendUserId)
+            ids.add(friend.friendPlayerId)
         }
         return ids
     }
 
     private suspend fun canSeePost(state: CenterActorState, user: OnlineUser, post: DbMomentPost): Boolean =
-        post.authorUserId == user.userId || visibleAuthorIds(state, user).contains(post.authorUserId)
+        post.authorPlayerId == user.playerId || visibleAuthorIds(state, user).contains(post.authorPlayerId)
 
     private suspend fun loadPost(state: CenterActorState, postId: Long): DbMomentPost? {
         state.momentPosts[postId]?.let { return it }
@@ -265,15 +271,15 @@ object CenterMomentManager : IService {
 
     private suspend fun notifyAudience(
         state: CenterActorState,
-        authorUserId: Long,
+        authorPlayerId: Long,
         authorUsername: String,
         push: MomentPush,
     ) {
-        val authorProfile = state.loadFriendProfile(authorUserId, authorUsername)
+        val authorProfile = state.loadFriendProfile(authorPlayerId, authorUsername)
         val recipientIds = LinkedHashSet<Long>()
-        recipientIds.add(authorUserId)
+        recipientIds.add(authorPlayerId)
         for (friend in authorProfile.friends.values) {
-            recipientIds.add(friend.friendUserId)
+            recipientIds.add(friend.friendPlayerId)
         }
         val targets = recipientIds.mapNotNull { state.onlineUsersById[it] }
         state.broadcastToUsers(targets, MsgId.MsgMomentPush, push)

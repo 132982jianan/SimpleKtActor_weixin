@@ -6,7 +6,7 @@ import chat.common.service.SingletonFactory
 import chat.game.modules.account.AccountService
 import chat.game.modules.account.model.AccountActorId
 import chat.game.modules.account.model.AccountActorState
-import chat.rpc.proto.ActorAnswer
+import chat.rpc.proto.ActorShutdownAnswer
 import chat.rpc.proto.ActorShutdownAsk
 import chat.rpc.proto.GameAccountLoginAnswer
 import chat.rpc.proto.GameAccountLoginAsk
@@ -49,9 +49,9 @@ class AccountActorHandler : IActorHandler {
                 GameAccountLogoutAnswer.newBuilder().setOk(true).build()
             }
 
-            protoRequest<ActorShutdownAsk, ActorAnswer> { actor ->
+            protoRequest<ActorShutdownAsk, ActorShutdownAnswer> { actor ->
                 actor.close()
-                ActorAnswer.newBuilder().setOk(true).build()
+                ActorShutdownAnswer.newBuilder().setOk(true).build()
             }
         }
     }
